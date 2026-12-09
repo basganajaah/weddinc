@@ -24,7 +24,7 @@ export async function createInvitationMediaSignedUrls(
     .createSignedUrls([...paths], signedUrlLifetimeSeconds);
 
   if (error) {
-    console.error("Invitation media URL signing failed", error.name);
+    console.error("Invitation media URL signing failed", { status: error.status, message: error.message, name: error.name });
     return { success: false };
   }
 

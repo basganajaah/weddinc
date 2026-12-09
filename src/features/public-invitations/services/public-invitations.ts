@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createInvitationMediaSignedUrls } from "@/features/media/services/media";
 import { INVITATION_AUDIO_BUCKET } from "@/features/media/schemas/audio-schema";
 import {
@@ -30,6 +31,7 @@ export async function getPublicInvitation(
   }
 
   const supabase = await createClient();
+  const adminSupabase = await createAdminClient();
 
   const { data, error } = await supabase.rpc("get_public_invitation", {
     p_slug: slug,
@@ -70,23 +72,30 @@ export async function getPublicInvitation(
 
   const [signedUrls, signedDesktopUrls] = await Promise.all([
     createInvitationMediaSignedUrls(
-      supabase,
+      adminSupabase,
       invitation.media.map((media) => media.file_path),
     ),
     createInvitationMediaSignedUrls(
-      supabase,
+      adminSupabase,
       desktopPathsWithIndex.map((entry) => entry.path),
     ),
   ]);
 
-  if (!signedUrls.success || !signedDesktopUrls.success) {
-    console.error("Public invitation media signing failed");
-    return { status: "error" };
+  const mediaUrls = signedUrls.success ? signedUrls.urls : [];
+  const desktopMediaUrls = signedDesktopUrls.success ? signedDesktopUrls.urls : [];
+  if (!signedUrls.success) {
+    console.error("Public invitation media signing failed for mobile images");
+  }
+  if (!signedDesktopUrls.success) {
+    console.error("Public invitation media signing failed for desktop images");
   }
 
   const desktopUrlByIndex = new Map<number, string>();
   desktopPathsWithIndex.forEach((entry, signedIndex) => {
-    desktopUrlByIndex.set(entry.index, signedDesktopUrls.urls[signedIndex]);
+    const desktopUrl = desktopMediaUrls[signedIndex];
+    if (desktopUrl) {
+      desktopUrlByIndex.set(entry.index, desktopUrl);
+    }
   });
 
   // Generate a signed URL for the private background music file.
@@ -94,7 +103,7 @@ export async function getPublicInvitation(
   let backgroundMusicUrl: string | null = null;
 
   if (audioPath) {
-    const { data: audioData, error: audioError } = await supabase.storage
+    const { data: audioData, error: audioError } = await adminSupabase.storage
       .from(INVITATION_AUDIO_BUCKET)
       .createSignedUrl(audioPath, 60 * 60);
 
@@ -117,13 +126,19 @@ export async function getPublicInvitation(
             background_music_url: backgroundMusicUrl,
           }
         : null,
-      media: invitation.media.map((media, index) => ({
-        url: signedUrls.urls[index],
-        desktopUrl: desktopUrlByIndex.get(index) ?? null,
-        file_type: media.file_type,
-        file_size: media.file_size,
-        created_at: media.created_at,
-      })),
+      media: invitation.media
+        .map((media, index) => {
+          const url = mediaUrls[index];
+          if (!url) return null;
+          return {
+            url,
+            desktopUrl: desktopUrlByIndex.get(index) ?? null,
+            file_type: media.file_type,
+            file_size: media.file_size,
+            created_at: media.created_at,
+          };
+        })
+        .filter(Boolean),
     },
     guest: parsed.data.guest,
   });
