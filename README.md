@@ -1,5 +1,217 @@
 # Weddinc
 
+**A wedding invitation management platform built to create, manage, and share personalized digital wedding invitations.**
+
+Weddinc is a web-based application designed to simplify the process of managing digital wedding invitations. It provides a centralized admin workspace for creating invitations, managing guest lists, customizing themes, and handling guest interactions through personalized invitation links.
+
+The public invitation experience is designed around immersive layouts, responsive presentation, and three distinct visual themes.
+
+## Features
+
+### Invitation Management
+
+- Create, edit, and manage wedding invitations.
+- Manage invitation details and couple information.
+- Configure invitation themes and content sections.
+- Control invitation publishing status.
+- Generate public invitation links using unique slugs.
+
+### Theme & Public Invitation Experience
+
+- Three built-in themes:
+  - **Modern Minimal** — clean, editorial, and contemporary.
+  - **Classic Elegance** — formal, refined, and ornamental.
+  - **Botanical Romance** — organic, natural, and romantic.
+- Responsive invitation layouts for desktop and mobile.
+- Immersive photo presentation with ambient imagery.
+- Invitation opening experience and subtle reveal effects.
+- Background audio support.
+- Image gallery with lightbox navigation.
+- Countdown and event information.
+- Digital gift information and account-copy interaction.
+
+### Guest Management
+
+- Manage guests for each invitation.
+- Generate personalized guest invitation links.
+- Track guest RSVP responses.
+- Store guest WhatsApp contact information and distribution status.
+
+### RSVP & Wishes
+
+- Guests can submit RSVP responses through personalized links.
+- Support for attending, not attending, and uncertain responses.
+- Support for attendee counts.
+- Guests can submit wedding wishes.
+- Wishes require admin moderation before appearing publicly.
+
+### Media Management
+
+- Upload and manage invitation images.
+- Support JPEG, PNG, and WebP formats.
+- Image previews and gallery presentation.
+- Private Supabase Storage integration with controlled public access.
+
+### Administration & Security
+
+- Single-admin application model.
+- Supabase Auth integration.
+- Database-level Row Level Security (RLS).
+- Server-side validation and controlled database operations.
+- Invitation-scoped guest access.
+- Rate-limited public RSVP and wishes submissions.
+
+## Tech Stack
+
+| Category           | Technology              |
+| ------------------ | ----------------------- |
+| Framework          | Next.js 16 (App Router) |
+| UI Library         | React 19                |
+| Language           | TypeScript              |
+| Styling            | Tailwind CSS 4          |
+| Backend & Database | Supabase                |
+| Authentication     | Supabase Auth           |
+| Storage            | Supabase Storage        |
+| Validation         | Zod                     |
+| Icons              | Lucide React            |
+| Package Manager    | pnpm                    |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20.9 or later
+- pnpm 12.18.0
+- Docker Desktop (for local Supabase development)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/basganajaah/weddinc.git
+cd weddinc
+```
+
+### 2. Install dependencies
+
+```bash
+pnpm install
+```
+
+### 3. Configure environment variables
+
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Configure the required Supabase project credentials in `.env.local`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+Use the appropriate credentials for your local or hosted Supabase project. Never expose a Supabase secret or service-role key through a `NEXT_PUBLIC_` variable or commit credentials to the repository.
+
+### 4. Start the development server
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Available Scripts
+
+| Command                    | Description                  |
+| -------------------------- | ---------------------------- |
+| `pnpm dev`               | Start the development server |
+| `pnpm build`             | Create a production build    |
+| `pnpm start`             | Start the production server  |
+| `pnpm lint`              | Run ESLint                   |
+| `pnpm exec tsc --noEmit` | Run TypeScript type checking |
+
+## Database & Local Development
+
+Weddinc uses Supabase PostgreSQL with SQL migrations as the source of truth for its database schema.
+
+The database includes:
+
+- Admin profiles and theme definitions.
+- Invitations and couple information.
+- Events and guest records.
+- RSVP responses and wedding wishes.
+- Invitation settings and media metadata.
+
+For database structure, relationships, access policies, local development instructions, and migration guidance, see [DATABASE.md](./DATABASE.md).
+
+To start the local Supabase stack:
+
+```bash
+pnpm exec supabase start
+```
+
+To inspect local service status:
+
+```bash
+pnpm exec supabase status
+```
+
+To stop the local services:
+
+```bash
+pnpm exec supabase stop
+```
+
+**Important:** Review the migration history and target Supabase project before applying migrations to a hosted environment. Never run destructive database commands against production data without an explicit backup and migration plan.
+
+## Project Structure
+
+```text
+src/
+├── app/                    # Next.js App Router routes
+├── components/             # Shared UI components
+├── features/
+│   ├── auth/               # Authentication
+│   ├── invitations/        # Invitation management
+│   ├── themes/              # Theme definitions and rendering
+│   ├── guests/              # Guest management
+│   ├── rsvps/               # RSVP functionality
+│   ├── wishes/              # Wishes and moderation
+│   ├── media/               # Invitation media management
+│   └── public-invitations/  # Public invitation experience
+├── lib/                     # Shared utilities and integrations
+└── ...
+supabase/
+├── migrations/              # Database migrations
+└── seed.sql                 # Initial theme data
+```
+
+## Security Notes
+
+- Admin access is controlled through Supabase Auth and the admin profile allowlist.
+- Application tables use Row Level Security.
+- Public invitation access is restricted to published invitations.
+- Personalized guest tokens are used for guest-specific access.
+- RSVP and wishes submissions use controlled server-side database operations.
+- Guest wishes are moderated before public display.
+- Supabase Storage uses controlled access to invitation media.
+
+Review [DATABASE.md](./DATABASE.md) before configuring or deploying a hosted database.
+
+## Project Status
+
+Weddinc has completed its core application development, including invitation management, theme rendering, guest management, RSVP, wishes, and media handling.
+
+Production infrastructure, hosted database readiness, deployment, and launch verification are handled separately from local development.
+
+## License
+
+No open-source license has been specified yet. All rights reserved unless a license is added to this repositor
+
+# Weddinc
+
 Weddinc is a single-admin application for managing wedding invitations. The
 project is built with Next.js App Router, React, TypeScript, Tailwind CSS 4, and
 Supabase PostgreSQL. The initial database schema and RLS policies are defined
@@ -48,12 +260,12 @@ the admin workspace scaffold at `/admin`.
 
 ## Available commands
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm lint` | Run ESLint |
-| `pnpm build` | Create a production build |
-| `pnpm start` | Serve a production build |
+| Command        | Purpose                      |
+| -------------- | ---------------------------- |
+| `pnpm dev`   | Start the development server |
+| `pnpm lint`  | Run ESLint                   |
+| `pnpm build` | Create a production build    |
+| `pnpm start` | Serve a production build     |
 
 ## Foundation notes
 
