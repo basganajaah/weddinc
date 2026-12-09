@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Weddinc
 
-## Getting Started
+Weddinc is a single-admin application for managing wedding invitations. The
+project is built with Next.js App Router, React, TypeScript, Tailwind CSS 4, and
+Supabase PostgreSQL. The initial database schema and RLS policies are defined
+as a migration; application integration and invitation-management features
+will be added in later phases.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 20.9 or later
+- pnpm 12.18.0
+
+## Getting started
+
+Install the dependencies:
+
+```powershell
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a local environment file from the safe template:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+Copy-Item .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Supabase browser and server client helpers are available under
+`src/lib/supabase`. The Next.js 16 Proxy refreshes Auth sessions on matched
+requests; it does not authorize or redirect routes. Set `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`; the publishable key is
+designed for public clients. Never put a secret/service-role key in a
+`NEXT_PUBLIC_` variable or commit real credentials.
 
-## Learn More
+The admin login and logout flow uses Supabase Auth. Admin access is determined
+by the presence of the authenticated user's row in `public.profiles`; no admin
+account is created automatically. Invitation and database management features
+are not implemented yet.
 
-To learn more about Next.js, take a look at the following resources:
+Start the development server:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000). The root path redirects to
+the admin workspace scaffold at `/admin`.
 
-## Deploy on Vercel
+## Available commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm lint` | Run ESLint |
+| `pnpm build` | Create a production build |
+| `pnpm start` | Serve a production build |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Foundation notes
+
+- Tailwind CSS 4 is integrated through PostCSS.
+- Admin appearance supports Light, Dark, and System modes. Light is the
+  initial default; the selected mode is persisted in browser storage.
+- Public invitation styles use separate design tokens and do not inherit the
+  admin color palette.
+- The database schema and access model are documented in
+  [DATABASE.md](./DATABASE.md). Its migration is applied only to the local
+  Supabase development stack; no hosted Supabase project has been migrated.
+- The admin route is not authenticated yet. Do not use it to manage sensitive
+  data or deploy it as a production dashboard until authentication and
+  authorization are implemented.
+- CRUD, invitation publishing, and a test runner are not configured yet.

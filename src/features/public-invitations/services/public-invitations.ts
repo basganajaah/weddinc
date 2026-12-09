@@ -1,0 +1,145 @@
+import "server-only";
+
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { createInvitationMediaSignedUrls } from "@/features/media/services/media";
+import { INVITATION_AUDIO_BUCKET } from "@/features/media/schemas/audio-schema";
+import {
+  publicInvitationPayloadSchema,
+  publicInvitationViewSchema,
+} from "../schemas/public-invitation-schema";
+import type { PublicInvitationLookupResult } from "../schemas/public-invitation-schema";
+
+const invitationSlugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+const guestTokenSchema = z.string().min(32).max(256);
+
+export async function getPublicInvitation(
+  slug: string,
+  guestToken?: string,
+): Promise<PublicInvitationLookupResult> {
+  if (!invitationSlugSchema.safeParse(slug).success) {
+    return { status: "not-found" };
+  }
+
+  if (
+    guestToken !== undefined &&
+    !guestTokenSchema.safeParse(guestToken).success
+  ) {
+    return { status: "not-found" };
+  }
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("get_public_invitation", {
+    p_slug: slug,
+    p_guest_token: guestToken ?? null,
+  });
+
+  if (error) {
+    console.error("Public invitation lookup failed", error.code);
+    return { status: "error" };
+  }
+
+  if (data === null) {
+    return { status: "not-found" };
+  }
+
+  const parsed = publicInvitationPayloadSchema.safeParse(data);
+
+  if (!parsed.success) {
+    console.error(
+      "Public invitation response validation failed:",
+      parsed.error.flatten(),
+    );
+
+    return { status: "error" };
+  }
+
+  const invitation = parsed.data.invitation;
+
+  // Generate signed URLs for invitation gallery images (mobile + optional desktop).
+  const desktopPathsWithIndex = invitation.media
+    .map((media, index) => ({
+      index,
+      path: media.desktop_file_path ?? null,
+    }))
+    .filter((entry): entry is { index: number; path: string } =>
+      Boolean(entry.path),
+    );
+
+  const [signedUrls, signedDesktopUrls] = await Promise.all([
+    createInvitationMediaSignedUrls(
+      supabase,
+      invitation.media.map((media) => media.file_path),
+    ),
+    createInvitationMediaSignedUrls(
+      supabase,
+      desktopPathsWithIndex.map((entry) => entry.path),
+    ),
+  ]);
+
+  if (!signedUrls.success || !signedDesktopUrls.success) {
+    console.error("Public invitation media signing failed");
+    return { status: "error" };
+  }
+
+  const desktopUrlByIndex = new Map<number, string>();
+  desktopPathsWithIndex.forEach((entry, signedIndex) => {
+    desktopUrlByIndex.set(entry.index, signedDesktopUrls.urls[signedIndex]);
+  });
+
+  // Generate a signed URL for the private background music file.
+  const audioPath = invitation.settings?.background_music_url;
+  let backgroundMusicUrl: string | null = null;
+
+  if (audioPath) {
+    const { data: audioData, error: audioError } = await supabase.storage
+      .from(INVITATION_AUDIO_BUCKET)
+      .createSignedUrl(audioPath, 60 * 60);
+
+    if (audioError || !audioData?.signedUrl) {
+      console.error("Public invitation audio signing failed");
+      return { status: "error" };
+    }
+
+    backgroundMusicUrl = audioData.signedUrl;
+  }
+
+  // Validate the final public response after converting storage paths
+  // into signed URLs.
+  const publicView = publicInvitationViewSchema.safeParse({
+    invitation: {
+      ...invitation,
+      settings: invitation.settings
+        ? {
+            ...invitation.settings,
+            background_music_url: backgroundMusicUrl,
+          }
+        : null,
+      media: invitation.media.map((media, index) => ({
+        url: signedUrls.urls[index],
+        desktopUrl: desktopUrlByIndex.get(index) ?? null,
+        file_type: media.file_type,
+        file_size: media.file_size,
+        created_at: media.created_at,
+      })),
+    },
+    guest: parsed.data.guest,
+  });
+
+  if (!publicView.success) {
+    console.error(
+      "Public invitation view validation failed:",
+      publicView.error.flatten(),
+    );
+
+    return { status: "error" };
+  }
+
+  return {
+    status: "found",
+    invitation: publicView.data.invitation,
+    guest: publicView.data.guest,
+  };
+}

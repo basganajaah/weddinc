@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Weddinc light logo mark</title>
+  <path
+    d="m8 17 7 34 17-22 17 22 7-34"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="4"
+  />
+  <path
+    d="m32 7 3.5 5.5L32 18l-3.5-5.5L32 7Z"
+    fill="#D7C3AE"
+  />
+</svg>

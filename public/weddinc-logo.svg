@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 68">
+  <title>Weddinc</title>
+  <path
+    d="m7 15 7 38 18-25 18 25 7-38"
+    fill="none"
+    stroke="#574a3d"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="4"
+  />
+  <path d="m32 4 3.5 5.5L32 15l-3.5-5.5L32 4Z" fill="#8a674e" />
+  <text
+    fill="#574a3d"
+    font-family="Cormorant Garamond, Georgia, serif"
+    font-size="46"
+    font-weight="500"
+    letter-spacing=".2"
+    x="74"
+    y="51"
+  >
+    Weddinc
+  </text>
+</svg>

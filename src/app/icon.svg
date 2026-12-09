@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Weddinc browser icon</title>
+  <style>
+    .background { fill: #f7f7f5; }
+    .mark { stroke: #574a3d; }
+    .accent { fill: #8a674e; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #151614; }
+      .mark { stroke: #d7c3ae; }
+      .accent { fill: #d7c3ae; }
+    }
+  </style>
+  <rect class="background" width="64" height="64" rx="15" />
+  <path
+    class="mark"
+    d="m8 17 7 34 17-22 17 22 7-34"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="4"
+  />
+  <path class="accent" d="m32 7 3.5 5.5L32 18l-3.5-5.5L32 7Z" />
+</svg>

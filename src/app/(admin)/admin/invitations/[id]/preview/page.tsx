@@ -1,0 +1,90 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Eye } from "lucide-react";
+import { requireAdmin } from "@/features/auth/authorization";
+import { PublicInvitationRenderer } from "@/features/public-invitations/components/public-invitation-renderer";
+import { invitationIdSchema } from "@/features/invitations/schemas/invitation-schema";
+import { getAdminInvitationPreview } from "@/features/invitations/services/invitation-preview";
+
+type InvitationPreviewPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function InvitationPreviewPage({
+  params,
+}: InvitationPreviewPageProps) {
+  const [{ id }, { supabase }] = await Promise.all([params, requireAdmin()]);
+  const parsedId = invitationIdSchema.safeParse(id);
+
+  if (!parsedId.success) {
+    notFound();
+  }
+
+  const result = await getAdminInvitationPreview(supabase, parsedId.data);
+
+  if (result.status === "not-found") {
+    notFound();
+  }
+
+  if (result.status === "error") {
+    return (
+      <section aria-labelledby="invitation-preview-title" className="space-y-6">
+        <Link
+          className="inline-flex min-h-10 items-center gap-2 rounded-control text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          href={`/admin/invitations/${parsedId.data}/edit`}
+        >
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Back to invitation
+        </Link>
+        <div
+          className="rounded-card border border-destructive/30 bg-surface p-6 text-sm text-destructive"
+          role="alert"
+        >
+          <h1 className="font-semibold" id="invitation-preview-title">
+            Preview unavailable
+          </h1>
+          <p className="mt-2">
+            Saved invitation content could not be loaded. Please try again.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const statusLabel =
+    result.invitationStatus[0].toUpperCase() +
+    result.invitationStatus.slice(1);
+
+  return (
+    <section aria-labelledby="invitation-preview-title" className="space-y-5">
+      <Link
+        className="inline-flex min-h-10 items-center gap-2 rounded-control text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        href={`/admin/invitations/${parsedId.data}/edit`}
+      >
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+        Back to invitation
+      </Link>
+
+      <div className="rounded-card border border-primary/30 bg-surface p-5 shadow-panel">
+        <div className="flex flex-wrap items-center gap-2">
+          <Eye aria-hidden="true" className="h-4 w-4 text-primary" />
+          <h1 className="font-semibold" id="invitation-preview-title">
+            Admin preview
+          </h1>
+          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground">
+            {statusLabel}
+          </span>
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This preview uses saved invitation data and is visible only to
+          administrators. Public access follows the invitation status above.
+        </p>
+      </div>
+
+      <PublicInvitationRenderer
+        guest={null}
+        invitation={result.invitation}
+      />
+    </section>
+  );
+}
