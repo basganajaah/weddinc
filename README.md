@@ -169,23 +169,245 @@ pnpm exec supabase stop
 ## Project Structure
 
 ```text
-src/
-├── app/                    # Next.js App Router routes
-├── components/             # Shared UI components
-├── features/
-│   ├── auth/               # Authentication
-│   ├── invitations/        # Invitation management
-│   ├── themes/              # Theme definitions and rendering
-│   ├── guests/              # Guest management
-│   ├── rsvps/               # RSVP functionality
-│   ├── wishes/              # Wishes and moderation
-│   ├── media/               # Invitation media management
-│   └── public-invitations/  # Public invitation experience
-├── lib/                     # Shared utilities and integrations
-└── ...
-supabase/
-├── migrations/              # Database migrations
-└── seed.sql                 # Initial theme data
+Directory structure:
+└── weddinc/
+    ├── AGENTS.md
+    ├── DATABASE.md
+    ├── eslint.config.mjs
+    ├── next.config.ts
+    ├── package.json
+    ├── pnpm-lock.yaml
+    ├── pnpm-workspace.yaml
+    ├── postcss.config.mjs
+    ├── public/
+    │   ├── file.svg
+    │   ├── globe.svg
+    │   ├── next.svg
+    │   ├── vercel.svg
+    │   ├── weddinc-logo.svg
+    │   ├── weddinc-mark-light.svg
+    │   ├── weddinc-mark.svg
+    │   └── window.svg
+    ├── README.md
+    ├── src/
+    │   ├── app/
+    │   │   ├── (admin)/
+    │   │   │   └── admin/
+    │   │   │       ├── invitations/
+    │   │   │       │   ├── new/
+    │   │   │       │   │   ├── loading.tsx
+    │   │   │       │   │   └── page.tsx
+    │   │   │       │   └── [id]/
+    │   │   │       │       ├── edit/
+    │   │   │       │       │   ├── loading.tsx
+    │   │   │       │       │   └── page.tsx
+    │   │   │       │       ├── events/
+    │   │   │       │       │   ├── loading.tsx
+    │   │   │       │       │   ├── new/
+    │   │   │       │       │   │   └── page.tsx
+    │   │   │       │       │   ├── page.tsx
+    │   │   │       │       │   └── [eventId]/
+    │   │   │       │       │       └── edit/
+    │   │   │       │       │           └── page.tsx
+    │   │   │       │       ├── guests/
+    │   │   │       │       │   ├── loading.tsx
+    │   │   │       │       │   ├── new/
+    │   │   │       │       │   │   └── page.tsx
+    │   │   │       │       │   ├── page.tsx
+    │   │   │       │       │   └── [guestId]/
+    │   │   │       │       │       └── edit/
+    │   │   │       │       │           └── page.tsx
+    │   │   │       │       ├── media/
+    │   │   │       │       │   └── page.tsx
+    │   │   │       │       ├── preview/
+    │   │   │       │       │   └── page.tsx
+    │   │   │       │       ├── rsvps/
+    │   │   │       │       │   ├── loading.tsx
+    │   │   │       │       │   └── page.tsx
+    │   │   │       │       └── wishes/
+    │   │   │       │           └── page.tsx
+    │   │   │       ├── layout.tsx
+    │   │   │       ├── loading.tsx
+    │   │   │       └── page.tsx
+    │   │   ├── (auth)/
+    │   │   │   └── admin/
+    │   │   │       └── login/
+    │   │   │           └── page.tsx
+    │   │   ├── (public)/
+    │   │   │   ├── invitation/
+    │   │   │   │   └── [slug]/
+    │   │   │   │       ├── guest/
+    │   │   │   │       │   └── [token]/
+    │   │   │   │       │       └── page.tsx
+    │   │   │   │       └── page.tsx
+    │   │   │   ├── layout.tsx
+    │   │   │   └── theme-check/
+    │   │   ├── api/
+    │   │   │   └── admin/
+    │   │   │       └── invitations/
+    │   │   │           └── [id]/
+    │   │   │               ├── audio/
+    │   │   │               │   └── route.ts
+    │   │   │               └── media/
+    │   │   │                   └── route.ts
+    │   │   ├── globals.css
+    │   │   ├── icon.svg
+    │   │   ├── layout.tsx
+    │   │   └── page.tsx
+    │   ├── components/
+    │   │   └── admin/
+    │   │       ├── admin-confirm-dialog.tsx
+    │   │       ├── admin-form-field.tsx
+    │   │       ├── admin-select.tsx
+    │   │       ├── local-date-time-picker.tsx
+    │   │       ├── one-time-notice.tsx
+    │   │       └── theme-switcher.tsx
+    │   ├── features/
+    │   │   ├── auth/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── authorization.ts
+    │   │   │   ├── components/
+    │   │   │   │   ├── login-form.tsx
+    │   │   │   │   └── logout-button.tsx
+    │   │   │   └── types.ts
+    │   │   ├── couples/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── components/
+    │   │   │   │   └── couple-form.tsx
+    │   │   │   ├── schemas/
+    │   │   │   │   └── couple-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── couples.ts
+    │   │   │   └── types.ts
+    │   │   ├── dashboard/
+    │   │   │   └── services/
+    │   │   │       └── dashboard-statistics.ts
+    │   │   ├── events/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── components/
+    │   │   │   │   ├── event-form.tsx
+    │   │   │   │   └── event-list.tsx
+    │   │   │   ├── schemas/
+    │   │   │   │   └── event-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── events.ts
+    │   │   │   └── types.ts
+    │   │   ├── guests/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── components/
+    │   │   │   │   ├── guest-distribution-controls.tsx
+    │   │   │   │   ├── guest-form.tsx
+    │   │   │   │   ├── guest-list.tsx
+    │   │   │   │   └── guest-personalized-link-control.tsx
+    │   │   │   ├── personalized-guest-link.ts
+    │   │   │   ├── schemas/
+    │   │   │   │   └── guest-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── guests.ts
+    │   │   │   └── types.ts
+    │   │   ├── invitations/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── components/
+    │   │   │   │   ├── invitation-form.tsx
+    │   │   │   │   ├── invitation-list.tsx
+    │   │   │   │   ├── invitation-settings-form.tsx
+    │   │   │   │   └── publication-controls.tsx
+    │   │   │   ├── content-actions.ts
+    │   │   │   ├── publication-actions.ts
+    │   │   │   ├── schemas/
+    │   │   │   │   ├── invitation-schema.ts
+    │   │   │   │   └── settings-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   ├── invitation-content.ts
+    │   │   │   │   ├── invitation-preview.ts
+    │   │   │   │   ├── invitations.ts
+    │   │   │   │   ├── publication-readiness.ts
+    │   │   │   │   ├── revalidation.ts
+    │   │   │   │   └── settings.ts
+    │   │   │   └── types.ts
+    │   │   ├── media/
+    │   │   │   ├── actions.ts
+    │   │   │   ├── components/
+    │   │   │   │   ├── image-crop-dialog.tsx
+    │   │   │   │   └── invitation-media-manager.tsx
+    │   │   │   ├── schemas/
+    │   │   │   │   ├── audio-schema.ts
+    │   │   │   │   └── media-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── media.ts
+    │   │   │   └── types.ts
+    │   │   ├── public-invitations/
+    │   │   │   ├── components/
+    │   │   │   │   ├── copy-account-button.tsx
+    │   │   │   │   ├── invitation-ambient-stage.tsx
+    │   │   │   │   ├── invitation-audio-player.tsx
+    │   │   │   │   ├── invitation-gallery.tsx
+    │   │   │   │   ├── invitation-reveal.tsx
+    │   │   │   │   ├── invitation-section.tsx
+    │   │   │   │   ├── public-countdown.tsx
+    │   │   │   │   ├── public-invitation-experience.tsx
+    │   │   │   │   ├── public-invitation-page.tsx
+    │   │   │   │   ├── public-invitation-renderer.tsx
+    │   │   │   │   └── theme-ornaments.tsx
+    │   │   │   ├── schemas/
+    │   │   │   │   └── public-invitation-schema.ts
+    │   │   │   └── services/
+    │   │   │       └── public-invitations.ts
+    │   │   ├── rsvps/
+    │   │   │   ├── components/
+    │   │   │   │   ├── public-rsvp-form.tsx
+    │   │   │   │   └── rsvp-list.tsx
+    │   │   │   ├── public-actions.ts
+    │   │   │   ├── schemas/
+    │   │   │   │   └── public-rsvp-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── rsvps.ts
+    │   │   │   └── types.ts
+    │   │   ├── themes/
+    │   │   │   ├── components/
+    │   │   │   │   └── theme-selection.tsx
+    │   │   │   ├── renderers/
+    │   │   │   │   └── registry.tsx
+    │   │   │   ├── schemas/
+    │   │   │   │   └── theme-schema.ts
+    │   │   │   ├── services/
+    │   │   │   │   └── themes.ts
+    │   │   │   └── types.ts
+    │   │   └── wishes/
+    │   │       ├── admin-actions.ts
+    │   │       ├── components/
+    │   │       │   ├── public-wish-form.tsx
+    │   │       │   ├── public-wishes.tsx
+    │   │       │   ├── wish-moderation-control.tsx
+    │   │       │   └── wish-moderation-list.tsx
+    │   │       ├── public-actions.ts
+    │   │       ├── schemas/
+    │   │       │   └── wish-schema.ts
+    │   │       ├── services/
+    │   │       │   └── wishes.ts
+    │   │       └── types.ts
+    │   ├── lib/
+    │   │   └── supabase/
+    │   │       ├── browser.ts
+    │   │       ├── config.ts
+    │   │       ├── server.ts
+    │   │       └── update-session.ts
+    │   └── proxy.ts
+    ├── supabase/
+    │   ├── config.jsonc
+    │   ├── migrations/
+    │   │   ├── 20261208143000_initial_schema.sql
+    │   │   ├── 20261208194500_add_guest_whatsapp_distribution.sql
+    │   │   ├── 20261208203500_public_invitation_access_rpc.sql
+    │   │   ├── 20261208205200_restrict_invitation_publication_status.sql
+    │   │   ├── 20261208211500_invitation_media_storage.sql
+    │   │   ├── 20261208213000_invitation_audio_storage.sql
+    │   │   ├── 20261208233400_phase_4d_rsvp_wishes.sql
+    │   │   ├── 20261208233500_fix_public_guest_rsvp_payload.sql
+    │   │   └── 20261209142500_media_desktop_variant.sql
+    │   ├── seed.sql
+    │   └── snippets/
+    └── tsconfig.json
 ```
 
 ## Security Notes
