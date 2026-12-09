@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, Calendar, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 import {
   InvitationThemeRenderer,
   resolveInvitationThemeRenderer,
@@ -240,7 +240,9 @@ export function PublicInvitationRenderer({
               groomSocialUrl ||
               brideSocialUrl) && (
               <InvitationSection
-                eyebrow={themeKey === "modern-minimal" ? "01 / Couple" : undefined}
+                eyebrow={
+                  themeKey === "modern-minimal" ? "01 / Couple" : undefined
+                }
                 id="couple"
                 ornament={sectionOrnament}
                 title="The couple"
@@ -336,14 +338,9 @@ export function PublicInvitationRenderer({
                         </h3>
                         {start && (
                           <p className="invitation-event-datetime">
-                            <Calendar
-                              aria-hidden="true"
-                              className="invitation-event-icon"
-                              size={15}
-                            />
                             <span>
                               <time dateTime={event.start_at}>
-                                {start.date} at {start.time}
+                                {start.date} <br /> at {start.time}
                               </time>
                               {end && (
                                 <>
@@ -359,11 +356,11 @@ export function PublicInvitationRenderer({
                           </p>
                         )}
                         {event.venue_name.trim() && (
-                          <p className="invitation-event-venue">
+                          <p className="invitation-event-venue flex flex-col gap-1">
                             <MapPin
                               aria-hidden="true"
                               className="invitation-event-icon"
-                              size={15}
+                              size={24}
                             />
                             <span>{event.venue_name}</span>
                           </p>
@@ -394,7 +391,9 @@ export function PublicInvitationRenderer({
 
           {settings?.show_gallery && invitation.media.length > 1 && (
             <InvitationSection
-              eyebrow={themeKey === "modern-minimal" ? "04 / Gallery" : undefined}
+              eyebrow={
+                themeKey === "modern-minimal" ? "04 / Gallery" : undefined
+              }
               id="photo-gallery"
               ornament={sectionOrnament}
               title="Photo gallery"
@@ -487,7 +486,9 @@ export function PublicInvitationRenderer({
           )}
           {settings?.show_wishes && wishesContent && (
             <InvitationSection
-              eyebrow={themeKey === "modern-minimal" ? "07 / Wishes" : undefined}
+              eyebrow={
+                themeKey === "modern-minimal" ? "07 / Wishes" : undefined
+              }
               id="wishes"
               ornament={sectionOrnament}
               title="Wishes"

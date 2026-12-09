@@ -65,15 +65,6 @@ export function PublicInvitationExperience({
       return;
     }
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      setIsCoverMounted(false);
-      return;
-    }
-
     const timer = window.setTimeout(() => {
       setIsCoverMounted(false);
     }, 850);
@@ -91,6 +82,10 @@ export function PublicInvitationExperience({
       } catch {
         setAudioError(true);
       }
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsCoverMounted(false);
     }
 
     setIsOpened(true);

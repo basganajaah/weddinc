@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { createClient } from "@/lib/supabase/server";
 import { createInvitationMediaSignedUrls } from "@/features/media/services/media";
+import { INVITATION_AUDIO_BUCKET } from "@/features/media/schemas/audio-schema";
 import { publicInvitationViewSchema } from "@/features/public-invitations/schemas/public-invitation-schema";
 import type { PublicInvitation } from "@/features/public-invitations/schemas/public-invitation-schema";
 import type { InvitationStatus } from "../types";
@@ -18,7 +19,7 @@ export type InvitationPreviewResult =
       invitation: PublicInvitation;
     }
   | { status: "not-found" }
-  | { status: "error" };
+  | { status: "error"; validationIssues?: z.ZodIssue[] };
 
 export async function getAdminInvitationPreview(
   supabase: SupabaseServerClient,
@@ -91,7 +92,10 @@ export async function getAdminInvitationPreview(
   }
 
   if (themeResult.error) {
-    console.error("Invitation preview theme query failed", themeResult.error.code);
+    console.error(
+      "Invitation preview theme query failed",
+      themeResult.error.code,
+    );
     return { status: "error" };
   }
 
@@ -151,6 +155,23 @@ export async function getAdminInvitationPreview(
     desktopUrlByIndex.set(entry.index, signedDesktopUrls.urls[signedIndex]);
   });
 
+  let backgroundMusicUrl: string | null = null;
+
+  if (settingsResult.data?.background_music_url) {
+    const { data: audioData, error: audioError } = await supabase.storage
+      .from(INVITATION_AUDIO_BUCKET)
+      .createSignedUrl(settingsResult.data.background_music_url, 60 * 60);
+
+    if (audioError || !audioData?.signedUrl) {
+      console.error(
+        "Invitation preview audio signing failed",
+        audioError?.message,
+      );
+    } else {
+      backgroundMusicUrl = audioData.signedUrl;
+    }
+  }
+
   const parsedInvitation = publicInvitationViewSchema.safeParse({
     invitation: {
       title: invitation.title,
@@ -159,7 +180,12 @@ export async function getAdminInvitationPreview(
       couple: coupleResult.data,
       events: eventResult.data ?? [],
       theme: themeResult.data,
-      settings: settingsResult.data,
+      settings: settingsResult.data
+        ? {
+            ...settingsResult.data,
+            background_music_url: backgroundMusicUrl,
+          }
+        : null,
       media: media.map((item, index) => ({
         url: signedUrls.urls[index],
         desktopUrl: desktopUrlByIndex.get(index) ?? null,
@@ -167,13 +193,17 @@ export async function getAdminInvitationPreview(
         file_size: item.file_size,
         created_at: item.created_at,
       })),
+      wishes: [],
     },
     guest: null,
   });
 
   if (!parsedInvitation.success) {
-    console.error("Invitation preview content validation failed");
-    return { status: "error" };
+    console.error(
+      "Invitation preview content validation failed:",
+      parsedInvitation.error.flatten(),
+    );
+    return { status: "error", validationIssues: parsedInvitation.error.issues };
   }
 
   return {

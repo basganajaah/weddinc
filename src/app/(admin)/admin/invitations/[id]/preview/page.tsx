@@ -46,6 +46,12 @@ export default async function InvitationPreviewPage({
           <p className="mt-2">
             Saved invitation content could not be loaded. Please try again.
           </p>
+          {result.validationIssues && (
+            <details className="mt-4 text-xs">
+              <summary className="cursor-pointer font-medium">Validation issues</summary>
+              <pre className="mt-2 overflow-auto max-h-48">{JSON.stringify(result.validationIssues, null, 2)}</pre>
+            </details>
+          )}
         </div>
       </section>
     );

@@ -18,11 +18,17 @@ export async function getAdminAccess(
   const { data, error } = await supabase.auth.getClaims();
 
   if (error) {
-    if (error.status === 400 || error.status === 401 || error.status === 403) {
+    if ([400, 401, 403].includes(error.status ?? 0)) {
       return { status: "unauthenticated", supabase };
     }
 
-    console.error("Supabase session verification failed", error.code);
+    console.error("Supabase session verification failed", {
+      status: error.status,
+      message: error.message,
+      name: error.name,
+      code: error.code,
+    });
+
     return { status: "error", supabase };
   }
 

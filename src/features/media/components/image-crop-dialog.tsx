@@ -8,7 +8,14 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Monitor, RotateCcw, Smartphone, X, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  Monitor,
+  RotateCcw,
+  Smartphone,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 type CropMode = "desktop" | "mobile";
 
@@ -118,16 +125,12 @@ export function ImageCropDialog({
 
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
-    setImageUrl(objectUrl);
-    setNaturalSize(null);
-    setMode("desktop");
-    setCrops({
-      desktop: { zoom: 1, offsetX: 0, offsetY: 0 },
-      mobile: { zoom: 1, offsetX: 0, offsetY: 0 },
+    const frame = window.requestAnimationFrame(() => {
+      setImageUrl(objectUrl);
     });
-    setErrorMessage(null);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       URL.revokeObjectURL(objectUrl);
     };
   }, [file]);
@@ -244,8 +247,7 @@ export function ImageCropDialog({
   ): Promise<File> {
     const config = CROP_CONFIG[targetMode];
     const transform = crops[targetMode];
-    const refFrame =
-      targetMode === mode ? frameSize : config.canonicalFrame;
+    const refFrame = targetMode === mode ? frameSize : config.canonicalFrame;
     const modeBaseScale = Math.max(
       refFrame.width / sourceSize.width,
       refFrame.height / sourceSize.height,
@@ -334,7 +336,9 @@ export function ImageCropDialog({
 
       onConfirm({ mobileFile, desktopFile });
     } catch {
-      setErrorMessage("Unable to process this image. Please try another photo.");
+      setErrorMessage(
+        "Unable to process this image. Please try another photo.",
+      );
       setIsProcessing(false);
     }
   }
@@ -410,7 +414,7 @@ export function ImageCropDialog({
           })}
         </div>
 
-        <div className="mt-4 flex min-h-[340px] items-center justify-center">
+        <div className="mt-4 flex min-h-85 items-center justify-center">
           <div
             ref={frameRef}
             className="relative w-full touch-none select-none overflow-hidden rounded-control border border-border-strong bg-surface-muted cursor-grab active:cursor-grabbing"

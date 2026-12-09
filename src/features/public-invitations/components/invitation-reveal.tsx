@@ -52,12 +52,11 @@ export function InvitationReveal({
     }
 
     if (
-      typeof window === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof IntersectionObserver === "undefined"
     ) {
-      setIsVisible(true);
-      return;
+      const frame = window.requestAnimationFrame(() => setIsVisible(true));
+      return () => window.cancelAnimationFrame(frame);
     }
 
     const element = containerRef.current;

@@ -1033,8 +1033,7 @@ select {
 .invitation-select-trigger:focus-visible {
   border-color: var(--invitation-accent);
   outline: none;
-  box-shadow:
-    0 0 0 3px
+  box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--invitation-accent) 24%, transparent);
 }
 
@@ -1055,8 +1054,7 @@ select {
   border: 1px solid var(--invitation-border);
   background: var(--invitation-surface);
   color: var(--invitation-foreground);
-  box-shadow:
-    0 12px 32px
+  box-shadow: 0 12px 32px
     color-mix(in srgb, var(--invitation-foreground) 12%, transparent);
 }
 
@@ -1099,8 +1097,7 @@ select {
 .invitation-form-control:focus-visible {
   border-color: var(--invitation-accent);
   outline: none;
-  box-shadow:
-    0 0 0 3px
+  box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--invitation-accent) 24%, transparent);
 }
 
@@ -1165,8 +1162,7 @@ textarea.invitation-form-control {
 
 .invitation-form-submit:focus-visible {
   outline: none;
-  box-shadow:
-    0 0 0 3px
+  box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--invitation-accent) 24%, transparent);
 }
 
@@ -1240,21 +1236,22 @@ textarea.invitation-form-control {
   padding-top: 0.75rem;
 }
 
-.invitation-theme[data-theme-renderer="modern-minimal"]
-  .invitation-form-panel,
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-form-panel,
 .invitation-theme[data-theme-renderer="modern-minimal"] .invitation-wish-card {
   border-radius: 0;
 }
 
 .invitation-theme[data-theme-renderer="classic-elegance"]
   .invitation-form-panel,
-.invitation-theme[data-theme-renderer="classic-elegance"] .invitation-wish-card {
+.invitation-theme[data-theme-renderer="classic-elegance"]
+  .invitation-wish-card {
   border-style: double;
 }
 
 .invitation-theme[data-theme-renderer="botanical-romance"]
   .invitation-form-panel,
-.invitation-theme[data-theme-renderer="botanical-romance"] .invitation-wish-card {
+.invitation-theme[data-theme-renderer="botanical-romance"]
+  .invitation-wish-card {
   border-radius: 2rem 0.75rem 2rem 0.75rem;
 }
 
@@ -1421,7 +1418,8 @@ textarea.invitation-form-control {
   background: var(--invitation-surface);
   border: 1px solid var(--invitation-border);
   border-radius: 999px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--invitation-foreground) 10%, transparent);
+  box-shadow: 0 8px 24px
+    color-mix(in srgb, var(--invitation-foreground) 10%, transparent);
   color: var(--invitation-foreground);
   cursor: pointer;
   display: inline-flex;
@@ -1684,9 +1682,14 @@ textarea.invitation-form-control {
 
 .invitation-event-datetime,
 .invitation-event-venue {
-  align-items: flex-start;
+  align-items: center;
   display: flex;
   gap: 0.55rem;
+}
+
+.invitation-theme[data-theme-renderer="modern-minimal"]
+  .invitation-event-venue {
+  align-items: flex-start;
 }
 
 .invitation-event-venue {
@@ -1922,19 +1925,16 @@ textarea.invitation-form-control {
   }
 }
 
-.invitation-theme[data-theme-renderer="modern-minimal"]
-  .invitation-gallery {
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-gallery {
   margin-inline: auto;
   max-width: 60rem;
 }
 
-.invitation-theme[data-theme-renderer="modern-minimal"]
-  .invitation-gift-note {
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-gift-note {
   text-align: center;
 }
 
-.invitation-theme[data-theme-renderer="modern-minimal"]
-  .invitation-form-panel {
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-form-panel {
   background: transparent;
   border: 0;
   border-block: 1px solid var(--invitation-border);
@@ -1962,8 +1962,7 @@ textarea.invitation-form-control {
   text-transform: uppercase;
 }
 
-.invitation-theme[data-theme-renderer="modern-minimal"]
-  .invitation-wish-card {
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-wish-card {
   background: transparent;
   border: 0;
   border-left: 2px solid var(--invitation-accent);
@@ -2166,8 +2165,7 @@ textarea.invitation-form-control {
   justify-content: center;
 }
 
-.invitation-theme[data-theme-renderer="classic-elegance"]
-  .invitation-gift-note,
+.invitation-theme[data-theme-renderer="classic-elegance"] .invitation-gift-note,
 .invitation-theme[data-theme-renderer="classic-elegance"]
   .invitation-form-heading,
 .invitation-theme[data-theme-renderer="classic-elegance"]
@@ -2447,19 +2445,25 @@ textarea.invitation-form-control {
   .invitation-cover-curtain {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--invitation-accent) 10%, var(--invitation-background)),
+    color-mix(
+      in srgb,
+      var(--invitation-accent) 10%,
+      var(--invitation-background)
+    ),
     var(--invitation-background)
   );
 }
 
 .invitation-cover[data-cover-theme="classic-elegance"]
   .invitation-cover-curtain--left {
-  border-right: 2px solid color-mix(in srgb, var(--invitation-accent) 35%, transparent);
+  border-right: 2px solid
+    color-mix(in srgb, var(--invitation-accent) 35%, transparent);
 }
 
 .invitation-cover[data-cover-theme="classic-elegance"]
   .invitation-cover-curtain--right {
-  border-left: 2px solid color-mix(in srgb, var(--invitation-accent) 35%, transparent);
+  border-left: 2px solid
+    color-mix(in srgb, var(--invitation-accent) 35%, transparent);
 }
 
 .invitation-cover[data-cover-theme="classic-elegance"][data-closing="true"]
@@ -2655,8 +2659,7 @@ textarea.invitation-form-control {
 
   .invitation-content-panel .invitation-couple-grid,
   .invitation-content-panel .invitation-events-list,
-  .invitation-content-panel
-    .invitation-events-list:has(> li:nth-child(2)) {
+  .invitation-content-panel .invitation-events-list:has(> li:nth-child(2)) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2674,8 +2677,7 @@ textarea.invitation-form-control {
 
   /* Avoid redundant gallery on desktop where ambient slideshow showcases photos */
 
-  .invitation-content-panel
-    [data-invitation-section="photo-gallery"] {
+  .invitation-content-panel [data-invitation-section="photo-gallery"] {
     display: none;
   }
 }
@@ -2793,7 +2795,11 @@ textarea.invitation-form-control {
   background: radial-gradient(
     circle at 50% 42%,
     var(--invitation-surface),
-    color-mix(in srgb, var(--invitation-accent) 12%, var(--invitation-background))
+    color-mix(
+      in srgb,
+      var(--invitation-accent) 12%,
+      var(--invitation-background)
+    )
   );
 }
 
@@ -2801,7 +2807,11 @@ textarea.invitation-form-control {
   background: radial-gradient(
     circle at 35% 30%,
     var(--invitation-surface),
-    color-mix(in srgb, var(--invitation-border) 55%, var(--invitation-background))
+    color-mix(
+      in srgb,
+      var(--invitation-border) 55%,
+      var(--invitation-background)
+    )
   );
 }
 
@@ -2841,7 +2851,8 @@ textarea.invitation-form-control {
 }
 
 .invitation-ambient-classic-frame {
-  border: 1px solid color-mix(in srgb, var(--invitation-accent) 32%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 32%, transparent);
   inset: 1.25rem;
   pointer-events: none;
   position: absolute;
@@ -2869,7 +2880,7 @@ textarea.invitation-form-control {
 /* Ambient caption & slideshow dots */
 
 .invitation-ambient-caption {
-  bottom: clamp(1.5rem, 4vw, 3rem);
+  bottom: clamp(4rem, 6vw, 6rem);
   color: var(--invitation-foreground);
   left: clamp(1.5rem, 4vw, 3rem);
   max-width: 28rem;
@@ -2923,6 +2934,8 @@ textarea.invitation-form-control {
     display: inline-flex;
   }
 }
+
+.invitation-ambient-controls {
   background: rgb(18 16 14 / 42%);
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 999px;
@@ -2970,6 +2983,9 @@ textarea.invitation-form-control {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.1em;
   padding-inline: 0.4rem;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .invitation-ambient-dots {

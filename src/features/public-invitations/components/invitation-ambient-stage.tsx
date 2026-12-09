@@ -87,7 +87,6 @@ export function InvitationAmbientStage({
                         media="(min-width: 64rem)"
                         srcSet={photo.desktopUrl ?? photo.url}
                       />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         alt={
                           isActive
