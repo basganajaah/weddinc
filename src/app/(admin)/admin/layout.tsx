@@ -14,11 +14,11 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-page">
+      <header className="sticky top-0 z-50 border-b border-border bg-surface">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-nowrap items-center justify-between gap-2 px-page">
           <Link
             aria-label="Weddinc admin home"
-            className="flex min-h-11 items-center gap-2 rounded-control font-semibold tracking-tight text-foreground"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-control font-semibold tracking-tight text-foreground"
             href="/admin"
           >
             <Image
@@ -32,7 +32,8 @@ export default async function AdminLayout({
             />
             <span className="text-lg">Weddinc</span>
           </Link>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <ThemeSwitcher />
             <LogoutButton />
           </div>

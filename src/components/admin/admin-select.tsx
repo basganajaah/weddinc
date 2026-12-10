@@ -29,6 +29,7 @@ type AdminSelectProps = {
   ariaDescribedBy?: string;
   ariaInvalid?: boolean;
   variant?: "admin" | "invitation";
+  compact?: boolean;
 };
 
 export function AdminSelect({
@@ -44,10 +45,13 @@ export function AdminSelect({
   required = false,
   ariaDescribedBy,
   ariaInvalid,
+  compact = false,
   variant = "admin",
 }: AdminSelectProps) {
   const [open, setOpen] = useState(false);
-  const [menuPlacement, setMenuPlacement] = useState<"above" | "below">("below");
+  const [menuPlacement, setMenuPlacement] = useState<"above" | "below">(
+    "below",
+  );
   const [menuMaxHeight, setMenuMaxHeight] = useState(240);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -128,7 +132,8 @@ export function AdminSelect({
       return;
     }
 
-    const nextIndex = (index % options.length + options.length) % options.length;
+    const nextIndex =
+      ((index % options.length) + options.length) % options.length;
     optionRefs.current[nextIndex]?.focus();
   }
 
@@ -195,9 +200,11 @@ export function AdminSelect({
         className={
           variant === "invitation"
             ? "invitation-select-trigger"
-            : `admin-select-trigger flex min-h-11 w-full items-center justify-between gap-3 rounded-control border bg-surface px-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover active:bg-interactive-pressed disabled:cursor-not-allowed disabled:opacity-60 ${
-                error ? "border-destructive" : "border-border"
-              }`
+            : `admin-select-trigger flex min-h-11 items-center justify-between gap-3 rounded-control border bg-surface text-left text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover active:bg-interactive-pressed disabled:cursor-not-allowed disabled:opacity-60 ${
+                compact
+                  ? "w-11 justify-center px-0 sm:w-full sm:justify-between sm:px-3"
+                  : "w-full px-3"
+              } ${error ? "border-destructive" : "border-border"}`
         }
         disabled={disabled}
         id={id}
@@ -216,21 +223,35 @@ export function AdminSelect({
         {SelectedIcon && (
           <SelectedIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
         )}
+
         {triggerLabel ? (
           <>
-            <span>{triggerLabel}</span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            <span className={compact ? "hidden sm:inline" : ""}>
+              {triggerLabel}
+            </span>
+            <span
+              className={`min-w-0 flex-1 truncate text-muted-foreground ${
+                compact ? "hidden sm:inline" : ""
+              }`}
+            >
               {selectedOption?.label ?? "Select an option"}
             </span>
           </>
         ) : (
-          <span className="min-w-0 flex-1 truncate">
+          <span
+            className={`min-w-0 flex-1 truncate ${
+              compact ? "hidden sm:inline" : ""
+            }`}
+          >
             {selectedOption?.label ?? "Select an option"}
           </span>
         )}
+
         <ChevronDown
           aria-hidden="true"
           className={`h-4 w-4 shrink-0 transition-transform ${
+            compact ? "hidden sm:block" : ""
+          } ${
             variant === "invitation" ? "" : "text-muted-foreground"
           } ${open ? "rotate-180" : ""}`}
         />
@@ -238,7 +259,9 @@ export function AdminSelect({
 
       <div
         aria-label={label}
-        className={`absolute left-0 right-0 z-30 overflow-y-auto rounded-card p-1.5 shadow-panel ${
+        className={`absolute ${
+          compact ? "left-auto right-0 min-w-36" : "left-0 right-0"
+        } z-30 overflow-y-auto rounded-card p-1.5 shadow-panel ${
           variant === "invitation"
             ? "invitation-select-menu"
             : "border border-border bg-surface text-foreground"
@@ -254,9 +277,7 @@ export function AdminSelect({
           const OptionIcon = option.Icon;
           const optionClassName =
             variant === "invitation"
-              ? `invitation-select-option ${
-                  isSelected ? "is-selected" : ""
-                }`
+              ? `invitation-select-option ${isSelected ? "is-selected" : ""}`
               : `flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-left text-sm transition-colors focus-visible:bg-interactive-hover ${
                   isSelected
                     ? "bg-accent text-accent-foreground"

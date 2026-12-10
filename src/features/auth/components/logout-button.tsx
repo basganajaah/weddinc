@@ -27,7 +27,7 @@ export function LogoutButton() {
     <div className="flex flex-col items-end gap-1">
       <form action={formAction}>
         <button
-          className="min-h-11 rounded-control border border-border bg-red-500/60 px-3 text-sm font-medium text-foreground transition-colors hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 shrink-0 whitespace-nowrap rounded-control border border-border bg-red-500/60 px-3 text-sm font-medium text-foreground transition-colors hover:bg-red-500/80 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isPending || state.status === "success"}
           type="submit"
         >

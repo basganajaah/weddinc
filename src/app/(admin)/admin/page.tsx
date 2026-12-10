@@ -16,6 +16,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     requireAdmin(),
     searchParams,
   ]);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", user?.id)
+    .single();
+  const adminName = profile ? `${profile.full_name}` : "Admin";
   const [invitations, statistics] = await Promise.all([
     listInvitations(supabase),
     getDashboardStatistics(supabase),
@@ -65,7 +74,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-            Administrator workspace
+            Welcome back, {adminName}
           </p>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"

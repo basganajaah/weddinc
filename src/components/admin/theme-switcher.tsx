@@ -29,6 +29,7 @@ export function ThemeSwitcher() {
 
   return (
     <AdminSelect
+      compact
       disabled={!mounted}
       id="admin-theme-menu"
       label="Appearance"
@@ -44,6 +45,8 @@ export function ThemeSwitcher() {
   );
 }
 
-function isTheme(value: string | undefined): value is "light" | "dark" | "system" {
+function isTheme(
+  value: string | undefined,
+): value is "light" | "dark" | "system" {
   return value === "light" || value === "dark" || value === "system";
 }
