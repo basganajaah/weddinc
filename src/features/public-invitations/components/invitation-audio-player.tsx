@@ -6,15 +6,21 @@ type InvitationAudioPlayerProps = {
   isPlaying: boolean;
   hasError: boolean;
   onToggle: () => void;
+  className?: string;
 };
 
 export function InvitationAudioPlayer({
   isPlaying,
   hasError,
   onToggle,
+  className,
 }: InvitationAudioPlayerProps) {
   return (
-    <div className="invitation-audio-dock">
+    <div
+      className={
+        className ? `invitation-audio-dock ${className}` : "invitation-audio-dock"
+      }
+    >
       {hasError && (
         <span className="invitation-audio-status" role="status">
           Tap to play music

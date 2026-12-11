@@ -342,6 +342,187 @@ select {
 
 /* Couple */
 
+.invitation-person-parents {
+  color: var(--invitation-accent);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin-top: 0.55rem;
+  overflow-wrap: break-word;
+}
+
+/* Shared Quran Verse section */
+
+.invitation-quran-card {
+  background: var(--invitation-surface);
+  border: 1px solid var(--invitation-border);
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  text-align: center;
+}
+
+.invitation-quran-arabic {
+  color: var(--invitation-foreground);
+  direction: rtl;
+  font-family: var(--font-amiri), serif;
+  font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+  line-height: 2.15;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+.invitation-quran-translation {
+  color: var(--invitation-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin-top: 1.35rem;
+}
+
+.invitation-quran-citation {
+  color: var(--invitation-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-top: 1.15rem;
+  text-transform: uppercase;
+}
+
+/* Shared Music section */
+
+.invitation-music-card {
+  background: var(--invitation-surface);
+  border: 1px solid var(--invitation-border);
+  margin-inline: auto;
+  max-width: 34rem;
+  padding: clamp(1.4rem, 4vw, 2.25rem);
+  text-align: center;
+}
+
+.invitation-music-header {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.invitation-music-icon {
+  align-items: center;
+  border: 1px solid var(--invitation-border);
+  border-radius: 999px;
+  color: var(--invitation-accent);
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.invitation-music-meta {
+  min-width: 0;
+}
+
+.invitation-music-title {
+  font-family: var(--invitation-heading-font), serif;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.invitation-music-artist {
+  color: var(--invitation-muted);
+  font-size: 0.92rem;
+  margin-top: 0.25rem;
+  overflow-wrap: break-word;
+}
+
+.invitation-music-lyric {
+  border-top: 1px solid var(--invitation-border);
+  color: var(--invitation-muted);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-top: 1.25rem;
+  overflow-wrap: break-word;
+  padding-top: 1.15rem;
+}
+
+.invitation-music-actions {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+.invitation-music-button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--invitation-border);
+  border-radius: 999px;
+  color: var(--invitation-foreground);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 500;
+  gap: 0.5rem;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.4rem;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.invitation-music-button:hover,
+.invitation-music-button[data-playing="true"] {
+  border-color: var(--invitation-accent);
+}
+
+.invitation-music-error {
+  color: var(--invitation-muted);
+  font-size: 0.8rem;
+}
+
+/* Theme-specific Closing Statement section */
+
+.invitation-closing-card {
+  margin-inline: auto;
+  max-width: 38rem;
+  text-align: center;
+}
+
+.invitation-closing-body {
+  color: var(--invitation-muted);
+  font-size: 0.98rem;
+  line-height: 1.85;
+}
+
+.invitation-closing-signature {
+  color: var(--invitation-foreground);
+  font-family: var(--invitation-heading-font), serif;
+  font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+  font-weight: 400;
+  margin-top: 1.5rem;
+}
+
+/* Theme-distinct accents for shared sections */
+
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-quran-card,
+.invitation-theme[data-theme-renderer="modern-minimal"] .invitation-music-card {
+  border-left: 3px solid var(--invitation-accent);
+  border-radius: 0;
+}
+
+.invitation-theme[data-theme-identity="classic-elegance"] .invitation-quran-card,
+.invitation-theme[data-theme-identity="classic-elegance"] .invitation-music-card {
+  border-style: double;
+}
+
+.invitation-theme[data-theme-identity="botanical-romance"] .invitation-quran-card,
+.invitation-theme[data-theme-identity="botanical-romance"] .invitation-music-card {
+  border-radius: 2.5rem 0.75rem 2.5rem 0.75rem;
+}
+
 .invitation-couple-grid {
   display: grid;
   gap: 1rem;
@@ -1360,6 +1541,88 @@ textarea.invitation-form-control {
 
 .invitation-cover-button:active {
   transform: translateY(0);
+}
+
+/* Admin preview containment (does not affect public mode) */
+
+.invitation-theme:has(
+  > .invitation-preview-viewport[data-experience-mode="admin-preview"]
+) {
+  height: 100%;
+}
+
+.invitation-preview-viewport[data-experience-mode="admin-preview"] {
+  background: var(--invitation-background);
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.invitation-preview-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.invitation-preview-viewport[data-experience-mode="admin-preview"]
+  .invitation-experience-stage[data-opened="false"] {
+  max-height: 100%;
+}
+
+.invitation-preview-viewport[data-experience-mode="admin-preview"]
+  .invitation-cover {
+  inset: 0;
+  min-height: 100%;
+  position: absolute;
+  z-index: 20;
+}
+
+.invitation-preview-viewport[data-experience-mode="admin-preview"]
+  .invitation-audio-dock {
+  bottom: 1rem;
+  position: absolute;
+  right: 1rem;
+  z-index: 25;
+}
+
+@media (min-width: 64rem) {
+  .invitation-preview-viewport[data-experience-mode="admin-preview"]
+    .invitation-preview-scroll {
+    overflow: hidden;
+  }
+
+  .invitation-preview-viewport[data-experience-mode="admin-preview"]
+    .invitation-experience-stage {
+    height: 100%;
+  }
+
+  .invitation-preview-viewport[data-experience-mode="admin-preview"]
+    .invitation-split-stage {
+    align-items: stretch;
+    flex-direction: row;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .invitation-preview-viewport[data-experience-mode="admin-preview"]
+    .invitation-ambient-panel {
+    height: 100%;
+    position: sticky;
+    top: 0;
+  }
+
+  .invitation-preview-viewport[data-experience-mode="admin-preview"]
+    .invitation-content-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 }
 
 /* Scroll reveal system */

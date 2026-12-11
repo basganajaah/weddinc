@@ -142,6 +142,9 @@ export default async function EditInvitationPage({
     show_wishes: content.settings.show_wishes,
     show_gift: content.settings.show_gift,
     background_music_url: content.settings.background_music_url,
+    music_title: content.settings.music_title,
+    music_artist: content.settings.music_artist,
+    music_lyric_excerpt: content.settings.music_lyric_excerpt,
     giftInformation: content.settings.giftInformation,
   };
   const readinessItems = [
@@ -230,7 +233,12 @@ export default async function EditInvitationPage({
             required to publish.
           </p>
         </header>
-        <CoupleForm action={coupleAction} initialValues={content.couple} />
+        <CoupleForm
+          action={coupleAction}
+          initialPhotoUrls={content.couplePhotoUrls}
+          initialValues={content.couple}
+          invitationId={invitation.id}
+        />
       </section>
 
       <section

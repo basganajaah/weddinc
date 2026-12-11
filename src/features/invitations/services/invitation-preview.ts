@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { createClient } from "@/lib/supabase/server";
 import { createInvitationMediaSignedUrls } from "@/features/media/services/media";
 import { INVITATION_AUDIO_BUCKET } from "@/features/media/schemas/audio-schema";
+import { hasCompleteMusicMetadata } from "@/features/invitations/schemas/settings-schema";
 import { publicInvitationViewSchema } from "@/features/public-invitations/schemas/public-invitation-schema";
 import type { PublicInvitation } from "@/features/public-invitations/schemas/public-invitation-schema";
 import type { InvitationStatus } from "../types";
@@ -60,7 +61,7 @@ export async function getAdminInvitationPreview(
       supabase
         .from("couples")
         .select(
-          "groom_name, bride_name, groom_description, bride_description, groom_social_url, bride_social_url",
+          "groom_name, bride_name, groom_father_name, groom_mother_name, bride_father_name, bride_mother_name, groom_description, bride_description, groom_social_url, bride_social_url, groom_photo_path, bride_photo_path",
         )
         .eq("invitation_id", invitationId)
         .maybeSingle(),
@@ -74,7 +75,7 @@ export async function getAdminInvitationPreview(
       supabase
         .from("invitation_settings")
         .select(
-          "show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, configuration",
+          "show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, music_title, music_artist, music_lyric_excerpt, configuration",
         )
         .eq("invitation_id", invitationId)
         .maybeSingle(),
@@ -135,19 +136,41 @@ export async function getAdminInvitationPreview(
       Boolean(entry.path),
     );
 
-  const [signedUrls, signedDesktopUrls] = await Promise.all([
-    createInvitationMediaSignedUrls(
-      supabase,
-      media.map((item) => item.file_path),
-    ),
-    createInvitationMediaSignedUrls(
-      supabase,
-      desktopPathsWithIndex.map((entry) => entry.path),
-    ),
-  ]);
+  const couplePhotoEntries = [
+    { index: 0, path: coupleResult.data?.groom_photo_path ?? null },
+    { index: 1, path: coupleResult.data?.bride_photo_path ?? null },
+  ].filter((entry): entry is { index: number; path: string } =>
+    Boolean(entry.path),
+  );
+
+  const [signedUrls, signedDesktopUrls, signedCouplePhotoUrls] =
+    await Promise.all([
+      createInvitationMediaSignedUrls(
+        supabase,
+        media.map((item) => item.file_path),
+      ),
+      createInvitationMediaSignedUrls(
+        supabase,
+        desktopPathsWithIndex.map((entry) => entry.path),
+      ),
+      createInvitationMediaSignedUrls(
+        supabase,
+        couplePhotoEntries.map((entry) => entry.path),
+      ),
+    ]);
 
   if (!signedUrls.success || !signedDesktopUrls.success) {
     return { status: "error" };
+  }
+
+  const couplePhotoUrlByIndex = new Map<number, string>();
+  if (signedCouplePhotoUrls.success) {
+    couplePhotoEntries.forEach((entry, signedIndex) => {
+      const signed = signedCouplePhotoUrls.urls[signedIndex];
+      if (signed) {
+        couplePhotoUrlByIndex.set(entry.index, signed);
+      }
+    });
   }
 
   const desktopUrlByIndex = new Map<number, string>();
@@ -172,18 +195,50 @@ export async function getAdminInvitationPreview(
     }
   }
 
+  const hasCompleteMusic = settingsResult.data
+    ? hasCompleteMusicMetadata({
+        background_music_url: backgroundMusicUrl,
+        music_title: settingsResult.data.music_title,
+        music_artist: settingsResult.data.music_artist,
+      })
+    : false;
+
   const parsedInvitation = publicInvitationViewSchema.safeParse({
     invitation: {
       title: invitation.title,
       slug: invitation.slug,
       published_at: invitation.published_at,
-      couple: coupleResult.data,
+      couple: coupleResult.data
+        ? {
+            groom_name: coupleResult.data.groom_name,
+            bride_name: coupleResult.data.bride_name,
+            groom_father_name: coupleResult.data.groom_father_name,
+            groom_mother_name: coupleResult.data.groom_mother_name,
+            bride_father_name: coupleResult.data.bride_father_name,
+            bride_mother_name: coupleResult.data.bride_mother_name,
+            groom_description: coupleResult.data.groom_description,
+            bride_description: coupleResult.data.bride_description,
+            groom_social_url: coupleResult.data.groom_social_url,
+            bride_social_url: coupleResult.data.bride_social_url,
+            groom_photo_url: couplePhotoUrlByIndex.get(0) ?? null,
+            bride_photo_url: couplePhotoUrlByIndex.get(1) ?? null,
+          }
+        : null,
       events: eventResult.data ?? [],
       theme: themeResult.data,
       settings: settingsResult.data
         ? {
             ...settingsResult.data,
             background_music_url: backgroundMusicUrl,
+            music_title: hasCompleteMusic
+              ? settingsResult.data.music_title
+              : null,
+            music_artist: hasCompleteMusic
+              ? settingsResult.data.music_artist
+              : null,
+            music_lyric_excerpt: hasCompleteMusic
+              ? settingsResult.data.music_lyric_excerpt
+              : null,
           }
         : null,
       media: media.map((item, index) => ({

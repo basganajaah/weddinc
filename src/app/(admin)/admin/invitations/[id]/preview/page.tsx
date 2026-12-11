@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Eye } from "lucide-react";
 import { requireAdmin } from "@/features/auth/authorization";
-import { PublicInvitationRenderer } from "@/features/public-invitations/components/public-invitation-renderer";
+import { buildAdminPreviewSlots } from "@/features/invitations/components/admin-preview-slots";
+import { AdminPreviewTabs } from "@/features/invitations/components/admin-preview-tabs";
 import { invitationIdSchema } from "@/features/invitations/schemas/invitation-schema";
 import { getAdminInvitationPreview } from "@/features/invitations/services/invitation-preview";
+import { InvitationExperience } from "@/features/themes/engines/invitation-experience";
 
 type InvitationPreviewPageProps = {
   params: Promise<{ id: string }>;
@@ -60,6 +62,9 @@ export default async function InvitationPreviewPage({
   const statusLabel =
     result.invitationStatus[0].toUpperCase() +
     result.invitationStatus.slice(1);
+  const { rsvpContent, wishesContent } = buildAdminPreviewSlots(
+    result.invitation,
+  );
 
   return (
     <section aria-labelledby="invitation-preview-title" className="space-y-5">
@@ -87,9 +92,18 @@ export default async function InvitationPreviewPage({
         </p>
       </div>
 
-      <PublicInvitationRenderer
-        guest={null}
-        invitation={result.invitation}
+      <AdminPreviewTabs
+        desktopPreview={
+          <InvitationExperience
+            guest={null}
+            invitation={result.invitation}
+            mode="admin-preview"
+            rsvpContent={rsvpContent}
+            wishesContent={wishesContent}
+          />
+        }
+        invitationId={parsedId.data}
+        invitationTitle={result.invitation.title}
       />
     </section>
   );

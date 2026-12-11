@@ -3,11 +3,44 @@
 import { useActionState, useState } from "react";
 import { Music, Save, Trash2, Upload } from "lucide-react";
 import { AdminFormField } from "@/components/admin/admin-form-field";
+import type { GiftCardPreset } from "../schemas/settings-schema";
 import type {
   InvitationSettingsActionState,
   InvitationSettingsFormAction,
   InvitationSettingsMutationValues,
 } from "../types";
+
+const GIFT_CARD_PRESET_OPTIONS: ReadonlyArray<{
+  value: GiftCardPreset;
+  label: string;
+  swatch: string;
+}> = [
+  {
+    value: "blue",
+    label: "Blue Gradient",
+    swatch: "linear-gradient(135deg, #274c77, #6096ba)",
+  },
+  {
+    value: "black",
+    label: "Black Gradient",
+    swatch: "linear-gradient(135deg, #1b2024, #3d474f)",
+  },
+  {
+    value: "green",
+    label: "Green Gradient",
+    swatch: "linear-gradient(135deg, #2d5a46, #6b9a81)",
+  },
+  {
+    value: "yellow",
+    label: "Yellow Gradient",
+    swatch: "linear-gradient(135deg, #c9a45c, #f0dfb4)",
+  },
+  {
+    value: "gray",
+    label: "Gray Gradient",
+    swatch: "linear-gradient(135deg, #5c6670, #a7b1ba)",
+  },
+];
 
 const initialState: InvitationSettingsActionState = {
   status: "idle",
@@ -53,16 +86,54 @@ export function InvitationSettingsForm({
       : "",
   );
 
+  const [musicTitle, setMusicTitle] = useState(
+    initialValues.background_music_url ? (initialValues.music_title ?? "") : "",
+  );
+  const [musicArtist, setMusicArtist] = useState(
+    initialValues.background_music_url ? (initialValues.music_artist ?? "") : "",
+  );
+  const [musicLyricExcerpt, setMusicLyricExcerpt] = useState(
+    initialValues.background_music_url
+      ? (initialValues.music_lyric_excerpt ?? "")
+      : "",
+  );
+
+  const [giftCardPreset, setGiftCardPreset] = useState<GiftCardPreset>(
+    initialValues.giftInformation.card_preset ?? "blue",
+  );
   const [uploadingMusic, setUploadingMusic] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  const hasAudio = backgroundMusicPath.length > 0;
+  const musicFieldsDisabled = isPending || uploadingMusic || !hasAudio;
+  const hasIncompleteExistingMusic =
+    hasAudio && (!musicTitle.trim() || !musicArtist.trim());
+
   const [musicErrorDismissed, setMusicErrorDismissed] = useState(false);
+  const [musicTitleErrorDismissed, setMusicTitleErrorDismissed] =
+    useState(false);
+  const [musicArtistErrorDismissed, setMusicArtistErrorDismissed] =
+    useState(false);
+  const [musicLyricErrorDismissed, setMusicLyricErrorDismissed] =
+    useState(false);
   const [giftErrorsDismissed, setGiftErrorsDismissed] = useState(false);
   const [serverErrorDismissed, setServerErrorDismissed] = useState(false);
 
   const musicError = musicErrorDismissed
     ? undefined
     : state.fieldErrors?.background_music_url;
+
+  const musicTitleError = musicTitleErrorDismissed
+    ? undefined
+    : state.fieldErrors?.music_title;
+
+  const musicArtistError = musicArtistErrorDismissed
+    ? undefined
+    : state.fieldErrors?.music_artist;
+
+  const musicLyricError = musicLyricErrorDismissed
+    ? undefined
+    : state.fieldErrors?.music_lyric_excerpt;
 
   const giftBankNameError = giftErrorsDismissed
     ? undefined
@@ -135,6 +206,9 @@ export function InvitationSettingsForm({
       noValidate
       onSubmit={() => {
         setMusicErrorDismissed(false);
+        setMusicTitleErrorDismissed(false);
+        setMusicArtistErrorDismissed(false);
+        setMusicLyricErrorDismissed(false);
         setGiftErrorsDismissed(false);
         setServerErrorDismissed(false);
       }}
@@ -242,8 +316,14 @@ export function InvitationSettingsForm({
                 onClick={() => {
                   setBackgroundMusicPath("");
                   setBackgroundMusicName("");
+                  setMusicTitle("");
+                  setMusicArtist("");
+                  setMusicLyricExcerpt("");
                   setUploadError(null);
                   setMusicErrorDismissed(true);
+                  setMusicTitleErrorDismissed(true);
+                  setMusicArtistErrorDismissed(true);
+                  setMusicLyricErrorDismissed(true);
                   setServerErrorDismissed(true);
                 }}
                 type="button"
@@ -264,6 +344,113 @@ export function InvitationSettingsForm({
           )}
         </div>
       </AdminFormField>
+
+      <fieldset className="space-y-4 border-t border-border pt-5">
+        <legend className="text-sm font-medium text-foreground">
+          Music metadata
+        </legend>
+
+        <p className="text-sm text-muted-foreground">
+          {hasAudio
+            ? "Song title and artist are required for uploaded audio. The public Music section displays only when audio and required metadata are complete."
+            : "Upload an audio file above to enable song title, artist, and lyric excerpt fields."}
+        </p>
+
+        {hasIncompleteExistingMusic && (
+          <p
+            className="rounded-control border border-primary/30 bg-surface-muted px-4 py-3 text-sm text-foreground"
+            role="status"
+          >
+            This invitation has uploaded audio without complete metadata. Add
+            the song title and artist before saving settings, or remove the
+            audio file.
+          </p>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AdminFormField
+            error={musicTitleError}
+            id="music-title"
+            label="Music title"
+            required={hasAudio}
+          >
+            <input
+              aria-describedby={
+                musicTitleError ? "music-title-error" : undefined
+              }
+              aria-invalid={Boolean(musicTitleError)}
+              className="admin-control"
+              disabled={musicFieldsDisabled}
+              id="music-title"
+              maxLength={120}
+              name="music_title"
+              onChange={(event) => {
+                setMusicTitle(event.currentTarget.value);
+                setMusicTitleErrorDismissed(true);
+                setServerErrorDismissed(true);
+              }}
+              placeholder="e.g., A Thousand Years"
+              required={hasAudio}
+              value={musicTitle}
+            />
+          </AdminFormField>
+
+          <AdminFormField
+            error={musicArtistError}
+            id="music-artist"
+            label="Artist"
+            required={hasAudio}
+          >
+            <input
+              aria-describedby={
+                musicArtistError ? "music-artist-error" : undefined
+              }
+              aria-invalid={Boolean(musicArtistError)}
+              className="admin-control"
+              disabled={musicFieldsDisabled}
+              id="music-artist"
+              maxLength={120}
+              name="music_artist"
+              onChange={(event) => {
+                setMusicArtist(event.currentTarget.value);
+                setMusicArtistErrorDismissed(true);
+                setServerErrorDismissed(true);
+              }}
+              placeholder="e.g., Christina Perri"
+              required={hasAudio}
+              value={musicArtist}
+            />
+          </AdminFormField>
+        </div>
+
+        <AdminFormField
+          description={`Optional short lyric excerpt (${musicLyricExcerpt.length}/100 characters).`}
+          error={musicLyricError}
+          id="music-lyric-excerpt"
+          label="Lyric excerpt"
+        >
+          <input
+            aria-describedby={
+              musicLyricError
+                ? "music-lyric-excerpt-error"
+                : "music-lyric-excerpt-description"
+            }
+            aria-invalid={Boolean(musicLyricError)}
+            className="admin-control"
+            disabled={musicFieldsDisabled}
+            id="music-lyric-excerpt"
+            maxLength={100}
+            name="music_lyric_excerpt"
+            onChange={(event) => {
+              setMusicLyricExcerpt(event.currentTarget.value);
+              setMusicLyricErrorDismissed(true);
+              setServerErrorDismissed(true);
+            }}
+            placeholder="Optional short lyric line"
+            value={musicLyricExcerpt}
+          />
+        </AdminFormField>
+      </fieldset>
 
       <fieldset className="space-y-4 border-t border-border pt-5">
         <legend className="text-sm font-medium text-foreground">
@@ -376,6 +563,55 @@ export function InvitationSettingsForm({
               rows={3}
             />
           </AdminFormField>
+
+          <div className="space-y-2 pt-1">
+            <p className="text-sm font-medium text-foreground">
+              Gift card color preset
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Select the ATM-style gift card palette used on scene-based themes
+              such as Watercolor Voyage.
+            </p>
+            <input
+              name="gift_card_preset"
+              type="hidden"
+              value={giftCardPreset}
+            />
+            <div
+              aria-label="Gift card color preset"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-5"
+              role="radiogroup"
+            >
+              {GIFT_CARD_PRESET_OPTIONS.map((option) => {
+                const selected = giftCardPreset === option.value;
+                return (
+                  <button
+                    aria-checked={selected}
+                    className={`flex items-center gap-2 rounded-control border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                      selected
+                        ? "border-primary bg-surface-muted text-foreground ring-1 ring-primary"
+                        : "border-border bg-surface text-muted-foreground hover:text-foreground"
+                    }`}
+                    disabled={isPending}
+                    key={option.value}
+                    onClick={() => {
+                      setGiftCardPreset(option.value);
+                      setServerErrorDismissed(true);
+                    }}
+                    role="radio"
+                    type="button"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-6 shrink-0 rounded-sm border border-black/15"
+                      style={{ background: option.swatch }}
+                    />
+                    <span className="truncate">{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </fieldset>
 

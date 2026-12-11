@@ -86,5 +86,14 @@ VALUES
       }
     }'::jsonb,
     true
+  ),
+  (
+    'Watercolor Voyage',
+    'watercolor-voyage',
+    'An immersive, watercolor stationery invitation arranged as a guided scene experience.',
+    '{
+      "version": 1
+    }'::jsonb,
+    false
   )
 ON CONFLICT (slug) DO NOTHING;

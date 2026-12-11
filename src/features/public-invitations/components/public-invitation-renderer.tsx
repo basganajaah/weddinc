@@ -1,21 +1,32 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
+import { getThemeClosingStatement } from "@/features/themes/content/closing-statements";
 import {
   InvitationThemeRenderer,
   resolveInvitationThemeRenderer,
 } from "@/features/themes/renderers/registry";
 import type { ThemeRecord } from "@/features/themes/types";
-import { invitationGiftInformationSchema } from "@/features/invitations/schemas/settings-schema";
+import { hasCompleteMusicMetadata } from "@/features/invitations/schemas/settings-schema";
+import { SHARED_QURAN_VERSE } from "../content/quran-verse";
 import type {
   PublicGuestContext,
   PublicInvitation,
 } from "../schemas/public-invitation-schema";
+import {
+  formatParentNamesLine,
+  formatWeddingDateTime,
+  getEventTypeLabel,
+  getSafeExternalUrl,
+  getUpcomingEvent,
+  parseVisibleGiftInformation,
+} from "../utils/invitation-formatters";
 import { CopyAccountButton } from "./copy-account-button";
 import { InvitationAmbientStage } from "./invitation-ambient-stage";
 import { InvitationGallery } from "./invitation-gallery";
 import { InvitationSection } from "./invitation-section";
 import { PublicCountdown } from "./public-countdown";
+import { PublicMusicSection } from "./public-music-section";
 import {
   BotanicalSprig,
   ClassicCrest,
@@ -29,78 +40,6 @@ type PublicInvitationRendererProps = {
   wishesContent?: ReactNode;
   withThemeWrapper?: boolean;
 };
-
-type FormattedDateTime = {
-  date: string;
-  time: string;
-};
-
-const weddingDateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "full",
-  timeZone: "Asia/Jakarta",
-});
-const weddingTimeFormatter = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Jakarta",
-});
-
-function formatWeddingDateTime(value: string): FormattedDateTime | null {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return {
-    date: weddingDateFormatter.format(date),
-    time: weddingTimeFormatter.format(date),
-  };
-}
-
-function getUpcomingEvent(invitation: PublicInvitation) {
-  const now = Date.now();
-
-  return (
-    invitation.events
-      .map((event) => ({ event, time: Date.parse(event.start_at) }))
-      .filter(({ time }) => Number.isFinite(time) && time > now)
-      .sort((left, right) => left.time - right.time)[0]?.event ?? null
-  );
-}
-
-function getSafeExternalUrl(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value);
-
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-function getEventTypeLabel(value: string) {
-  return value
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-function hasGiftInformation(
-  gift: ReturnType<typeof invitationGiftInformationSchema.parse>,
-) {
-  const hasCompleteAccount = Boolean(
-    gift.bank_name && gift.account_holder && gift.account_number,
-  );
-
-  return hasCompleteAccount || Boolean(gift.note);
-}
 
 export function PublicInvitationRenderer({
   invitation,
@@ -136,13 +75,13 @@ export function PublicInvitationRenderer({
   const brideSocialUrl = getSafeExternalUrl(
     invitation.couple?.bride_social_url,
   );
-  const giftParse = settings?.show_gift
-    ? invitationGiftInformationSchema.safeParse(settings.configuration.gift)
-    : null;
-  const giftInformation =
-    giftParse?.success && hasGiftInformation(giftParse.data)
-      ? giftParse.data
-      : null;
+  const giftInformation = parseVisibleGiftInformation(settings);
+  const showMusicSection =
+    settings !== null &&
+    hasCompleteMusicMetadata(settings) &&
+    Boolean(settings.music_title) &&
+    Boolean(settings.music_artist);
+  const closingStatement = getThemeClosingStatement(themeKey);
   const content = (
     <div className="invitation-split-stage">
       <InvitationAmbientStage
@@ -234,70 +173,107 @@ export function PublicInvitationRenderer({
         </header>
 
         <div className="invitation-content">
-          {invitation.couple &&
-            (invitation.couple.groom_description ||
-              invitation.couple.bride_description ||
-              groomSocialUrl ||
-              brideSocialUrl) && (
-              <InvitationSection
-                eyebrow={
-                  themeKey === "modern-minimal" ? "01 / Couple" : undefined
-                }
-                id="couple"
-                ornament={sectionOrnament}
-                title="The couple"
+          <InvitationSection
+            eyebrow={
+              themeKey === "modern-minimal" ? "01 / Verse" : undefined
+            }
+            id="quran-verse"
+            ornament={sectionOrnament}
+            title={SHARED_QURAN_VERSE.reference}
+          >
+            <div className="invitation-quran-card">
+              <p
+                className="invitation-quran-arabic"
+                dir="rtl"
+                lang="ar"
               >
-                <div className="invitation-couple-grid">
-                  {(
-                    [
-                      {
-                        role: "The Groom",
-                        name: invitation.couple.groom_name,
-                        description: invitation.couple.groom_description,
-                        socialUrl: groomSocialUrl,
-                        label: "Groom's profile",
-                      },
-                      {
-                        role: "The Bride",
-                        name: invitation.couple.bride_name,
-                        description: invitation.couple.bride_description,
-                        socialUrl: brideSocialUrl,
-                        label: "Bride's profile",
-                      },
-                    ] as const
-                  ).map((person) => (
-                    <article
-                      className="invitation-person-card"
-                      key={person.label}
-                    >
-                      <p className="invitation-person-role">{person.role}</p>
-                      <h3 className="invitation-person-name">{person.name}</h3>
-                      {person.description && (
-                        <p className="invitation-person-description">
-                          {person.description}
-                        </p>
-                      )}
-                      {person.socialUrl && (
-                        <a
-                          className="invitation-text-link"
-                          href={person.socialUrl}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          <span>{person.label}</span>
-                          <ArrowUpRight aria-hidden="true" size={14} />
-                        </a>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </InvitationSection>
-            )}
+                {SHARED_QURAN_VERSE.arabic}
+              </p>
+              <p className="invitation-quran-translation" lang="id">
+                &ldquo;{SHARED_QURAN_VERSE.translationId}&rdquo;
+              </p>
+              <p className="invitation-quran-citation">
+                {SHARED_QURAN_VERSE.reference} &middot;{" "}
+                {SHARED_QURAN_VERSE.translationSource}
+              </p>
+            </div>
+          </InvitationSection>
+
+          {invitation.couple && (
+            <InvitationSection
+              eyebrow={
+                themeKey === "modern-minimal" ? "02 / Couple" : undefined
+              }
+              id="couple"
+              ornament={sectionOrnament}
+              title="The couple"
+            >
+              <div className="invitation-couple-grid">
+                {(
+                  [
+                    {
+                      role: "The Groom",
+                      name: invitation.couple.groom_name,
+                      parentsLine: formatParentNamesLine(
+                        "groom",
+                        invitation.couple.groom_father_name,
+                        invitation.couple.groom_mother_name,
+                      ),
+                      description: invitation.couple.groom_description,
+                      socialUrl: groomSocialUrl,
+                      label: "Groom's profile",
+                    },
+                    {
+                      role: "The Bride",
+                      name: invitation.couple.bride_name,
+                      parentsLine: formatParentNamesLine(
+                        "bride",
+                        invitation.couple.bride_father_name,
+                        invitation.couple.bride_mother_name,
+                      ),
+                      description: invitation.couple.bride_description,
+                      socialUrl: brideSocialUrl,
+                      label: "Bride's profile",
+                    },
+                  ] as const
+                ).map((person) => (
+                  <article
+                    className="invitation-person-card"
+                    key={person.label}
+                  >
+                    <p className="invitation-person-role">{person.role}</p>
+                    <h3 className="invitation-person-name">{person.name}</h3>
+                    {person.parentsLine && (
+                      <p className="invitation-person-parents">
+                        {person.parentsLine}
+                      </p>
+                    )}
+                    {person.description && (
+                      <p className="invitation-person-description">
+                        {person.description}
+                      </p>
+                    )}
+                    {person.socialUrl && (
+                      <a
+                        className="invitation-text-link"
+                        href={person.socialUrl}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <span>{person.label}</span>
+                        <ArrowUpRight aria-hidden="true" size={14} />
+                      </a>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </InvitationSection>
+          )}
 
           {settings?.show_countdown && upcomingEvent && (
             <InvitationSection
               eyebrow={
-                themeKey === "modern-minimal" ? "02 / Countdown" : undefined
+                themeKey === "modern-minimal" ? "03 / Countdown" : undefined
               }
               id="countdown"
               ornament={sectionOrnament}
@@ -313,7 +289,7 @@ export function PublicInvitationRenderer({
           {invitation.events.length > 0 && (
             <InvitationSection
               eyebrow={
-                themeKey === "modern-minimal" ? "03 / Schedule" : undefined
+                themeKey === "modern-minimal" ? "04 / Schedule" : undefined
               }
               id="wedding-events"
               ornament={sectionOrnament}
@@ -389,10 +365,27 @@ export function PublicInvitationRenderer({
             </InvitationSection>
           )}
 
+          {showMusicSection && settings?.music_title && settings.music_artist && (
+            <InvitationSection
+              eyebrow={
+                themeKey === "modern-minimal" ? "05 / Music" : undefined
+              }
+              id="music"
+              ornament={sectionOrnament}
+              title="Our song"
+            >
+              <PublicMusicSection
+                artist={settings.music_artist}
+                lyricExcerpt={settings.music_lyric_excerpt}
+                title={settings.music_title}
+              />
+            </InvitationSection>
+          )}
+
           {settings?.show_gallery && invitation.media.length > 1 && (
             <InvitationSection
               eyebrow={
-                themeKey === "modern-minimal" ? "04 / Gallery" : undefined
+                themeKey === "modern-minimal" ? "06 / Gallery" : undefined
               }
               id="photo-gallery"
               ornament={sectionOrnament}
@@ -404,7 +397,7 @@ export function PublicInvitationRenderer({
 
           {giftInformation && (
             <InvitationSection
-              eyebrow={themeKey === "modern-minimal" ? "05 / Gift" : undefined}
+              eyebrow={themeKey === "modern-minimal" ? "07 / Gift" : undefined}
               id="gift-information"
               ornament={sectionOrnament}
               title="A thoughtful gift"
@@ -476,7 +469,7 @@ export function PublicInvitationRenderer({
 
           {settings?.show_rsvp && rsvpContent && (
             <InvitationSection
-              eyebrow={themeKey === "modern-minimal" ? "06 / RSVP" : undefined}
+              eyebrow={themeKey === "modern-minimal" ? "08 / RSVP" : undefined}
               id="rsvp"
               ornament={sectionOrnament}
               title="RSVP"
@@ -487,7 +480,7 @@ export function PublicInvitationRenderer({
           {settings?.show_wishes && wishesContent && (
             <InvitationSection
               eyebrow={
-                themeKey === "modern-minimal" ? "07 / Wishes" : undefined
+                themeKey === "modern-minimal" ? "09 / Wishes" : undefined
               }
               id="wishes"
               ornament={sectionOrnament}
@@ -496,6 +489,18 @@ export function PublicInvitationRenderer({
               {wishesContent}
             </InvitationSection>
           )}
+
+          <InvitationSection
+            eyebrow={closingStatement.eyebrow}
+            id="closing-statement"
+            ornament={sectionOrnament}
+            title={closingStatement.heading}
+          >
+            <div className="invitation-closing-card">
+              <p className="invitation-closing-body">{closingStatement.body}</p>
+              <p className="invitation-closing-signature">{coupleNames}</p>
+            </div>
+          </InvitationSection>
         </div>
       </main>
     </div>

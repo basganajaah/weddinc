@@ -70,19 +70,46 @@ export async function getPublicInvitation(
       Boolean(entry.path),
     );
 
-  const [signedUrls, signedDesktopUrls] = await Promise.all([
-    createInvitationMediaSignedUrls(
-      adminSupabase,
-      invitation.media.map((media) => media.file_path),
-    ),
-    createInvitationMediaSignedUrls(
-      adminSupabase,
-      desktopPathsWithIndex.map((entry) => entry.path),
-    ),
-  ]);
+  const couplePhotoPaths = [
+    invitation.couple?.groom_photo_path ?? null,
+    invitation.couple?.bride_photo_path ?? null,
+  ];
+  const couplePhotoEntries = couplePhotoPaths
+    .map((path, index) => ({ index, path }))
+    .filter((entry): entry is { index: number; path: string } =>
+      Boolean(entry.path),
+    );
+
+  const [signedUrls, signedDesktopUrls, signedCouplePhotoUrls] =
+    await Promise.all([
+      createInvitationMediaSignedUrls(
+        adminSupabase,
+        invitation.media.map((media) => media.file_path),
+      ),
+      createInvitationMediaSignedUrls(
+        adminSupabase,
+        desktopPathsWithIndex.map((entry) => entry.path),
+      ),
+      createInvitationMediaSignedUrls(
+        adminSupabase,
+        couplePhotoEntries.map((entry) => entry.path),
+      ),
+    ]);
+
+  const couplePhotoUrlByIndex = new Map<number, string>();
+  if (signedCouplePhotoUrls.success) {
+    couplePhotoEntries.forEach((entry, signedIndex) => {
+      const signed = signedCouplePhotoUrls.urls[signedIndex];
+      if (signed) {
+        couplePhotoUrlByIndex.set(entry.index, signed);
+      }
+    });
+  }
 
   const mediaUrls = signedUrls.success ? signedUrls.urls : [];
-  const desktopMediaUrls = signedDesktopUrls.success ? signedDesktopUrls.urls : [];
+  const desktopMediaUrls = signedDesktopUrls.success
+    ? signedDesktopUrls.urls
+    : [];
   if (!signedUrls.success) {
     console.error("Public invitation media signing failed for mobile images");
   }
@@ -120,6 +147,22 @@ export async function getPublicInvitation(
   const publicView = publicInvitationViewSchema.safeParse({
     invitation: {
       ...invitation,
+      couple: invitation.couple
+        ? {
+            groom_name: invitation.couple.groom_name,
+            bride_name: invitation.couple.bride_name,
+            groom_father_name: invitation.couple.groom_father_name,
+            groom_mother_name: invitation.couple.groom_mother_name,
+            bride_father_name: invitation.couple.bride_father_name,
+            bride_mother_name: invitation.couple.bride_mother_name,
+            groom_description: invitation.couple.groom_description,
+            bride_description: invitation.couple.bride_description,
+            groom_social_url: invitation.couple.groom_social_url,
+            bride_social_url: invitation.couple.bride_social_url,
+            groom_photo_url: couplePhotoUrlByIndex.get(0) ?? null,
+            bride_photo_url: couplePhotoUrlByIndex.get(1) ?? null,
+          }
+        : null,
       settings: invitation.settings
         ? {
             ...invitation.settings,

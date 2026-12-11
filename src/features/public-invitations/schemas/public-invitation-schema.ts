@@ -17,11 +17,24 @@ const publicAudioStoragePathSchema = z
 const publicCoupleSchema = z.object({
   groom_name: z.string(),
   bride_name: z.string(),
+  groom_father_name: z.string().nullable().default(null),
+  groom_mother_name: z.string().nullable().default(null),
+  bride_father_name: z.string().nullable().default(null),
+  bride_mother_name: z.string().nullable().default(null),
   groom_description: z.string().nullable(),
   bride_description: z.string().nullable(),
   groom_social_url: z.string().nullable(),
   bride_social_url: z.string().nullable(),
+  groom_photo_path: z.string().nullable().default(null),
+  bride_photo_path: z.string().nullable().default(null),
 });
+
+const publicCoupleViewSchema = publicCoupleSchema
+  .omit({ groom_photo_path: true, bride_photo_path: true })
+  .extend({
+    groom_photo_url: publicWebUrlSchema.nullable().default(null),
+    bride_photo_url: publicWebUrlSchema.nullable().default(null),
+  });
 
 const publicEventSchema = z.object({
   id: z.string().uuid(),
@@ -49,6 +62,9 @@ const publicSettingsSchema = z.object({
   show_wishes: z.boolean(),
   show_gift: z.boolean(),
   background_music_url: publicAudioStoragePathSchema.nullable(),
+  music_title: z.string().nullable().default(null),
+  music_artist: z.string().nullable().default(null),
+  music_lyric_excerpt: z.string().nullable().default(null),
   configuration: z.record(z.string(), z.unknown()),
 });
 
@@ -70,6 +86,9 @@ const publicInvitationViewSettingsSchema = z.object({
   show_wishes: z.boolean(),
   show_gift: z.boolean(),
   background_music_url: publicWebUrlSchema.nullable(),
+  music_title: z.string().nullable().default(null),
+  music_artist: z.string().nullable().default(null),
+  music_lyric_excerpt: z.string().nullable().default(null),
   configuration: z.record(z.string(), z.unknown()),
 });
 
@@ -107,6 +126,7 @@ export const publicInvitationPayloadSchema = z.object({
 
 export const publicInvitationViewSchema = z.object({
   invitation: publicInvitationDetailsSchema.extend({
+    couple: publicCoupleViewSchema.nullable(),
     settings: publicInvitationViewSettingsSchema.nullable(),
     media: z.array(
       z.object({

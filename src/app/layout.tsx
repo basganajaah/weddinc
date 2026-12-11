@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist } from "next/font/google";
+import { Amiri, Cormorant_Garamond, Geist, Lora } from "next/font/google";
 import { ThemeProvider } from "@teispace/next-themes";
 import "./globals.css";
 
@@ -12,6 +12,18 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -27,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${cormorant.variable} min-h-full antialiased`}
+      className={`${geistSans.variable} ${cormorant.variable} ${lora.variable} ${amiri.variable} min-h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full">

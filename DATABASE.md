@@ -8,18 +8,19 @@ rewriting that history.
 
 ## Tables and relationships
 
-| Table | Purpose and relationships |
-| --- | --- |
-| `profiles` | Admin allowlist; `id` references `auth.users.id`. Provision only the one owner account. |
-| `themes` | Reusable theme definitions. A theme can be referenced by multiple invitations. |
-| `invitations` | One record per invitation, with a unique public slug and optional theme. |
-| `couples` | Optional while an invitation is a draft; unique `invitation_id` allows at most one couple per invitation. |
-| `events` | One invitation has zero or more events. |
-| `guests` | One invitation has zero or more guests; tokens are globally unique. Optional WhatsApp numbers are stored in normalized Indonesian international format, with a manual pending/sent distribution status. |
-| `rsvps` | At most one RSVP per guest; deleting a guest deletes its RSVP. |
-| `wishes` | Invitation-scoped wishes; an optional guest reference must belong to the same invitation. |
-| `media` | Invitation-scoped media metadata; file paths are unique within an invitation. |
-| `invitation_settings` | At most one settings record per invitation. |
+| Table                           | Purpose and relationships                                                                                                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`                      | Admin allowlist; `id` references `auth.users.id`. Provision only the one owner account.                                                                                                                                                       |
+| `themes`                        | Reusable theme definitions (identity, availability, and landing-page styling metadata). A theme can be referenced by multiple invitations.                                                                                                    |
+| `invitations`                   | One record per invitation, with a unique public slug and optional theme.                                                                                                                                                                      |
+| `couples`                       | Optional while an invitation is a draft; unique `invitation_id` allows at most one couple per invitation. Includes optional nullable parent-name fields (`groom_father_name`, `groom_mother_name`, `bride_father_name`, `bride_mother_name`). |
+| `events`                        | One invitation has zero or more events.                                                                                                                                                                                                       |
+| `guests`                        | One invitation has zero or more guests; tokens are globally unique. Optional WhatsApp numbers are stored in normalized Indonesian international format, with a manual pending/sent distribution status.                                       |
+| `rsvps`                         | At most one RSVP per guest; deleting a guest deletes its RSVP.                                                                                                                                                                                |
+| `wishes`                        | Invitation-scoped wishes; an optional guest reference must belong to the same invitation.                                                                                                                                                     |
+| `media`                         | Invitation-scoped media metadata; file paths are unique within an invitation. Includes an optional nullable `desktop_file_path` for desktop image variants.                                                                                   |
+| `invitation_settings`           | At most one settings record per invitation. Includes `background_music_url` and associated nullable music metadata (`music_title`, `music_artist`, `music_lyric_excerpt`).                                                                    |
+| `public_submission_rate_limits` | Internal private rate-limit table for public RSVP and wish submissions; no Data API privileges are granted.                                                                                                                                   |
 
 Invitation-owned couples, events, guests, wishes, media, and settings are
 cascaded when the invitation is deleted. Deleting a theme sets an invitation's
@@ -82,10 +83,23 @@ can now occur in separate transactions while the invitation remains a draft.
   nonnegative count. No maximum is imposed until a business limit is chosen.
 - Wish messages must contain 1–2,000 non-whitespace characters.
 - Theme and invitation-settings `configuration` values must be JSON objects.
+- **Theme architecture boundary:** `public.themes` stores theme identity, availability (`is_active`), and declarative landing-page metadata (`configuration`). Experience engines (`landing` and `scene`), theme tiers, and scene/transition manifests live in application source code and are registered by `themes.slug`. No engine-specific database migration is required at this stage, and executable code must never be stored in the database.
 - Invitation gift details are stored under
   `invitation_settings.configuration.gift` with `bank_name`,
   `account_holder`, `account_number`, and `note`. The public invitation RPC
   includes this object only when `show_gift` is enabled.
+- Couple parent names (`groom_father_name`, `groom_mother_name`,
+  `bride_father_name`, `bride_mother_name`) are nullable, optional, and
+  non-whitespace when set; they are not required for publishing.
+- Music metadata columns on `invitation_settings` (`music_title`,
+  `music_artist` up to 120 chars; `music_lyric_excerpt` up to 100 chars) are
+  nullable and constrained by
+  `invitation_settings_music_metadata_requires_audio` so metadata cannot exist
+  when `background_music_url` is `NULL`. Existing rows with uploaded audio and
+  `NULL` metadata remain valid; requiring `music_title` and `music_artist` on
+  new/updated audio saves is enforced in Zod and `saveInvitationSettings`, and
+  `get_public_invitation` returns music metadata only when audio, title, and
+  artist are all present.
 - Invitation-owned foreign keys and lookup fields have supporting indexes;
   primary keys and unique constraints provide their own indexes.
 - Social and external URL fields are stored as text. Validate URL schemes and
@@ -97,15 +111,15 @@ RLS is explicitly enabled on all ten application tables. The migration first
 revokes table privileges from `PUBLIC`, `anon`, and `authenticated`, then grants
 only the following table operations to `authenticated`:
 
-| Table(s) | Granted operations |
-| --- | --- |
-| `profiles` | `SELECT`; update `full_name` only |
-| `themes`, `invitation_settings` | `SELECT`, `INSERT`, `UPDATE` |
-| `invitations` | `SELECT`, `INSERT`; update `title`, `slug`, and `theme_id` only |
-| `couples` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
-| `events`, `guests`, `media` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
-| `rsvps` | `SELECT` |
-| `wishes` | `SELECT`; update `moderation_status` only |
+| Table(s)                        | Granted operations                                              |
+| ------------------------------- | --------------------------------------------------------------- |
+| `profiles`                      | `SELECT`; update `full_name` only                               |
+| `themes`, `invitation_settings` | `SELECT`, `INSERT`, `UPDATE`                                    |
+| `invitations`                   | `SELECT`, `INSERT`; update `title`, `slug`, and `theme_id` only |
+| `couples`                       | `SELECT`, `INSERT`, `UPDATE`, `DELETE`                          |
+| `events`, `guests`, `media`     | `SELECT`, `INSERT`, `UPDATE`, `DELETE`                          |
+| `rsvps`                         | `SELECT`                                                        |
+| `wishes`                        | `SELECT`; update `moderation_status` only                       |
 
 Invitations are archived rather than deleted through the admin role. Themes are
 deactivated using `is_active`; drafts may omit a couple or theme, while
@@ -144,34 +158,50 @@ and `authenticated`. Keep its owner as the trusted migration/table owner.
 Authenticated users cannot call it directly; table triggers invoke it for
 authorized row operations.
 
-The public invitation RPC is a separate `SECURITY DEFINER` function that
-returns only allow-listed data for published invitations and, when a valid
-invitation-scoped guest token is supplied, the guest's name and only that
-guest's RSVP when RSVP is enabled. It returns approved wishes only when the
-wishes section is enabled, capped to the 100 most recent entries. It does not
-grant anonymous table access or return guest tokens, phone numbers, guest
-lists, other guests' RSVPs, or unpublished wishes. Keep its ownership with the
-trusted migration owner and review its explicit execute grants before
-deployment.
+The public invitation RPC (`public.get_public_invitation(text, text)`) is a
+separate `SECURITY DEFINER` function that returns only allow-listed data for
+published invitations and, when a valid invitation-scoped guest token is
+supplied, the guest's name and only that guest's own RSVP when `show_rsvp` is
+enabled (`null` when `show_rsvp` is disabled). It returns approved wishes only
+when the wishes section is enabled, capped to the 100 most recent entries, and
+media records (including optional `desktop_file_path`) only when `show_gallery`
+is enabled. It does not grant anonymous table access or return guest tokens,
+phone numbers, guest lists, other guests' RSVPs, or unpublished wishes. Keep
+its ownership with the trusted migration owner and review its explicit execute
+grants before deployment.
 
-Public RSVP and wish submissions use narrowly scoped `SECURITY DEFINER` RPCs.
-They verify that the invitation is published and the relevant section is
-enabled; RSVP additionally requires the guest's invitation-scoped token.
-Responses are written as one RSVP per guest, and new wishes always enter
-moderation as `pending`. A private rate-limit table, inaccessible through the
-Data API, caps each submission type at 60 accepted attempts per invitation per
-minute. Do not grant anonymous table access to implement public submissions.
+Public RSVP and wish submissions use narrowly scoped `SECURITY DEFINER` RPCs
+(`submit_public_rsvp` and `submit_public_wish`). They verify that the
+invitation is published and the relevant section is enabled; RSVP additionally
+requires the guest's invitation-scoped token. Responses are written as one RSVP
+per guest, and new wishes always enter moderation as `pending`. The private
+`public.public_submission_rate_limits` table, inaccessible through the Data API,
+caps each submission type at 60 accepted attempts per invitation per minute via
+`consume_public_submission_slot(uuid, text)`. Do not grant anonymous table
+access to implement public submissions.
 
 Invitation images use the private `invitation-media` Storage bucket. Admin
 object access is limited to paths under an existing invitation UUID; anonymous
 reads are allowed only for media records belonging to published invitations
-with `show_gallery` enabled. Public pages use one-hour signed URLs and do not
-receive raw Storage paths. The bucket accepts JPEG, PNG, and WebP files up to
-10 MiB.
+with `show_gallery` enabled (`can_read_published_invitation_media`). Public pages
+use one-hour signed URLs and do not receive raw Storage paths. The bucket
+accepts JPEG, PNG, and WebP files up to 10 MiB.
+
+Invitation background music uses the private `invitation-audio` Storage bucket
+(added in `20261208213000_invitation_audio_storage.sql`). Admin object access
+is limited to paths under an existing invitation UUID; anonymous reads are
+allowed only for audio files referenced by `invitation_settings.background_music_url`
+on published invitations (`can_read_published_invitation_audio`). Public pages
+use one-hour signed URLs. The bucket accepts `audio/mpeg`, `audio/wav`, and
+`audio/ogg` files up to 5 MiB.
 
 There are no sequences, so no sequence privileges are granted. A
-`service_role` key is not used by the application for ordinary administrator
-requests and must never be exposed to a browser.
+`service_role` key (`SUPABASE_SERVICE_ROLE_KEY`) is not used for ordinary
+administrator table requests; it is used strictly server-side in
+`src/lib/supabase/admin.ts` (`createAdminClient()`) to generate one-hour signed
+Storage URLs for public invitation media and audio in
+`src/features/public-invitations/services/public-invitations.ts`. It must never
+be exposed to a browser.
 
 ## Initial admin provisioning and revocation
 
@@ -231,11 +261,13 @@ Apply later pending migrations to the local database with:
 pnpm exec supabase migration up
 ```
 
-These commands target the local stack by default. Do not pass `--remote` for
-this workflow. This repository is not linked to a Supabase Cloud project, and
-no Cloud migration or reset has been run. To rebuild the local database from
-all migrations, `pnpm exec supabase db reset` is available; it is destructive
-to local database data and should only be used when that data can be discarded.
+These commands target the local stack by default. Do not pass `--remote`
+unintentionally. (Local CLI metadata under `supabase/.temp/linked-project.json`
+may exist when a developer has linked a Cloud project; always verify target
+environment status before running remote operations.) To rebuild the local
+database from all migrations, `pnpm exec supabase db reset` is available; it is
+destructive to local database data and should only be used when that data can be
+discarded.
 
 The guest WhatsApp distribution migration
 (`20261208194500_add_guest_whatsapp_distribution.sql`) is additive: it adds
@@ -263,26 +295,56 @@ for enabled gift sections. It does not alter existing media rows or the media
 table. Apply it locally with `pnpm exec supabase migration up`; no database
 reset or manual bucket creation is required.
 
+The invitation audio migration
+(`20261208213000_invitation_audio_storage.sql`) creates the private
+`invitation-audio` Storage bucket (5 MiB limit; `audio/mpeg`, `audio/wav`,
+`audio/ogg`), adds `can_read_published_invitation_audio(text)`, and configures
+admin and public-read Storage policies. It is additive and does not alter
+existing tables or media rows.
+
 The RSVP and wishes migration
 (`20261208233400_phase_4d_rsvp_wishes.sql`) adds the private shared rate-limit
-table and controlled public submission RPCs, and updates the public invitation
-RPC to return only approved wishes and the current personalized guest's RSVP.
-It does not grant anonymous table access or change existing table grants and
-RLS policies. The follow-up migration
+table (`public_submission_rate_limits`) and controlled public submission RPCs,
+and updates the public invitation RPC to return only approved wishes and the
+current personalized guest's RSVP. It does not grant anonymous table access or
+change existing table grants and RLS policies. The follow-up migration
 (`20261208233500_fix_public_guest_rsvp_payload.sql`) keeps the same public
-payload and corrects its guest-specific RSVP lookup. Apply pending migrations
-locally with `pnpm exec supabase migration up`; both migrations are additive
-and do not reset or rewrite existing guest, RSVP, or wish records.
+payload and corrects its guest-specific RSVP lookup.
+
+The desktop media variant migration
+(`20261209142500_media_desktop_variant.sql`) adds the nullable
+`desktop_file_path` column (with a non-whitespace check constraint) to
+`public.media` and updates `get_public_invitation` to include
+`desktop_file_path` in the media payload. The follow-up guard migration
+(`20261210191000_guard_public_guest_rsvp_by_show_rsvp.sql`) restores the
+`settings.show_rsvp` check on `guest.rsvp` inside `get_public_invitation` while
+preserving `desktop_file_path` and explicit `anon`/`authenticated` execute
+grants. The shared data foundation migration
+(`20261211100000_shared_couple_parents_and_music_metadata.sql`) adds the four
+optional nullable parent-name columns to `public.couples`, adds `music_title`,
+`music_artist`, and `music_lyric_excerpt` with
+`invitation_settings_music_metadata_requires_audio` to
+`public.invitation_settings`, and updates `get_public_invitation` to return
+optional parent names and complete music metadata. The couple profile photos
+migration (`20261211130000_couple_profile_photos.sql`) adds optional nullable
+`groom_photo_path` and `bride_photo_path` columns to `public.couples` and
+updates `get_public_invitation` to return them independently of gallery media.
+The gift card preset migration (`20261211140000_gift_card_preset_in_public_rpc.sql`)
+updates `get_public_invitation` to return validated `configuration.gift.card_preset`
+(`blue`, `black`, `green`, `yellow`, or `gray`, defaulting to `blue`) when
+`show_gift` is enabled. Apply pending migrations
+locally with `pnpm exec supabase migration up`; all migrations are additive
+and do not reset or rewrite existing guest, RSVP, wish, or media records.
 
 ### Local endpoints and DBeaver
 
-| Service | Local connection |
-| --- | --- |
-| Supabase API | `http://127.0.0.1:54321` |
-| PostgreSQL | Host `127.0.0.1`, port `54322`, database `postgres` |
-| PostgreSQL local credentials | User `postgres`, password `postgres` |
-| Supabase Studio | `http://127.0.0.1:54323` |
-| Mailpit | `http://127.0.0.1:54324` |
+| Service                      | Local connection                                    |
+| ---------------------------- | --------------------------------------------------- |
+| Supabase API                 | `http://127.0.0.1:54321`                            |
+| PostgreSQL                   | Host `127.0.0.1`, port `54322`, database `postgres` |
+| PostgreSQL local credentials | User `postgres`, password `postgres`                |
+| Supabase Studio              | `http://127.0.0.1:54323`                            |
+| Mailpit                      | `http://127.0.0.1:54324`                            |
 
 For DBeaver, create a PostgreSQL connection using the PostgreSQL host, port,
 database, and local credentials above. The JDBC URL is
@@ -314,18 +376,21 @@ hosted Supabase project.
 
 ### Application environment
 
-`.env.example` contains blank public-client placeholders. When wiring the
-application to the local stack, set these in the ignored `.env.local`:
+`.env.example` contains the expected environment variable placeholders. For local
+development, set them in the ignored `.env.local`:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<local publishable key>
+SUPABASE_SERVICE_ROLE_KEY=<local service role key>
 ```
 
-Get the local publishable key from the local CLI status output. Use only the
-local key; never put a secret/service-role key in a `NEXT_PUBLIC_` variable,
-commit credentials, or reuse a Cloud key for local development. The application
-does not consume these values yet.
+Get the local keys from `pnpm exec supabase status`. Use only local keys for
+local development; never put `SUPABASE_SERVICE_ROLE_KEY` in a `NEXT_PUBLIC_`
+variable, commit credentials, or reuse a Cloud key locally. The application
+consumes `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+in `src/lib/supabase/config.ts`, and `SUPABASE_SERVICE_ROLE_KEY` server-side in
+`src/lib/supabase/admin.ts`.
 
 ### Migration and database testing
 
@@ -350,6 +415,7 @@ test records that were rolled back or cleaned up. The checks confirmed:
   publisher with a stale snapshot received PostgreSQL's serialization
   failure. The resulting invitation remained a draft without a couple.
 
-No migration has been applied to Supabase Cloud. Local runtime tests do not
-replace a final review of hosted-project configuration, credentials, or
-policies before production deployment.
+Remote Supabase Cloud migration status is not verified from local repository
+files alone. Local runtime tests do not replace a final review of
+hosted-project configuration, credentials, or policies before production
+deployment.

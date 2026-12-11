@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import { PublicRsvpForm } from "@/features/rsvps/components/public-rsvp-form";
 import { submitPublicRsvpAction } from "@/features/rsvps/public-actions";
+import { InvitationExperience } from "@/features/themes/engines/invitation-experience";
 import { PublicWishes } from "@/features/wishes/components/public-wishes";
 import { submitPublicWishAction } from "@/features/wishes/public-actions";
-import { PublicInvitationRenderer } from "./public-invitation-renderer";
-import { PublicInvitationExperience } from "./public-invitation-experience";
 import { getPublicInvitation } from "../services/public-invitations";
 
 type PublicInvitationPageProps = {
@@ -48,21 +47,13 @@ export async function PublicInvitationPage({
     />
   ) : undefined;
 
-  const theme = invitation.theme ?? { slug: "generic", configuration: {} };
-
   return (
-    <PublicInvitationExperience
+    <InvitationExperience
       guest={guest}
       invitation={invitation}
-      theme={theme}
-    >
-      <PublicInvitationRenderer
-        guest={guest}
-        invitation={invitation}
-        rsvpContent={rsvpContent}
-        wishesContent={wishesContent}
-        withThemeWrapper={false}
-      />
-    </PublicInvitationExperience>
+      mode="public"
+      rsvpContent={rsvpContent}
+      wishesContent={wishesContent}
+    />
   );
 }

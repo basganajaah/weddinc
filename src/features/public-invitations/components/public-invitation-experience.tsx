@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import type { InvitationExperienceMode } from "@/features/themes/engines/types";
 import {
   InvitationThemeRenderer,
   resolveInvitationThemeRenderer,
@@ -11,6 +12,10 @@ import type {
   PublicGuestContext,
   PublicInvitation,
 } from "../schemas/public-invitation-schema";
+import {
+  InvitationAudioProvider,
+  useInvitationAudioController,
+} from "./invitation-audio-context";
 import { InvitationAudioPlayer } from "./invitation-audio-player";
 import { InvitationOpenedProvider } from "./invitation-reveal";
 import {
@@ -24,6 +29,7 @@ type PublicInvitationExperienceProps = {
   invitation: PublicInvitation;
   guest: PublicGuestContext | null;
   theme: Pick<ThemeRecord, "slug" | "configuration">;
+  mode?: InvitationExperienceMode;
 };
 
 export function PublicInvitationExperience({
@@ -31,15 +37,29 @@ export function PublicInvitationExperience({
   invitation,
   guest,
   theme,
+  mode = "public",
 }: PublicInvitationExperienceProps) {
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const isAdminPreview = mode === "admin-preview";
   const [isOpened, setIsOpened] = useState(false);
   const [isCoverMounted, setIsCoverMounted] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audioError, setAudioError] = useState(false);
 
   const themeKey = resolveInvitationThemeRenderer(theme.slug);
   const audioSrc = invitation.settings?.background_music_url ?? null;
+  const {
+    audioRef,
+    isPlaying,
+    hasError: audioError,
+    onToggle: handleToggleMusic,
+    onStartFromGesture,
+    handlePlay,
+    handlePause,
+    handleEnded,
+    handleError,
+    contextValue: audioContextValue,
+  } = useInvitationAudioController({
+    audioSrc,
+    allowStartFromGesture: mode === "public",
+  });
   const groomName = invitation.couple?.groom_name;
   const brideName = invitation.couple?.bride_name;
   const coupleNames =
@@ -48,7 +68,7 @@ export function PublicInvitationExperience({
   const brideInitial = brideName?.trim().charAt(0).toUpperCase() || "B";
 
   useEffect(() => {
-    if (isOpened) {
+    if (isOpened || isAdminPreview) {
       return;
     }
 
@@ -58,7 +78,7 @@ export function PublicInvitationExperience({
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpened]);
+  }, [isOpened, isAdminPreview]);
 
   useEffect(() => {
     if (!isOpened || !isCoverMounted) {
@@ -73,16 +93,7 @@ export function PublicInvitationExperience({
   }, [isOpened, isCoverMounted]);
 
   async function handleOpenInvitation() {
-    const audio = audioRef.current;
-
-    if (audio && audioSrc) {
-      try {
-        setAudioError(false);
-        await audio.play();
-      } catch {
-        setAudioError(true);
-      }
-    }
+    await onStartFromGesture();
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIsCoverMounted(false);
@@ -91,50 +102,8 @@ export function PublicInvitationExperience({
     setIsOpened(true);
   }
 
-  async function handleToggleMusic() {
-    const audio = audioRef.current;
-
-    if (!audio || !audioSrc) {
-      return;
-    }
-
-    if (audio.paused) {
-      try {
-        setAudioError(false);
-        await audio.play();
-      } catch {
-        setAudioError(true);
-      }
-    } else {
-      audio.pause();
-    }
-  }
-
-  return (
-    <InvitationThemeRenderer
-      guest={guest}
-      invitation={invitation}
-      theme={theme}
-    >
-      {audioSrc && (
-        <audio
-          ref={audioRef}
-          src={audioSrc}
-          preload="none"
-          loop
-          onPlay={() => {
-            setIsPlaying(true);
-            setAudioError(false);
-          }}
-          onPause={() => setIsPlaying(false)}
-          onEnded={() => setIsPlaying(false)}
-          onError={() => {
-            setIsPlaying(false);
-            setAudioError(true);
-          }}
-        />
-      )}
-
+  const stage = (
+    <InvitationAudioProvider value={audioContextValue}>
       <InvitationOpenedProvider isOpened={isOpened}>
         <div
           aria-hidden={!isOpened || undefined}
@@ -145,6 +114,29 @@ export function PublicInvitationExperience({
           {children}
         </div>
       </InvitationOpenedProvider>
+    </InvitationAudioProvider>
+  );
+
+  const experienceBody = (
+    <>
+      {audioSrc && (
+        <audio
+          ref={audioRef}
+          src={audioSrc}
+          preload="none"
+          loop
+          onPlay={handlePlay}
+          onPause={handlePause}
+          onEnded={handleEnded}
+          onError={handleError}
+        />
+      )}
+
+      {isAdminPreview ? (
+        <div className="invitation-preview-scroll">{stage}</div>
+      ) : (
+        stage
+      )}
 
       {isCoverMounted && (
         <section
@@ -295,6 +287,27 @@ export function PublicInvitationExperience({
           isPlaying={isPlaying}
           onToggle={handleToggleMusic}
         />
+      )}
+    </>
+  );
+
+  return (
+    <InvitationThemeRenderer
+      guest={guest}
+      invitation={invitation}
+      theme={theme}
+    >
+      {isAdminPreview ? (
+        <div
+          aria-label="Contained invitation preview"
+          className="invitation-preview-viewport"
+          data-experience-mode="admin-preview"
+          role="region"
+        >
+          {experienceBody}
+        </div>
+      ) : (
+        experienceBody
       )}
     </InvitationThemeRenderer>
   );

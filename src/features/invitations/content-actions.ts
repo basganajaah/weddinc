@@ -67,11 +67,15 @@ export async function saveInvitationSettingsAction(
 
   const parsed = invitationSettingsFormSchema.safeParse({
     ...checkboxValues,
-    background_music_url: formData.get("background_music_url"),
+    background_music_url: formData.get("background_music_url") ?? "",
+    music_title: formData.get("music_title") ?? "",
+    music_artist: formData.get("music_artist") ?? "",
+    music_lyric_excerpt: formData.get("music_lyric_excerpt") ?? "",
     gift_bank_name: formData.get("gift_bank_name"),
     gift_account_holder: formData.get("gift_account_holder"),
     gift_account_number: formData.get("gift_account_number"),
     gift_note: formData.get("gift_note"),
+    gift_card_preset: formData.get("gift_card_preset") ?? "blue",
   });
 
   if (!parsed.success) {
@@ -83,6 +87,15 @@ export async function saveInvitationSettingsAction(
       switch (issue.path[0]) {
         case "background_music_url":
           fieldErrors.background_music_url ??= issue.message;
+          break;
+        case "music_title":
+          fieldErrors.music_title ??= issue.message;
+          break;
+        case "music_artist":
+          fieldErrors.music_artist ??= issue.message;
+          break;
+        case "music_lyric_excerpt":
+          fieldErrors.music_lyric_excerpt ??= issue.message;
           break;
         case "gift_bank_name":
           fieldErrors.gift_bank_name ??= issue.message;

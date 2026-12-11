@@ -3,6 +3,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import {
   invitationGiftInformationSchema,
+  invitationMusicMetadataSchema,
   invitationSettingsConfigurationSchema,
 } from "../schemas/settings-schema";
 import type { InvitationSettingsMutationValues } from "../types";
@@ -43,6 +44,18 @@ export async function saveInvitationSettings(
     return { success: false, code: "INVALID_GIFT_INFORMATION" };
   }
 
+  const musicMetadata = invitationMusicMetadataSchema.safeParse({
+    background_music_url: values.background_music_url,
+    music_title: values.music_title,
+    music_artist: values.music_artist,
+    music_lyric_excerpt: values.music_lyric_excerpt,
+  });
+
+  if (!musicMetadata.success) {
+    console.error("Invitation music metadata validation failed");
+    return { success: false, code: "INVALID_MUSIC_METADATA" };
+  }
+
   const configuration = { ...configurationResult.data };
   const hasGiftInformation = Object.values(giftInformation.data).some(Boolean);
 
@@ -58,7 +71,10 @@ export async function saveInvitationSettings(
     show_rsvp: values.show_rsvp,
     show_wishes: values.show_wishes,
     show_gift: values.show_gift,
-    background_music_url: values.background_music_url,
+    background_music_url: musicMetadata.data.background_music_url,
+    music_title: musicMetadata.data.music_title,
+    music_artist: musicMetadata.data.music_artist,
+    music_lyric_excerpt: musicMetadata.data.music_lyric_excerpt,
   };
   const result = existingSettings
     ? await supabase

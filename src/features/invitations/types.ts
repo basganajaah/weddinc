@@ -1,3 +1,5 @@
+import type { GiftCardPreset } from "./schemas/settings-schema";
+
 export type InvitationStatus = "draft" | "published" | "archived";
 
 export type InvitationSummary = {
@@ -33,12 +35,16 @@ export type InvitationSettings = {
   show_wishes: boolean;
   show_gift: boolean;
   background_music_url: string | null;
+  music_title: string | null;
+  music_artist: string | null;
+  music_lyric_excerpt: string | null;
   configuration: Record<string, unknown>;
   giftInformation: {
     bank_name: string;
     account_holder: string;
     account_number: string;
     note: string;
+    card_preset: GiftCardPreset;
   };
 };
 
@@ -53,6 +59,9 @@ export type InvitationSettingsActionState = {
   fieldErrors?: Partial<
     Record<
       | "background_music_url"
+      | "music_title"
+      | "music_artist"
+      | "music_lyric_excerpt"
       | "gift_bank_name"
       | "gift_account_holder"
       | "gift_account_number"

@@ -1,7 +1,18 @@
 "use client";
 
 import { Check } from "lucide-react";
-import type { ThemeRecord } from "../types";
+import { resolveEngine } from "../engines/resolve-engine";
+import type { ThemeEngine, ThemeRecord, ThemeTier } from "../types";
+
+const TIER_LABELS: Record<ThemeTier, string> = {
+  free: "Free",
+  custom: "Custom",
+};
+
+const ENGINE_LABELS: Record<ThemeEngine, string> = {
+  landing: "Landing",
+  scene: "Scene",
+};
 
 type ThemeSelectionProps = {
   themes: ThemeRecord[];
@@ -98,6 +109,7 @@ export function ThemeSelection({
             {themes.map((theme) => {
               const isSelected = selectedThemeId === theme.id;
               const inputId = `theme-${theme.id}`;
+              const resolvedEngine = resolveEngine(theme.slug);
 
               return (
                 <label
@@ -135,7 +147,29 @@ export function ThemeSelection({
                         />
                       )}
                     </div>
-                    <p className="mt-1 min-h-10 text-sm text-muted-foreground">
+                    <div
+                      aria-label="Theme classification"
+                      className="mt-2 flex flex-wrap items-center gap-1.5"
+                    >
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
+                          resolvedEngine.tier === "custom"
+                            ? "border-primary/30 bg-accent text-accent-foreground"
+                            : "border-border bg-surface-muted text-muted-foreground"
+                        }`}
+                      >
+                        {TIER_LABELS[resolvedEngine.tier]}
+                      </span>
+                      <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        {ENGINE_LABELS[resolvedEngine.engine]}
+                      </span>
+                      {resolvedEngine.isFallback && (
+                        <span className="rounded-full border border-destructive/30 bg-surface-muted px-2 py-0.5 text-xs font-medium text-destructive">
+                          Unregistered
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 min-h-10 text-sm text-muted-foreground">
                       {theme.description ?? "No description is available."}
                     </p>
                     {!theme.is_active && (

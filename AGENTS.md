@@ -5,47 +5,60 @@
 
 ## 1. Project Overview
 
-Build a web-based Wedding Invitation Management System.
+Build a web-based Wedding Invitation Management System (**Weddinc**).
 
 The application allows one administrator (the owner of the service) to create, manage, customize, and publish multiple wedding invitation websites for different couples.
 
-This is initially a single-admin application, not a SaaS platform or marketplace.
+This is currently a single-admin application for the MVP, not a multi-tenant SaaS platform or marketplace.
+
+### Development Workflow & Canonical Instructions
+
+- **Antigravity** is the active coding-agent workflow for this repository.
+- **`AGENTS.md` is the single canonical source of project-wide rules** (Antigravity automatically discovers and loads `AGENTS.md` from the repository root).
+- The approved planning baseline for the next two phases (Phase 1: Theme Architecture & System Separation; Phase 2: Weddinc Product Design & Experience) lives in `docs/planning/product-theme-architecture/PRODUCT-THEME-ARCHITECTURE-PLAN.md` (frozen planning artifact).
 
 ### Business Requirements
 
-- Only one administrator uses the management dashboard.
+- Only one administrator uses the management dashboard in the current MVP.
 - The administrator manages multiple wedding invitations.
 - Each couple has one public wedding invitation website.
-- Couples/customers do not have dashboard accounts.
+- Couples/customers do not have dashboard accounts in the current MVP.
 - Customers place orders through external communication channels such as WhatsApp.
 - Payments are handled manually outside the application.
 - No payment gateway or in-app payment processing is required.
 - Guests access public invitations through unique URLs.
 - Guests can receive personalized invitation links.
-- The architecture should allow future expansion without unnecessary complexity.
+- The architecture should allow future expansion (such as a public marketing site and, later, optional restricted customer access) without premature complexity.
 
 Do not introduce multi-tenancy, customer authentication, subscription management, or payment processing unless explicitly requested.
 
 ## 2. Technology Stack
 
-Use the following technology stack:
+Current installed stack (verify exact versions in `package.json`):
 
-- Next.js App Router
-- React
+- Next.js App Router (`16.5.0`, using `src/proxy.ts`)
+- React (`19.3.1`)
 - TypeScript with strict mode
-- Tailwind CSS
-- shadcn/ui for reusable admin UI components
+- Tailwind CSS (`4.3.3`)
 - Lucide React for icons
+- `@teispace/next-themes` for admin light/dark theme switching
+- `react-day-picker` for date selection
 - Supabase PostgreSQL for database
-- Supabase Auth for administrator authentication
-- Supabase Storage for media uploads
-- Zod for validation
-- React Hook Form for complex forms
+- Supabase Auth (`@supabase/ssr`, `@supabase/supabase-js`) for administrator authentication
+- Supabase Storage for customer-uploaded media and audio
+- Zod (`4.x`) for validation
+- Vercel for Next.js hosting
+- pnpm as package manager
+- Git and GitHub for version control
+
+Planned / optional tooling (not currently installed in `package.json`; install only when explicitly needed and approved):
+
 - Vitest for unit and integration testing
 - React Testing Library for component testing
 - Playwright for end-to-end testing
-- pnpm as package manager
-- Git and GitHub for version control
+- React Hook Form (only if form complexity genuinely requires it)
+
+Do not assume an animation library (e.g., Framer Motion, GSAP) is installed; prefer CSS transitions/keyframes and standard Web APIs unless a dependency is explicitly approved.
 
 Use compatible, stable versions of dependencies.
 
@@ -101,67 +114,79 @@ Separate responsibilities into:
 
 Use a feature-oriented structure that fits Next.js conventions.
 
-Suggested structure:
+Current structure (with planned Phase 1 theme directories noted):
 
 src/
   app/
+    (auth)/
+      admin/
+        login/
+    (admin)/
+      admin/
+        invitations/
+          new/
+          [id]/
+            edit/
+            events/
+            guests/
+            media/
+            preview/
+            rsvps/
+            wishes/
     (public)/
       invitation/
         [slug]/
           page.tsx
-    (admin)/
-      admin/
-        login/
-        dashboard/
-        invitations/
-        guests/
-        themes/
-        settings/
+          guest/
+            [token]/
+              page.tsx
     api/
+      admin/
+        invitations/
+          [id]/
+            audio/
+            media/
     layout.tsx
     globals.css
-    not-found.tsx
+    page.tsx
+  proxy.ts
 
   components/
-    ui/
-    layout/
     admin/
-    invitation/
+    ...
 
   features/
     auth/
+    couples/
+    dashboard/
+    events/
+    guests/
     invitations/
       components/
       services/
       schemas/
-      types/
-    couples/
-    events/
-    guests/
-    rsvp/
-    wishes/
-    themes/
+      types.ts
     media/
+    public-invitations/
+    rsvps/
+    themes/
+      # Phase 1 adds manifests/, engines/ (landing, scene), and custom/<slug>/
+    wishes/
 
   lib/
     supabase/
-    validations/
-    constants/
-    utils/
 
-  hooks/
-  types/
+public/
+  # Phase 1 adds themes/<theme-slug>/ for static, licensed theme artwork
 
 supabase/
   migrations/
   seed.sql
 
-tests/
-  unit/
-  integration/
-  e2e/
+docs/
+  planning/
 
-This is a reference structure, not a requirement to create every folder immediately. Only create folders when they are needed.
+Only create new folders when they are needed by the active implementation subphase.
 
 ## 5. Database Design
 
@@ -175,7 +200,6 @@ Initial tables:
 
 - id: UUID, references auth.users
 - full_name
-- email
 - created_at
 - updated_at
 
@@ -223,6 +247,7 @@ One invitation can have multiple events.
 - name
 - guest_token: unique, cryptographically random token
 - optional category
+- optional WhatsApp phone number and manual distribution status (`pending`, `sent`)
 - created_at
 - updated_at
 
@@ -264,6 +289,7 @@ One invitation can have multiple events.
 - invitation_id: foreign key
 - file_name
 - file_path
+- desktop_file_path (nullable optional desktop image variant)
 - file_type
 - file_size
 - created_at
@@ -292,6 +318,8 @@ Additional tables such as orders or activity_logs are optional future enhancemen
 - Use migrations as the source of truth for database changes.
 - Do not manually modify production schema without a migration.
 - Avoid unnecessary duplication of data.
+- Keep `public.themes` limited to theme identity, availability (`is_active`), and validated declarative metadata/configuration. Do not add a database migration specifically for theme engines right now; resolve engines and scene definitions from source-controlled manifests keyed by `themes.slug`.
+- Never store executable code, React components, JavaScript, or unrestricted animation instructions in the database.
 
 ## 6. Authentication and Authorization
 
@@ -427,15 +455,19 @@ Statistics must come from real database data, not hardcoded dummy values.
 - Only display approved wishes publicly.
 - Validate message length and content.
 
-### Theme Management
+### Theme Management & Two-Engine Architecture
 
-- Provide reusable invitation templates.
-- Allow administrator to select a theme.
-- Store theme configuration in JSONB where appropriate.
-- Support configurable sections and appearance.
-- Start with a small number of templates.
+Approved architectural decisions for Weddinc's theme system:
 
-Do not build a drag-and-drop page builder for the initial version.
+- **Two experience engines:**
+  - **`landing` engine**: conventional scroll-based invitation experience used by the existing free themes (`modern-minimal`, `classic-elegance`, `botanical-romance`) and future free themes. Existing free themes must remain visually and behaviorally unchanged.
+  - **`scene` engine**: immersive, viewport-oriented scene-based experience used by custom themes (starting with `watercolor-voyage`), supporting variable scene sequences, a typed motion/transition registry, explicit navigation controls, and `prefers-reduced-motion` accessibility.
+- **One invitation uses exactly one experience engine.** Never mix `landing` and `scene` engines within a single invitation.
+- **Source-controlled theme manifests:** theme engine type (`landing` or `scene`), tier (`free` or `custom`), scene definitions, and transition references live in source-controlled manifests registered by `themes.slug`.
+- **Database boundary:** the `themes` table stores theme identity and availability metadata (`id`, `slug`, `name`, `description`, `thumbnail_path`, `configuration`, `is_active`). No engine-specific database migration is required at this stage, and no executable code may be stored in the database.
+- **Theme ownership:** the developer/owner authors, maintains, and releases themes in source code; the administrator selects themes and manages invitation content. Do not build a drag-and-drop theme builder or allow arbitrary theme code execution.
+- **Asset separation:** reusable, commercially licensed theme artwork lives under `public/themes/<theme-slug>/`; customer-uploaded couple photos, gallery images, and background audio remain in Supabase Storage (`invitation-media`, `invitation-audio`).
+- **Admin Preview parity:** Admin Preview must render invitations through the same engine dispatcher used for public invitations (in a contained preview mode) so both `landing` and `scene` themes can be previewed accurately.
 
 ### Media Management
 
@@ -591,7 +623,7 @@ Do not assume that all pages should be statically generated or cached.
 
 ## 15. Testing Strategy
 
-Use:
+Target testing stack (not yet installed in `package.json`; add only when explicitly approved):
 
 - Vitest for unit tests.
 - React Testing Library for component tests.
@@ -633,25 +665,20 @@ Test unauthorized access and invalid input explicitly.
 
 ## 16. Infrastructure and Deployment
 
-Preferred services:
+Current services:
 
 - Supabase for PostgreSQL, Auth, and Storage.
 - GitHub for source control.
-- A Next.js-compatible hosting provider.
+- Vercel for Next.js hosting.
 
-Prefer free-tier and open-source solutions when practical.
+Operate within a zero-cost budget on free tiers when practical. Do not introduce paid services, APIs, asset platforms, or animation services without explicit owner approval.
 
-Cloudflare Workers with the OpenNext adapter may be evaluated as a deployment option.
-
-Before selecting a hosting platform:
+Before public launch or any hosting change:
 
 - Verify current Next.js compatibility.
-- Verify App Router support.
-- Verify Server Components support.
-- Verify Server Actions support.
-- Verify Route Handler support.
+- Verify App Router, Server Components, Server Actions, and Route Handler support.
 - Verify runtime and package compatibility.
-- Review free-tier limits and commercial-use restrictions.
+- Review free-tier limits and commercial-use restrictions (including Vercel Hobby and Supabase Free terms).
 - Document environment variables and deployment steps.
 
 Do not assume free tiers are unlimited.
@@ -660,78 +687,14 @@ Do not recommend a hosting plan whose terms prohibit the intended commercial use
 
 ## 17. Development Phases
 
-Implement the application incrementally.
+The initial core single-admin application (database, RLS, auth, admin dashboard, public invitations, guests, RSVP, wishes, gallery media, audio, and admin preview) is already operational.
 
-### Phase 1: Foundation
+The next evolution follows the approved two-phase plan in `docs/planning/product-theme-architecture/PRODUCT-THEME-ARCHITECTURE-PLAN.md`:
 
-- Inspect generated Next.js project.
-- Establish project conventions.
-- Configure design tokens.
-- Set up Supabase environment configuration.
-- Create base layouts.
-- Prepare documentation.
+- **Phase 1 — Theme Architecture & System Separation**: documentation baseline, theme manifests and engine resolution, `landing` vs `scene` renderer separation (including Admin Preview), motion/transition registry and scene navigation, static theme assets, and Watercolor Voyage implementation.
+- **Phase 2 — Weddinc Product Design & Experience**: public marketing website, theme showcase with isolated static-fixture demos, contact-first MVP workflow (WhatsApp), and design-only preparation for future customer registration, approval, ownership, and RLS.
 
-### Phase 2: Database and Authentication
-
-- Create migrations.
-- Implement database schema.
-- Configure RLS.
-- Configure Supabase SSR authentication.
-- Implement administrator login.
-- Protect administrator operations.
-
-### Phase 3: Admin Dashboard
-
-- Build dashboard layout.
-- Implement invitation CRUD.
-- Implement couple management.
-- Implement event management.
-- Implement theme selection.
-
-### Phase 4: Public Invitation
-
-- Implement dynamic invitation routes.
-- Fetch published invitation data.
-- Build reusable invitation sections.
-- Implement theme rendering.
-- Implement personalized guest links.
-- Implement responsive design and metadata.
-
-### Phase 5: Guests, RSVP, and Wishes
-
-- Implement guest CRUD.
-- Implement CSV import.
-- Generate personalized links.
-- Implement RSVP submission.
-- Implement wishes submission.
-- Implement wishes moderation.
-- Display statistics.
-
-### Phase 6: Media
-
-- Implement uploads.
-- Configure storage policies.
-- Implement gallery management.
-- Optimize images.
-
-### Phase 7: Testing and Security
-
-- Add unit tests.
-- Add integration tests.
-- Add end-to-end tests.
-- Review authorization and RLS.
-- Review validation and rate limiting.
-- Fix identified issues.
-
-### Phase 8: Production
-
-- Configure production environment.
-- Deploy application.
-- Run smoke tests.
-- Verify storage and database access.
-- Document backup and recovery procedures.
-
-Do not skip phases without an explicit reason.
+Implement one subphase at a time. Do not skip subphases or implement future customer-access features without explicit approval.
 
 ## 18. Coding Standards
 
@@ -753,15 +716,14 @@ Do not skip phases without an explicit reason.
 
 ## 19. Documentation
 
-Maintain documentation as the project evolves:
+Documentation ownership model:
 
-- README.md
-- ARCHITECTURE.md
-- DATABASE.md
-- SECURITY.md
-- DEPLOYMENT.md
-- ENVIRONMENT.md
-- DEVELOPMENT.md
+- `AGENTS.md`: canonical project-wide rules and architectural constraints (loaded automatically by Antigravity).
+- `.github/copilot-instructions.md`: legacy compatibility pointer to `AGENTS.md` (do not duplicate rules).
+- `DATABASE.md`: actual database schema, migrations, RLS, storage buckets, and local Supabase workflow.
+- `docs/planning/`: frozen planning baselines (do not silently rewrite during implementation).
+- `README.md`: repository overview and quickstart.
+- Optional dedicated docs (`ARCHITECTURE.md`, `SECURITY.md`, `DEPLOYMENT.md`, `ENVIRONMENT.md`, `DEVELOPMENT.md`) may be added as needed.
 
 Documentation must reflect the actual implementation, not an imagined future architecture.
 

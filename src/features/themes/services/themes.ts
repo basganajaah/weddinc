@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
+import { checkActiveThemesManifestConsistency } from "../manifests";
 import { themeRecordSchema } from "../schemas/theme-schema";
 import type { ActiveThemeCheck, ThemeOptionsResult } from "../types";
 
@@ -32,6 +33,14 @@ export async function listInvitationThemeOptions(
   }
 
   const themes = parsedThemes.data;
+  const consistency = checkActiveThemesManifestConsistency(themes);
+
+  if (!consistency.isConsistent) {
+    console.warn(
+      "Active database theme(s) missing source manifest:",
+      consistency.missingManifestSlugs.join(", "),
+    );
+  }
 
   if (selectedThemeId && !themes.some((theme) => theme.id === selectedThemeId)) {
     const { data: selectedTheme, error: selectedThemeError } = await supabase
