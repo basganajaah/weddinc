@@ -9,10 +9,18 @@ import {
 import type { ThemeRecord } from "@/features/themes/types";
 import { hasCompleteMusicMetadata } from "@/features/invitations/schemas/settings-schema";
 import { SHARED_QURAN_VERSE } from "../content/quran-verse";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "../i18n/invitation-translations";
 import type {
   PublicGuestContext,
   PublicInvitation,
 } from "../schemas/public-invitation-schema";
+import {
+  GIFT_CARD_PRESET_METADATA,
+  resolveGiftCardPreset,
+} from "../utils/gift-card-presets";
 import {
   formatParentNamesLine,
   formatWeddingDateTime,
@@ -65,9 +73,11 @@ export function PublicInvitationRenderer({
     ) : themeKey === "botanical-romance" ? (
       <BotanicalSprig className="invitation-section-ornament" />
     ) : undefined;
+  const language = resolveInvitationLanguage(settings?.language);
+  const t = getInvitationTranslations(language);
   const upcomingEvent = getUpcomingEvent(invitation);
   const upcomingEventDateTime = upcomingEvent
-    ? formatWeddingDateTime(upcomingEvent.start_at)
+    ? formatWeddingDateTime(upcomingEvent.start_at, language)
     : null;
   const groomSocialUrl = getSafeExternalUrl(
     invitation.couple?.groom_social_url,
@@ -76,12 +86,17 @@ export function PublicInvitationRenderer({
     invitation.couple?.bride_social_url,
   );
   const giftInformation = parseVisibleGiftInformation(settings);
+  const giftCardPreset = resolveGiftCardPreset(giftInformation?.card_preset);
+  const giftCardMarkSrc =
+    GIFT_CARD_PRESET_METADATA[giftCardPreset].tone === "light"
+      ? "/weddinc-mark.svg"
+      : "/weddinc-mark-light.svg";
   const showMusicSection =
     settings !== null &&
     hasCompleteMusicMetadata(settings) &&
     Boolean(settings.music_title) &&
     Boolean(settings.music_artist);
-  const closingStatement = getThemeClosingStatement(themeKey);
+  const closingStatement = getThemeClosingStatement(themeKey, language);
   const content = (
     <div className="invitation-split-stage">
       <InvitationAmbientStage
@@ -144,7 +159,9 @@ export function PublicInvitationRenderer({
             )}
             {guest && (
               <p className="invitation-guest-greeting">
-                A special invitation for {guest.name}
+                {language === "id"
+                  ? `Undangan spesial untuk ${guest.name}`
+                  : `A special invitation for ${guest.name}`}
               </p>
             )}
           </div>
@@ -153,7 +170,9 @@ export function PublicInvitationRenderer({
             <div className="invitation-hero-aside">
               {upcomingEvent && upcomingEventDateTime && (
                 <div className="space-y-2">
-                  <p className="invitation-aside-label">Next celebration</p>
+                  <p className="invitation-aside-label">
+                    {language === "id" ? "Acara selanjutnya" : "Next celebration"}
+                  </p>
                   <p className="invitation-aside-date">
                     {upcomingEventDateTime.date}
                   </p>
@@ -164,7 +183,11 @@ export function PublicInvitationRenderer({
               )}
               {invitation.events.length > 0 && (
                 <a className="invitation-scroll-link" href="#wedding-events">
-                  <span>View wedding details</span>
+                  <span>
+                    {language === "id"
+                      ? "Lihat detail acara"
+                      : "View wedding details"}
+                  </span>
                   <ArrowDown aria-hidden="true" size={15} />
                 </a>
               )}
@@ -206,34 +229,36 @@ export function PublicInvitationRenderer({
               }
               id="couple"
               ornament={sectionOrnament}
-              title="The couple"
+              title={t.couple.heading}
             >
               <div className="invitation-couple-grid">
                 {(
                   [
                     {
-                      role: "The Groom",
+                      role: t.couple.groomRole,
                       name: invitation.couple.groom_name,
                       parentsLine: formatParentNamesLine(
                         "groom",
                         invitation.couple.groom_father_name,
                         invitation.couple.groom_mother_name,
+                        language,
                       ),
                       description: invitation.couple.groom_description,
                       socialUrl: groomSocialUrl,
-                      label: "Groom's profile",
+                      label: t.couple.groomProfileLink,
                     },
                     {
-                      role: "The Bride",
+                      role: t.couple.brideRole,
                       name: invitation.couple.bride_name,
                       parentsLine: formatParentNamesLine(
                         "bride",
                         invitation.couple.bride_father_name,
                         invitation.couple.bride_mother_name,
+                        language,
                       ),
                       description: invitation.couple.bride_description,
                       socialUrl: brideSocialUrl,
-                      label: "Bride's profile",
+                      label: t.couple.brideProfileLink,
                     },
                   ] as const
                 ).map((person) => (
@@ -277,12 +302,15 @@ export function PublicInvitationRenderer({
               }
               id="countdown"
               ornament={sectionOrnament}
-              title="Until we celebrate"
+              title={t.events.countdownHeading}
             >
               <p className="mb-6 text-sm text-(--invitation-muted)">
-                {formatWeddingDateTime(upcomingEvent.start_at)?.date}
+                {formatWeddingDateTime(upcomingEvent.start_at, language)?.date}
               </p>
-              <PublicCountdown targetDate={upcomingEvent.start_at} />
+              <PublicCountdown
+                language={language}
+                targetDate={upcomingEvent.start_at}
+              />
             </InvitationSection>
           )}
 
@@ -293,13 +321,13 @@ export function PublicInvitationRenderer({
               }
               id="wedding-events"
               ornament={sectionOrnament}
-              title="Wedding events"
+              title={t.events.landingHeading}
             >
               <ol className="invitation-events-list">
                 {invitation.events.map((event) => {
-                  const start = formatWeddingDateTime(event.start_at);
+                  const start = formatWeddingDateTime(event.start_at, language);
                   const end = event.end_at
-                    ? formatWeddingDateTime(event.end_at)
+                    ? formatWeddingDateTime(event.end_at, language)
                     : null;
                   const mapsUrl = getSafeExternalUrl(event.maps_url);
 
@@ -307,7 +335,7 @@ export function PublicInvitationRenderer({
                     <li className="invitation-event-card" key={event.id}>
                       <div className="invitation-event-content">
                         <p className="invitation-event-type">
-                          {getEventTypeLabel(event.event_type)}
+                          {getEventTypeLabel(event.event_type, language)}
                         </p>
                         <h3 className="invitation-event-title">
                           {event.title}
@@ -316,7 +344,8 @@ export function PublicInvitationRenderer({
                           <p className="invitation-event-datetime">
                             <span>
                               <time dateTime={event.start_at}>
-                                {start.date} <br /> at {start.time}
+                                {start.date} <br />{" "}
+                                {language === "id" ? "pukul" : "at"} {start.time}
                               </time>
                               {end && (
                                 <>
@@ -324,7 +353,7 @@ export function PublicInvitationRenderer({
                                   <time dateTime={event.end_at ?? undefined}>
                                     {end.date === start.date
                                       ? end.time
-                                      : `${end.date} at ${end.time}`}
+                                      : `${end.date} ${language === "id" ? "pukul" : "at"} ${end.time}`}
                                   </time>
                                 </>
                               )}
@@ -353,7 +382,7 @@ export function PublicInvitationRenderer({
                             rel="noreferrer"
                             target="_blank"
                           >
-                            <span>View location</span>
+                            <span>{t.venue.openMap}</span>
                             <ArrowUpRight aria-hidden="true" size={14} />
                           </a>
                         )}
@@ -372,10 +401,11 @@ export function PublicInvitationRenderer({
               }
               id="music"
               ornament={sectionOrnament}
-              title="Our song"
+              title={t.music.heading}
             >
               <PublicMusicSection
                 artist={settings.music_artist}
+                language={language}
                 lyricExcerpt={settings.music_lyric_excerpt}
                 title={settings.music_title}
               />
@@ -389,7 +419,7 @@ export function PublicInvitationRenderer({
               }
               id="photo-gallery"
               ornament={sectionOrnament}
-              title="Photo gallery"
+              title={t.gallery.landingHeading}
             >
               <InvitationGallery media={invitation.media} />
             </InvitationSection>
@@ -400,7 +430,7 @@ export function PublicInvitationRenderer({
               eyebrow={themeKey === "modern-minimal" ? "07 / Gift" : undefined}
               id="gift-information"
               ornament={sectionOrnament}
-              title="A thoughtful gift"
+              title={t.gift.heading}
             >
               <div className="invitation-gift-card">
                 {giftInformation.bank_name &&
@@ -410,6 +440,7 @@ export function PublicInvitationRenderer({
                       <article
                         aria-label="Gift account details"
                         className="invitation-bank-card"
+                        data-card-preset={giftCardPreset}
                       >
                         <div className="invitation-bank-card-top">
                           <span className="invitation-bank-name">
@@ -434,7 +465,7 @@ export function PublicInvitationRenderer({
                         <div className="invitation-bank-card-bottom">
                           <div>
                             <span className="invitation-bank-card-caption">
-                              ACCOUNT HOLDER
+                              {t.gift.accountHolderLabel}
                             </span>
                             <p className="invitation-bank-account-holder">
                               {giftInformation.account_holder}
@@ -447,7 +478,7 @@ export function PublicInvitationRenderer({
                             <Image
                               alt=""
                               height={32}
-                              src="/weddinc-mark-light.svg"
+                              src={giftCardMarkSrc}
                               width={32}
                             />
                           </span>
@@ -456,6 +487,7 @@ export function PublicInvitationRenderer({
                       <div className="invitation-gift-actions">
                         <CopyAccountButton
                           accountNumber={giftInformation.account_number}
+                          language={language}
                         />
                       </div>
                     </>
@@ -472,7 +504,7 @@ export function PublicInvitationRenderer({
               eyebrow={themeKey === "modern-minimal" ? "08 / RSVP" : undefined}
               id="rsvp"
               ornament={sectionOrnament}
-              title="RSVP"
+              title={t.rsvp.landingHeading}
             >
               {rsvpContent}
             </InvitationSection>
@@ -484,7 +516,7 @@ export function PublicInvitationRenderer({
               }
               id="wishes"
               ornament={sectionOrnament}
-              title="Wishes"
+              title={t.wishes.landingHeading}
             >
               {wishesContent}
             </InvitationSection>

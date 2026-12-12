@@ -63,11 +63,13 @@
   z-index: 20;
 }
 
+/* Floating bottom-right music indicator overlay (positioned above mobile nav
+ * on small viewports, anchored bottom-right on desktop). */
 .audioDock {
-  bottom: auto;
+  bottom: max(2.85rem, calc(env(safe-area-inset-bottom) + 2.35rem));
   position: absolute;
   right: max(0.75rem, env(safe-area-inset-right));
-  top: max(0.75rem, env(safe-area-inset-top));
+  top: auto;
   z-index: 25;
 }
 
@@ -157,9 +159,15 @@
     left: auto;
     max-height: calc(100% - 7rem);
     max-width: none;
-    right: max(0.35rem, env(safe-area-inset-right));
+    right: max(0.75rem, env(safe-area-inset-right));
     top: 50%;
     transform: translateY(-50%);
+  }
+
+  .audioDock {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
+    top: auto;
   }
 
   .indicators {
@@ -306,7 +314,8 @@
 
   .cloudOpaqueVeil,
   .cloudWingLeft,
-  .cloudWingRight {
+  .cloudWingRight,
+  .audioDock :global(.invitation-audio-bars span) {
     animation: none;
   }
 }

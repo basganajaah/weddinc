@@ -1,10 +1,28 @@
 import { hasCompleteMusicMetadata } from "@/features/invitations/schemas/settings-schema";
 import type { PublicInvitation } from "@/features/public-invitations/schemas/public-invitation-schema";
 import {
+  formatWeddingDateTime,
+  getSafeExternalUrl,
   getUpcomingEvent,
   parseVisibleGiftInformation,
 } from "@/features/public-invitations/utils/invitation-formatters";
 import type { SceneDefinition, SceneRequirement } from "../../types";
+
+function hasEventDate(invitation: PublicInvitation): boolean {
+  return invitation.events.some((event) =>
+    Boolean(formatWeddingDateTime(event.start_at)),
+  );
+}
+
+function hasVenueInformation(invitation: PublicInvitation): boolean {
+  return invitation.events.some((event) =>
+    Boolean(
+      event.venue_name?.trim() ||
+        event.address?.trim() ||
+        getSafeExternalUrl(event.maps_url),
+    ),
+  );
+}
 
 function satisfiesRequirement(
   requirement: SceneRequirement,
@@ -15,7 +33,9 @@ function satisfiesRequirement(
 
   switch (requirement) {
     case "events":
-      return invitation.events.length > 0;
+      return hasEventDate(invitation);
+    case "venue":
+      return hasVenueInformation(invitation);
     case "countdown":
       return (
         Boolean(settings?.show_countdown) &&

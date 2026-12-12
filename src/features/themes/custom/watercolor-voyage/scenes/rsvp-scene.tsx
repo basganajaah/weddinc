@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
@@ -12,17 +17,19 @@ function getAsset(key: string) {
 }
 
 export function RsvpScene({
+  invitation,
   rsvpContent,
   headingId,
   headingRef,
   registerSlot,
 }: SceneComponentProps) {
-  const separator = getAsset("thin-ornamental-separator");
   const swallow = getAsset("swallow-turning");
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
 
   return (
     <div className={styles.scene}>
-      <SceneBackdrop mistPosition="bottom" tone="soft" withMist />
+      <SceneBackdrop tone="soft" />
 
       {swallow && (
         <Image
@@ -37,7 +44,8 @@ export function RsvpScene({
       )}
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
           <p className={styles.eyebrow} ref={registerSlot("eyebrow")}>
             RSVP
           </p>
@@ -51,33 +59,22 @@ export function RsvpScene({
             }}
             tabIndex={-1}
           >
-            Confirm Attendance
+            {t.rsvp.heading}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           <div className={styles.slotSurface} ref={registerSlot("form")}>
             {rsvpContent ? (
               rsvpContent
             ) : (
-              <p className={styles.subheading}>
-                RSVP is currently unavailable for this invitation.
-              </p>
+              <p className={styles.subheading}>{t.rsvp.unavailable}</p>
             )}
           </div>
         </div>

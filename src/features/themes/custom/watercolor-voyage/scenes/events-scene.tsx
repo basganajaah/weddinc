@@ -2,24 +2,39 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { Calendar, CalendarPlus, Clock, Download } from "lucide-react";
 import { PublicCountdown } from "@/features/public-invitations/components/public-countdown";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
+import {
+  buildCalendarEventPayload,
+  buildEventIcsFilename,
+  buildGoogleCalendarUrl,
+  downloadEventIcs,
+} from "@/features/public-invitations/utils/event-calendar";
 import {
   formatWeddingDateTime,
   getEventTypeLabel,
-  getSafeExternalUrl,
   getUpcomingEvent,
 } from "@/features/public-invitations/utils/invitation-formatters";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
   return resolveThemeAsset(watercolorVoyageAssetManifest, key);
 }
 
+/**
+ * Scene A — Wedding Date & Countdown.
+ * Focused strictly on event date, time, event type/title, and countdown timer.
+ * Venue address and map directions live in the dedicated VenueScene (#10).
+ */
 export function EventsScene({
   invitation,
   headingId,
@@ -28,26 +43,43 @@ export function EventsScene({
 }: SceneComponentProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const clock = getAsset("watercolor-clock-ornament");
-  const separator = getAsset("thin-ornamental-separator");
   const countdownSep = getAsset("ornamental-countdown-separator");
 
-  const upcomingEvent = getUpcomingEvent(invitation);
-  const showCountdown =
-    Boolean(invitation.settings?.show_countdown) && Boolean(upcomingEvent);
-  const events = invitation.events;
+  const datedEvents = invitation.events.filter((event) =>
+    Boolean(formatWeddingDateTime(event.start_at)),
+  );
   const activeEvent =
-    events.length > 0
-      ? events[Math.min(selectedIndex, events.length - 1)]
+    datedEvents.length > 0
+      ? datedEvents[Math.min(selectedIndex, datedEvents.length - 1)]
       : null;
 
+  const upcomingFallback = getUpcomingEvent(invitation);
+  const countdownTarget =
+    (activeEvent
+      ? getUpcomingEvent({ ...invitation, events: [activeEvent] })
+      : null) ?? upcomingFallback;
+  const showCountdown =
+    Boolean(invitation.settings?.show_countdown) && Boolean(countdownTarget);
+
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
+
   const startFormatted = activeEvent
-    ? formatWeddingDateTime(activeEvent.start_at)
+    ? formatWeddingDateTime(activeEvent.start_at, language)
     : null;
   const endFormatted = activeEvent?.end_at
-    ? formatWeddingDateTime(activeEvent.end_at)
+    ? formatWeddingDateTime(activeEvent.end_at, language)
     : null;
-  const safeMapsUrl = activeEvent
-    ? getSafeExternalUrl(activeEvent.maps_url)
+
+  const calendarPayload = activeEvent
+    ? buildCalendarEventPayload({
+        invitation,
+        event: activeEvent,
+        language,
+      })
+    : null;
+  const googleCalendarUrl = calendarPayload
+    ? buildGoogleCalendarUrl(calendarPayload)
     : null;
 
   return (
@@ -55,7 +87,9 @@ export function EventsScene({
       <SceneBackdrop tone="soft" />
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
+
           <p className={styles.eyebrow} ref={registerSlot("eyebrow")}>
             Save the Date
           </p>
@@ -69,27 +103,106 @@ export function EventsScene({
             }}
             tabIndex={-1}
           >
-            Wedding Events
+            {t.events.dateHeading}
           </h2>
 
-          {separator && (
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
+
+          {datedEvents.length > 1 && (
             <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
+              aria-label="Select wedding event"
+              className={styles.eventTabs}
+              role="tablist"
             >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
+              {datedEvents.map((event, index) => {
+                const isSelected =
+                  index === Math.min(selectedIndex, datedEvents.length - 1);
+                return (
+                  <button
+                    aria-selected={isSelected}
+                    className={`${styles.eventTab} ${isSelected ? styles.eventTabActive : ""}`}
+                    key={event.id}
+                    onClick={() => setSelectedIndex(index)}
+                    role="tab"
+                    type="button"
+                  >
+                    {event.title}
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {showCountdown && upcomingEvent && (
+          {!activeEvent ? (
+            <p className={styles.subheading}>{t.events.unavailable}</p>
+          ) : (
+            <article className={styles.eventCard} ref={registerSlot("events")}>
+              <p className={styles.eventType}>
+                {getEventTypeLabel(activeEvent.event_type, language)}
+              </p>
+              <h3 className={styles.eventTitle}>{activeEvent.title}</h3>
+
+              {startFormatted && (
+                <div className={styles.eventScheduleBlock}>
+                  <p className={styles.eventDateRow}>
+                    <Calendar aria-hidden="true" size={14} />
+                    <span>{startFormatted.date}</span>
+                  </p>
+                  <p className={styles.eventTimeRow}>
+                    <Clock aria-hidden="true" size={14} />
+                    <span>
+                      {startFormatted.time}
+                      {endFormatted ? ` – ${endFormatted.time}` : ""} WIB
+                    </span>
+                  </p>
+                </div>
+              )}
+
+              {calendarPayload && googleCalendarUrl && (
+                <div
+                  aria-label={t.events.calendarActionsLabel}
+                  className={styles.calendarActions}
+                  role="group"
+                >
+                  <a
+                    aria-label={`${t.events.addToGoogleCalendar} — ${activeEvent.title}`}
+                    className={styles.calendarActionButton}
+                    href={googleCalendarUrl}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <CalendarPlus aria-hidden="true" size={13} />
+                    <span>{t.events.addToGoogleCalendar}</span>
+                  </a>
+                  <button
+                    aria-label={`${t.events.downloadCalendarFile} — ${activeEvent.title}`}
+                    className={styles.calendarActionButton}
+                    onClick={() =>
+                      downloadEventIcs(
+                        calendarPayload,
+                        buildEventIcsFilename(
+                          invitation.slug,
+                          activeEvent.title,
+                        ),
+                      )
+                    }
+                    type="button"
+                  >
+                    <Download aria-hidden="true" size={13} />
+                    <span>{t.events.downloadCalendarFile}</span>
+                  </button>
+                </div>
+              )}
+            </article>
+          )}
+
+          {showCountdown && countdownTarget && (
             <div
               className={styles.countdownPanel}
               ref={registerSlot("countdown")}
@@ -117,7 +230,9 @@ export function EventsScene({
                     width={clock.entry.width}
                   />
                 )}
-                <p className={styles.countdownLabel}>Until We Celebrate</p>
+                <p className={styles.countdownLabel}>
+                  {t.events.countdownHeading}
+                </p>
                 {countdownSep && (
                   <Image
                     alt=""
@@ -130,73 +245,11 @@ export function EventsScene({
                   />
                 )}
               </div>
-              <PublicCountdown targetDate={upcomingEvent.start_at} />
+              <PublicCountdown
+                language={language}
+                targetDate={countdownTarget.start_at}
+              />
             </div>
-          )}
-
-          {events.length > 1 && (
-            <div
-              aria-label="Select wedding event"
-              className={styles.eventTabs}
-              role="tablist"
-            >
-              {events.map((event, index) => {
-                const isSelected = index === Math.min(selectedIndex, events.length - 1);
-                return (
-                  <button
-                    aria-selected={isSelected}
-                    className={`${styles.eventTab} ${isSelected ? styles.eventTabActive : ""}`}
-                    key={event.id}
-                    onClick={() => setSelectedIndex(index)}
-                    role="tab"
-                    type="button"
-                  >
-                    {event.title}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {!activeEvent ? (
-            <p className={styles.subheading}>
-              Event details will be shared soon.
-            </p>
-          ) : (
-            <article className={styles.eventCard} ref={registerSlot("events")}>
-              <p className={styles.eventType}>
-                {getEventTypeLabel(activeEvent.event_type)}
-              </p>
-              <h3 className={styles.eventTitle}>{activeEvent.title}</h3>
-
-              {startFormatted && (
-                <p className={styles.eventMeta}>
-                  {startFormatted.date} &middot; {startFormatted.time}
-                  {endFormatted ? ` – ${endFormatted.time}` : ""} WIB
-                </p>
-              )}
-
-              {activeEvent.venue_name && (
-                <p className={styles.eventVenue}>{activeEvent.venue_name}</p>
-              )}
-
-              {activeEvent.address && (
-                <p className={styles.eventMeta}>{activeEvent.address}</p>
-              )}
-
-              {safeMapsUrl && (
-                <a
-                  className={styles.mapLink}
-                  href={safeMapsUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <MapPin aria-hidden="true" size={14} />
-                  <span>Open Map</span>
-                  <ArrowUpRight aria-hidden="true" size={14} />
-                </a>
-              )}
-            </article>
           )}
         </div>
       </div>

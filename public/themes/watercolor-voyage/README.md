@@ -5,14 +5,18 @@ Directory convention: `public/themes/<theme-slug>/`
 This directory holds **reusable, static theme artwork only** for `watercolor-voyage`.
 Customer-uploaded couple photos, gallery images, and background audio must remain in Supabase Storage (`invitation-media`, `invitation-audio`) and must **never** be placed here.
 
-## Current Status (Phase 1.E)
+## Current Status (Phase 1 Finalization — Release Pending)
 
-All files currently in this folder are **internal placeholders only** (`verificationStatus: "placeholder"` in `src/features/themes/custom/watercolor-voyage/assets-manifest.ts`). No final artwork or third-party assets have been added.
+- **Disk inventory:** 22 static assets (19 optimized WebP + 3 vector SVG), totaling **1,091,753 bytes (~1.04 MiB)** within the manifest's `1,200,000`-byte total budget and `250,000`-byte critical asset budget.
+- **Provenance:** Owner-confirmed as `Owner-created using Figma AI` (with OpenAI C2PA provenance observed in the original `voyage-flourish` source).
+- **Licensing status:** All 22 entries in `src/features/themes/custom/watercolor-voyage/assets-manifest.ts` remain `verificationStatus: "unresolved"` pending explicit review and documentation of applicable Figma AI and OpenAI commercial-use terms.
+- **Turntable visual (`MusicScene`):** The inline geometric SVG turntable rendered in `src/features/themes/custom/watercolor-voyage/scenes/music-scene.tsx` has been **explicitly approved by the owner as the Phase 1 release visual**. No replacement watercolor turntable artwork is required for Phase 1 scope. This visual-design approval does not establish commercial-use licensing for any asset in this directory.
 
-## Replacement & Licensing Rules (Before Phase 1.F Release)
+## Licensing Rules (Required Before Production Activation)
 
-Before replacing any placeholder with final artwork:
+Before changing any manifest entry from `verificationStatus: "unresolved"` to `"verified"` or activating `watercolor-voyage`:
+
 1. Verify zero-budget compliance (no paid packs, subscriptions, or paywalled assets).
-2. Verify the license explicitly permits **commercial use** AND **inclusion inside a customizable digital wedding invitation end-product/template** (check redistribution and template restrictions).
-3. Record exact `source`, `license`, `attributionRequired`, `attributionText` (if any), and set `verificationStatus: "verified"` in `src/features/themes/custom/watercolor-voyage/assets-manifest.ts`.
-4. Optimize assets offline (prefer SVG for linework/ornaments and WebP/AVIF for painted textures) and stay within the manifest's `budgetBytes` (`criticalMaxBytes` and `totalMaxBytes`).
+2. Verify that applicable terms explicitly permit **commercial use** AND **inclusion inside a customizable digital wedding invitation end-product/template** (check redistribution and template restrictions).
+3. Record exact `source`, `license`, `attributionRequired`, `attributionText` (if any), and update `verificationStatus: "verified"` in `src/features/themes/custom/watercolor-voyage/assets-manifest.ts`.
+4. Maintain optimization within the manifest's `budgetBytes` (`criticalMaxBytes` and `totalMaxBytes`).

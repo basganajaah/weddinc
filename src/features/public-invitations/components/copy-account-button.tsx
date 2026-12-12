@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import type { InvitationLanguage } from "@/features/invitations/schemas/settings-schema";
+import { getInvitationTranslations } from "../i18n/invitation-translations";
 
 type CopyAccountButtonProps = {
   accountNumber: string;
+  language?: InvitationLanguage;
 };
 
-export function CopyAccountButton({ accountNumber }: CopyAccountButtonProps) {
+export function CopyAccountButton({
+  accountNumber,
+  language = "en",
+}: CopyAccountButtonProps) {
+  const t = getInvitationTranslations(language);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -41,18 +48,19 @@ export function CopyAccountButton({ accountNumber }: CopyAccountButtonProps) {
     <button
       aria-live="polite"
       className="invitation-copy-account-btn"
+      data-copied={copied ? "true" : undefined}
       onClick={handleCopy}
       type="button"
     >
       {copied ? (
         <>
           <Check aria-hidden="true" size={15} />
-          <span>Account number copied</span>
+          <span>{t.gift.copiedButton}</span>
         </>
       ) : (
         <>
           <Copy aria-hidden="true" size={15} />
-          <span>Copy account number</span>
+          <span>{t.gift.copyButton}</span>
         </>
       )}
     </button>

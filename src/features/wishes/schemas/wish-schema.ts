@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { WISH_MODERATION_STATUSES } from "../types";
 
+export const MAX_WISH_MESSAGE_LENGTH = 100;
+
 export const publicWishSchema = z.object({
   senderName: z
     .string()
@@ -11,7 +13,10 @@ export const publicWishSchema = z.object({
     .string()
     .trim()
     .min(1, "Please write a wish.")
-    .max(2000, "Your wish must be 2,000 characters or fewer."),
+    .max(
+      MAX_WISH_MESSAGE_LENGTH,
+      `Your wish must be ${MAX_WISH_MESSAGE_LENGTH} characters or fewer.`,
+    ),
 });
 
 export const wishModerationStatusSchema = z.enum(WISH_MODERATION_STATUSES);

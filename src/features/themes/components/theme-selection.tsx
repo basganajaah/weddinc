@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { resolveEngine } from "../engines/resolve-engine";
 import type { ThemeEngine, ThemeRecord, ThemeTier } from "../types";
@@ -135,7 +136,10 @@ export function ThemeSelection({
                         : "hover:bg-interactive-hover"
                     }`}
                   >
-                    <ThemePreview configuration={theme.configuration} />
+                    <ThemePreview
+                      configuration={theme.configuration}
+                      slug={theme.slug}
+                    />
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <span className="font-medium text-foreground">
                         {theme.name}
@@ -206,9 +210,15 @@ export function ThemeSelection({
 
 function ThemePreview({
   configuration,
+  slug,
 }: {
   configuration: ThemeRecord["configuration"] | null;
+  slug?: string;
 }) {
+  if (slug === "watercolor-voyage") {
+    return <WatercolorVoyageThumbnail />;
+  }
+
   const palette = configuration?.palette;
   const previewStyle = {
     backgroundColor: palette?.background ?? "var(--surface-muted)",
@@ -228,12 +238,12 @@ function ThemePreview({
       style={previewStyle}
     >
       <div
-        className="flex w-full max-w-40 flex-col items-center gap-2 rounded-control border p-3"
+        className="mx-auto flex w-full max-w-40 flex-col items-center justify-center gap-2 rounded-control border p-3 text-center"
         style={{ ...surfaceStyle, borderColor: previewStyle.borderColor }}
       >
-        <span className="h-1 w-10 rounded-full" style={accentStyle} />
+        <span className="mx-auto block h-1 w-10 rounded-full" style={accentStyle} />
         <span
-          className={`text-sm font-semibold ${
+          className={`mx-auto block text-center text-sm leading-none font-semibold ${
             configuration?.typography?.heading === "serif"
               ? "font-serif"
               : "font-sans"
@@ -243,13 +253,87 @@ function ThemePreview({
           Aa
         </span>
         <span
-          className="h-px w-16"
+          className="mx-auto block h-px w-16"
           style={{ backgroundColor: previewStyle.borderColor }}
         />
         <span
-          className="h-1 w-12 rounded-full opacity-60"
+          className="mx-auto block h-1 w-12 rounded-full opacity-60"
           style={accentStyle}
         />
+      </div>
+    </div>
+  );
+}
+
+function WatercolorVoyageThumbnail() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex h-28 items-center overflow-hidden rounded-control border border-[#a98653]/45 bg-[#f8f5ef] px-3.5 py-2.5"
+    >
+      <Image
+        alt=""
+        className="object-cover object-center"
+        fill
+        sizes="(max-width: 640px) 100vw, 320px"
+        src="/themes/watercolor-voyage/backgrounds/alpine-lake-first-light.webp"
+        unoptimized
+      />
+
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(105deg, rgb(248 245 239 / 72%) 0%, rgb(248 245 239 / 34%) 52%, rgb(248 245 239 / 12%) 100%)",
+        }}
+      />
+
+      <Image
+        alt=""
+        className="pointer-events-none absolute right-3 top-2 h-4 w-auto opacity-85"
+        height={338}
+        src="/themes/watercolor-voyage/voyage/swallow-turning.webp"
+        unoptimized
+        width={512}
+      />
+
+      <Image
+        alt=""
+        className="pointer-events-none absolute bottom-1 right-1.5 h-12 w-auto drop-shadow-[0_2px_4px_rgba(44,53,57,0.16)]"
+        height={476}
+        src="/themes/watercolor-voyage/voyage/the-lake-crossing.webp"
+        unoptimized
+        width={720}
+      />
+
+      <div
+        className="relative z-10 flex w-28 flex-col items-center gap-1 rounded-[0.55rem] border border-[#a98653]/50 bg-[#f8f5ef]/88 px-2.5 py-2 text-center shadow-xs backdrop-blur-[2px]"
+      >
+        <span className="h-0.5 w-7 rounded-full bg-[#a98653]" />
+        <span
+          className="text-base leading-none font-semibold tracking-wide text-[#2c3539]"
+          style={{
+            fontFamily: "var(--font-cormorant), Georgia, serif",
+          }}
+        >
+          Aa
+        </span>
+        <Image
+          alt=""
+          className="h-1.5 w-14 opacity-85"
+          height={16}
+          src="/themes/watercolor-voyage/ornaments/thin-ornamental-separator.svg"
+          unoptimized
+          width={162}
+        />
+        <span
+          className="text-[0.6rem] leading-none tracking-[0.14em] text-[#6a5b45] uppercase"
+          style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+          }}
+        >
+          Voyage
+        </span>
       </div>
     </div>
   );

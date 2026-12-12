@@ -10,10 +10,15 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
@@ -39,8 +44,9 @@ export function GalleryScene({
     null,
   );
 
-  const separator = getAsset("thin-ornamental-separator");
   const floralFrame = getAsset("delicate-floral-frame");
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
   const media = invitation.media;
   const total = media.length;
   const safeIndex = total > 0 ? Math.min(activeSlide, total - 1) : 0;
@@ -135,10 +141,11 @@ export function GalleryScene({
 
   return (
     <div className={styles.scene}>
-      <SceneBackdrop mistPosition="top" tone="serene" withMist />
+      <SceneBackdrop tone="serene" />
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
           <p className={styles.eyebrow} ref={registerSlot("eyebrow")}>
             Gallery
           </p>
@@ -152,33 +159,22 @@ export function GalleryScene({
             }}
             tabIndex={-1}
           >
-            Captured Moments
+            {t.gallery.heading}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           {!currentPhoto ? (
-            <p className={styles.subheading}>
-              Gallery photos will be shared soon.
-            </p>
+            <p className={styles.subheading}>{t.gallery.unavailable}</p>
           ) : (
             <div className={styles.slideshow} ref={registerSlot("gallery")}>
-              <p className={styles.slideHint}>Swipe or tap to view</p>
+              <p className={styles.slideHint}>{t.gallery.swipeHint}</p>
 
               <div
                 aria-label={`Photo ${safeIndex + 1} of ${total}. Swipe left or right to change photo, or press Enter to enlarge.`}
@@ -200,7 +196,7 @@ export function GalleryScene({
                   draggable={false}
                   fill
                   sizes="(max-width: 768px) 85vw, 480px"
-                  src={currentPhoto.url}
+                  src={currentPhoto.desktopUrl ?? currentPhoto.url}
                   unoptimized
                 />
                 {floralFrame && (
@@ -287,7 +283,7 @@ export function GalleryScene({
                 fill
                 priority
                 sizes="92vw"
-                src={currentPhoto.url}
+                src={currentPhoto.desktopUrl ?? currentPhoto.url}
                 unoptimized
               />
             </div>

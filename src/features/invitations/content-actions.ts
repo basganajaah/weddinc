@@ -66,6 +66,7 @@ export async function saveInvitationSettingsAction(
   }
 
   const parsed = invitationSettingsFormSchema.safeParse({
+    language: formData.get("language") ?? "en",
     ...checkboxValues,
     background_music_url: formData.get("background_music_url") ?? "",
     music_title: formData.get("music_title") ?? "",

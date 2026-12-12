@@ -136,6 +136,7 @@ export default async function EditInvitationPage({
   );
   const canPublish = themeResult.status === "success" && readiness.ready;
   const settingsFormValues = {
+    language: content.settings.language,
     show_countdown: content.settings.show_countdown,
     show_gallery: content.settings.show_gallery,
     show_rsvp: content.settings.show_rsvp,

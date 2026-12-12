@@ -21,10 +21,12 @@ export const SCENE_IDS = [
   "gift",
   "rsvp",
   "wishes",
+  "venue",
   "closing-prayer",
 ] as const;
 export const SCENE_REQUIREMENTS = [
   "events",
+  "venue",
   "music",
   "gallery",
   "gift",

@@ -9,6 +9,17 @@ export const invitationSettingsConfigurationSchema = z.record(
   z.unknown(),
 );
 
+export const INVITATION_LANGUAGES = ["en", "id"] as const;
+
+export type InvitationLanguage = (typeof INVITATION_LANGUAGES)[number];
+
+export const invitationLanguageSchema = z
+  .enum(INVITATION_LANGUAGES)
+  .default("en");
+export const safeInvitationLanguageSchema = z
+  .enum(INVITATION_LANGUAGES)
+  .catch("en");
+
 export const GIFT_CARD_PRESETS = [
   "blue",
   "black",
@@ -20,6 +31,7 @@ export const GIFT_CARD_PRESETS = [
 export type GiftCardPreset = (typeof GIFT_CARD_PRESETS)[number];
 
 export const giftCardPresetSchema = z.enum(GIFT_CARD_PRESETS).default("blue");
+export const safeGiftCardPresetSchema = z.enum(GIFT_CARD_PRESETS).catch("blue");
 
 export const defaultInvitationGiftInformation = {
   bank_name: "",
@@ -34,7 +46,7 @@ export const invitationGiftInformationSchema = z.object({
   account_holder: z.string().trim().max(120).default(""),
   account_number: z.string().trim().max(64).default(""),
   note: z.string().trim().max(500).default(""),
-  card_preset: giftCardPresetSchema,
+  card_preset: safeGiftCardPresetSchema,
 });
 
 export const audioStoragePathSchema = z
@@ -122,6 +134,10 @@ export function hasCompleteMusicMetadata(
 
 export const invitationSettingsFormSchema = z
   .object({
+    language: z.preprocess(
+      (value) => (value == null || value === "" ? "en" : value),
+      invitationLanguageSchema,
+    ),
     show_countdown: z.boolean(),
     show_gallery: z.boolean(),
     show_rsvp: z.boolean(),
@@ -207,6 +223,7 @@ export const invitationSettingsFormSchema = z
     }
   })
   .transform((values) => ({
+    language: values.language,
     show_countdown: values.show_countdown,
     show_gallery: values.show_gallery,
     show_rsvp: values.show_rsvp,
@@ -230,6 +247,7 @@ export const invitationSettingsFormSchema = z
   }));
 
 export const invitationSettingsRecordSchema = z.object({
+  language: safeInvitationLanguageSchema,
   show_countdown: z.boolean(),
   show_gallery: z.boolean(),
   show_rsvp: z.boolean(),

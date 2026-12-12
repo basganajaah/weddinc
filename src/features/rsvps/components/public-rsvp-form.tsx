@@ -5,6 +5,8 @@ import {
   AdminSelect,
   type AdminSelectOption,
 } from "@/components/admin/admin-select";
+import type { InvitationLanguage } from "@/features/invitations/schemas/settings-schema";
+import { getInvitationTranslations } from "@/features/public-invitations/i18n/invitation-translations";
 import {
   RSVP_STATUSES,
   type PublicRsvpActionState,
@@ -17,23 +19,10 @@ const initialState: PublicRsvpActionState = {
   message: null,
 };
 
-const statusLabels: Record<RsvpStatus, string> = {
-  attending: "Attending",
-  not_attending: "Not attending",
-  uncertain: "Not sure yet",
-};
-
-const attendanceOptions: readonly AdminSelectOption[] = [
-  { value: "", label: "Choose your response" },
-  ...RSVP_STATUSES.map((status) => ({
-    value: status,
-    label: statusLabels[status],
-  })),
-];
-
 type PublicRsvpFormProps = {
   action: PublicRsvpFormAction;
   guestName: string;
+  language?: InvitationLanguage;
   initialResponse: {
     attendance_status: RsvpStatus;
     guest_count: number;
@@ -43,8 +32,16 @@ type PublicRsvpFormProps = {
 export function PublicRsvpForm({
   action,
   guestName,
+  language = "en",
   initialResponse,
 }: PublicRsvpFormProps) {
+  const t = getInvitationTranslations(language);
+  const attendanceOptions: readonly AdminSelectOption[] = [
+    { value: "", label: t.rsvp.chooseResponse },
+    { value: "attending", label: t.rsvp.attending },
+    { value: "not_attending", label: t.rsvp.notAttending },
+    { value: "uncertain", label: t.rsvp.uncertain },
+  ];
   const [state, formAction, isPending] = useActionState(action, initialState);
   const [attendanceStatus, setAttendanceStatus] = useState<RsvpStatus | "">(
     initialResponse?.attendance_status ?? "",
@@ -103,7 +100,7 @@ export function PublicRsvpForm({
       }}
     >
       <p className="invitation-form-intro">
-        RSVP for <strong>{guestName}</strong>
+        {t.rsvp.forGuestPrefix} <strong>{guestName}</strong>
       </p>
 
       {state.message && !hasEdited && (
@@ -119,7 +116,7 @@ export function PublicRsvpForm({
       )}
 
       <div className="invitation-form-field">
-        <label htmlFor="rsvp-attendance-status">Your response</label>
+        <label htmlFor="rsvp-attendance-status">{t.rsvp.responseLabel}</label>
         <AdminSelect
           ariaDescribedBy={
             attendanceError ? "rsvp-attendance-error" : undefined
@@ -127,7 +124,7 @@ export function PublicRsvpForm({
           ariaInvalid={Boolean(attendanceError)}
           disabled={isPending}
           id="rsvp-attendance-status"
-          label="Your response"
+          label={t.rsvp.responseLabel}
           name="attendanceStatus"
           onValueChange={updateStatus}
           options={attendanceOptions}
@@ -146,8 +143,8 @@ export function PublicRsvpForm({
         <div className="invitation-form-field">
           <label htmlFor="rsvp-guest-count">
             {attendanceStatus === "attending"
-              ? "Number of attendees"
-              : "Possible number of attendees"}
+              ? t.rsvp.attendeeCountAttending
+              : t.rsvp.attendeeCountUncertain}
           </label>
           <input
             aria-describedby={guestCountError ? "rsvp-guest-count-error" : undefined}
@@ -179,7 +176,7 @@ export function PublicRsvpForm({
         disabled={isPending || attendanceStatus === ""}
         type="submit"
       >
-        {isPending ? "Saving response..." : "Save RSVP"}
+        {isPending ? t.rsvp.submitting : t.rsvp.submit}
       </button>
     </form>
   );

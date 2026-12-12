@@ -1,20 +1,25 @@
 "use client";
 
 import { Music, Pause, Play } from "lucide-react";
+import type { InvitationLanguage } from "@/features/invitations/schemas/settings-schema";
+import { getInvitationTranslations } from "../i18n/invitation-translations";
 import { useInvitationAudio } from "./invitation-audio-context";
 
 type PublicMusicSectionProps = {
   title: string;
   artist: string;
   lyricExcerpt: string | null;
+  language?: InvitationLanguage;
 };
 
 export function PublicMusicSection({
   title,
   artist,
   lyricExcerpt,
+  language = "en",
 }: PublicMusicSectionProps) {
   const { hasAudio, isPlaying, hasError, onToggle } = useInvitationAudio();
+  const t = getInvitationTranslations(language);
 
   return (
     <div className="invitation-music-card">
@@ -39,8 +44,8 @@ export function PublicMusicSection({
           <button
             aria-label={
               isPlaying
-                ? `Pause ${title} by ${artist}`
-                : `Play ${title} by ${artist}`
+                ? `${t.music.pause}: ${title} - ${artist}`
+                : `${t.music.play}: ${title} - ${artist}`
             }
             aria-pressed={isPlaying}
             className="invitation-music-button"
@@ -53,12 +58,12 @@ export function PublicMusicSection({
             ) : (
               <Play aria-hidden="true" size={16} />
             )}
-            <span>{isPlaying ? "Pause music" : "Play music"}</span>
+            <span>{isPlaying ? t.music.pause : t.music.play}</span>
           </button>
 
           {hasError && (
             <p className="invitation-music-error" role="status">
-              Audio playback could not start. Tap play again to retry.
+              {t.music.playbackError}
             </p>
           )}
         </div>

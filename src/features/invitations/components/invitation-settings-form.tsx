@@ -3,44 +3,16 @@
 import { useActionState, useState } from "react";
 import { Music, Save, Trash2, Upload } from "lucide-react";
 import { AdminFormField } from "@/components/admin/admin-form-field";
-import type { GiftCardPreset } from "../schemas/settings-schema";
+import { GIFT_CARD_PRESET_OPTIONS } from "@/features/public-invitations/utils/gift-card-presets";
+import type {
+  GiftCardPreset,
+  InvitationLanguage,
+} from "../schemas/settings-schema";
 import type {
   InvitationSettingsActionState,
   InvitationSettingsFormAction,
   InvitationSettingsMutationValues,
 } from "../types";
-
-const GIFT_CARD_PRESET_OPTIONS: ReadonlyArray<{
-  value: GiftCardPreset;
-  label: string;
-  swatch: string;
-}> = [
-  {
-    value: "blue",
-    label: "Blue Gradient",
-    swatch: "linear-gradient(135deg, #274c77, #6096ba)",
-  },
-  {
-    value: "black",
-    label: "Black Gradient",
-    swatch: "linear-gradient(135deg, #1b2024, #3d474f)",
-  },
-  {
-    value: "green",
-    label: "Green Gradient",
-    swatch: "linear-gradient(135deg, #2d5a46, #6b9a81)",
-  },
-  {
-    value: "yellow",
-    label: "Yellow Gradient",
-    swatch: "linear-gradient(135deg, #c9a45c, #f0dfb4)",
-  },
-  {
-    value: "gray",
-    label: "Gray Gradient",
-    swatch: "linear-gradient(135deg, #5c6670, #a7b1ba)",
-  },
-];
 
 const initialState: InvitationSettingsActionState = {
   status: "idle",
@@ -98,6 +70,9 @@ export function InvitationSettingsForm({
       : "",
   );
 
+  const [language, setLanguage] = useState<InvitationLanguage>(
+    initialValues.language ?? "en",
+  );
   const [giftCardPreset, setGiftCardPreset] = useState<GiftCardPreset>(
     initialValues.giftInformation.card_preset ?? "blue",
   );
@@ -255,6 +230,51 @@ export function InvitationSettingsForm({
               {label}
             </label>
           ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-3 border-t border-border pt-5">
+        <legend className="text-sm font-medium text-foreground">
+          Invitation language
+        </legend>
+        <p className="text-sm text-muted-foreground">
+          Choose the guest-facing language used on this public invitation and
+          preview. User-entered names, events, and wishes remain unchanged.
+        </p>
+        <input name="language" type="hidden" value={language} />
+        <div
+          aria-label="Invitation language"
+          className="grid grid-cols-2 gap-2.5 sm:max-w-sm"
+          role="radiogroup"
+        >
+          {(
+            [
+              { value: "en", label: "English" },
+              { value: "id", label: "Bahasa Indonesia" },
+            ] as const
+          ).map((option) => {
+            const selected = language === option.value;
+            return (
+              <button
+                aria-checked={selected}
+                className={`flex min-h-10 items-center justify-center rounded-control border px-3 py-2 text-sm font-medium transition-colors ${
+                  selected
+                    ? "border-primary bg-surface-muted text-foreground ring-1 ring-primary"
+                    : "border-border bg-surface text-muted-foreground hover:text-foreground"
+                }`}
+                disabled={isPending}
+                key={option.value}
+                onClick={() => {
+                  setLanguage(option.value);
+                  setServerErrorDismissed(true);
+                }}
+                role="radio"
+                type="button"
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
 
@@ -569,8 +589,8 @@ export function InvitationSettingsForm({
               Gift card color preset
             </p>
             <p className="text-xs text-muted-foreground">
-              Select the ATM-style gift card palette used on scene-based themes
-              such as Watercolor Voyage.
+              Select the account card color preset displayed in the Wedding Gift
+              section across all invitation themes.
             </p>
             <input
               name="gift_card_preset"

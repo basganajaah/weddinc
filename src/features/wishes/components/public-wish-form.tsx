@@ -1,6 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { InvitationLanguage } from "@/features/invitations/schemas/settings-schema";
+import { getInvitationTranslations } from "@/features/public-invitations/i18n/invitation-translations";
+import { MAX_WISH_MESSAGE_LENGTH } from "../schemas/wish-schema";
 import type {
   PublicWishActionState,
   PublicWishFormAction,
@@ -14,19 +17,42 @@ const initialState: PublicWishActionState = {
 type PublicWishFormProps = {
   action: PublicWishFormAction;
   guestName: string | null;
+  language?: InvitationLanguage;
 };
 
 export function PublicWishForm({
   action,
   guestName,
+  language = "en",
 }: PublicWishFormProps) {
+  const t = getInvitationTranslations(language);
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [senderName, setSenderName] = useState(guestName ?? "");
   const [message, setMessage] = useState("");
   const [editedFields, setEditedFields] = useState<
     Partial<Record<"senderName" | "message", boolean>>
   >({});
   const [hasEdited, setHasEdited] = useState(false);
+
+  // Controlled auto-grow: reset height before measuring so deletion shrinks cleanly,
+  // capped by computed CSS max-height so the textarea never grows unboundedly.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) {
+      return;
+    }
+
+    el.style.height = "auto";
+    const parsedMax = Number.parseFloat(
+      window.getComputedStyle(el).maxHeight,
+    );
+    const maxHeight =
+      Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 160;
+    const nextHeight = Math.min(el.scrollHeight, maxHeight);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [message]);
 
   function updateSenderName(value: string) {
     setSenderName(value);
@@ -56,7 +82,7 @@ export function PublicWishForm({
         setEditedFields({});
       }}
     >
-      <h3 className="invitation-form-heading">Share a wish</h3>
+      <h3 className="invitation-form-heading">{t.wishes.formHeading}</h3>
 
       {state.message && !hasEdited && (
         <p
@@ -71,7 +97,7 @@ export function PublicWishForm({
       )}
 
       <div className="invitation-form-field">
-        <label htmlFor="wish-sender-name">Your name</label>
+        <label htmlFor="wish-sender-name">{t.wishes.nameLabel}</label>
         <input
           aria-describedby={
             senderNameError ? "wish-sender-name-error" : undefined
@@ -95,23 +121,34 @@ export function PublicWishForm({
       </div>
 
       <div className="invitation-form-field">
-        <label htmlFor="wish-message">Your wish</label>
+        <div className="invitation-form-label-row">
+          <label htmlFor="wish-message">{t.wishes.messageLabel}</label>
+          <span
+            aria-live="polite"
+            className="invitation-form-counter"
+            id="wish-message-counter"
+          >
+            {message.length}/{MAX_WISH_MESSAGE_LENGTH}
+          </span>
+        </div>
         <textarea
-          aria-describedby={messageError ? "wish-message-error" : undefined}
+          ref={textareaRef}
+          aria-describedby={
+            messageError
+              ? "wish-message-error wish-message-counter"
+              : "wish-message-counter"
+          }
           aria-invalid={Boolean(messageError)}
           className="invitation-form-control"
           disabled={isPending}
           id="wish-message"
-          maxLength={2000}
+          maxLength={MAX_WISH_MESSAGE_LENGTH}
           name="message"
           onChange={(event) => updateMessage(event.currentTarget.value)}
           required
-          rows={4}
+          rows={2}
           value={message}
         />
-        <span className="invitation-form-hint">
-          {message.length}/2,000 characters
-        </span>
         {messageError && (
           <span className="invitation-form-error" id="wish-message-error">
             {messageError}
@@ -124,11 +161,9 @@ export function PublicWishForm({
         disabled={isPending}
         type="submit"
       >
-        {isPending ? "Submitting wish..." : "Submit wish"}
+        {isPending ? t.wishes.submitting : t.wishes.submit}
       </button>
-      <p className="invitation-form-hint">
-        Wishes are reviewed before they appear on the invitation.
-      </p>
+      <p className="invitation-form-hint">{t.wishes.moderationHint}</p>
     </form>
   );
 }

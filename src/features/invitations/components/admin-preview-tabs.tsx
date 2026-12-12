@@ -9,14 +9,12 @@ type AdminPreviewTabsProps = {
   invitationId: string;
   invitationTitle: string;
   desktopPreview: ReactNode;
-  mobileFrameSrc?: string;
 };
 
 export function AdminPreviewTabs({
   invitationId,
   invitationTitle,
   desktopPreview,
-  mobileFrameSrc,
 }: AdminPreviewTabsProps) {
   const [activeTab, setActiveTab] = useState<PreviewTab>("desktop");
   const [hasLoadedMobile, setHasLoadedMobile] = useState(false);
@@ -109,11 +107,11 @@ export function AdminPreviewTabs({
         role="tabpanel"
       >
         <div className="flex justify-center rounded-card border border-border bg-surface-muted/50 px-4 py-6 sm:py-8">
-          <div className="h-[min(82dvh,844px)] w-[390px] max-w-full overflow-hidden rounded-[1.75rem] border border-border-strong bg-surface shadow-panel">
+          <div className="h-[min(82dvh,844px)] w-97.5 max-w-full overflow-hidden rounded-[1.75rem] border border-border-strong bg-surface shadow-panel">
             {hasLoadedMobile && (
               <iframe
                 className="block h-full w-full border-0"
-                src={mobileFrameSrc ?? `/admin/preview-frame/${invitationId}`}
+                src={`/admin/preview-frame/${invitationId}`}
                 title={`${invitationTitle} mobile preview`}
               />
             )}

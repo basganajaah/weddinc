@@ -1,4 +1,11 @@
-import { invitationGiftInformationSchema } from "@/features/invitations/schemas/settings-schema";
+import {
+  invitationGiftInformationSchema,
+  type InvitationLanguage,
+} from "@/features/invitations/schemas/settings-schema";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "../i18n/invitation-translations";
 import type { PublicInvitation } from "../schemas/public-invitation-schema";
 
 export type FormattedDateTime = {
@@ -10,19 +17,34 @@ export type ParsedGiftInformation = ReturnType<
   typeof invitationGiftInformationSchema.parse
 >;
 
-const weddingDateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "full",
-  timeZone: "Asia/Jakarta",
-});
+const weddingDateFormatters: Record<InvitationLanguage, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-US", {
+    dateStyle: "full",
+    timeZone: "Asia/Jakarta",
+  }),
+  id: new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "full",
+    timeZone: "Asia/Jakarta",
+  }),
+};
 
-const weddingTimeFormatter = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Jakarta",
-});
+const weddingTimeFormatters: Record<InvitationLanguage, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }),
+  id: new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }),
+};
 
 export function formatWeddingDateTime(
   value: string,
+  language: InvitationLanguage = "en",
 ): FormattedDateTime | null {
   const date = new Date(value);
 
@@ -30,9 +52,11 @@ export function formatWeddingDateTime(
     return null;
   }
 
+  const lang = resolveInvitationLanguage(language);
+
   return {
-    date: weddingDateFormatter.format(date),
-    time: weddingTimeFormatter.format(date),
+    date: weddingDateFormatters[lang].format(date),
+    time: weddingTimeFormatters[lang].format(date),
   };
 }
 
@@ -66,7 +90,22 @@ export function getSafeExternalUrl(
   }
 }
 
-export function getEventTypeLabel(value: string): string {
+export function getEventTypeLabel(
+  value: string,
+  language: InvitationLanguage = "en",
+): string {
+  const t = getInvitationTranslations(language);
+
+  if (value === "ceremony") {
+    return t.events.types.ceremony;
+  }
+  if (value === "reception") {
+    return t.events.types.reception;
+  }
+  if (value === "other") {
+    return t.events.types.other;
+  }
+
   return value
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -103,6 +142,7 @@ export function formatParentNamesLine(
   role: "groom" | "bride",
   fatherName: string | null | undefined,
   motherName: string | null | undefined,
+  language: InvitationLanguage = "en",
 ): string | null {
   const names = [fatherName?.trim(), motherName?.trim()].filter(
     (name): name is string => Boolean(name),
@@ -112,6 +152,7 @@ export function formatParentNamesLine(
     return null;
   }
 
-  const prefix = role === "groom" ? "Son of" : "Daughter of";
+  const t = getInvitationTranslations(language);
+  const prefix = role === "groom" ? t.couple.sonOf : t.couple.daughterOf;
   return `${prefix} ${names.join(" & ")}`;
 }

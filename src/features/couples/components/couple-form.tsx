@@ -1,15 +1,22 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Save, Trash2, Upload } from "lucide-react";
 import { AdminFormField } from "@/components/admin/admin-form-field";
+import {
+  INVITATION_IMAGE_TYPES,
+  MAX_INVITATION_IMAGE_SIZE,
+} from "@/features/media/schemas/media-schema";
 import type { CoupleRecord } from "../types";
 import type {
   CoupleActionState,
   CoupleFormAction,
   CoupleFormField,
 } from "../types";
+import { CouplePhotoCropDialog } from "./couple-photo-crop-dialog";
+
+const acceptedImageTypes = new Set<string>(INVITATION_IMAGE_TYPES);
 
 const initialState: CoupleActionState = {
   status: "idle",
@@ -62,6 +69,18 @@ export function CoupleForm({
     groom: null,
     bride: null,
   });
+  const [photoSaved, setPhotoSaved] = useState<{
+    groom: boolean;
+    bride: boolean;
+  }>({
+    groom: false,
+    bride: false,
+  });
+  const [pendingCrop, setPendingCrop] = useState<{
+    role: "groom" | "bride";
+    file: File;
+  } | null>(null);
+  const uploadInFlightRef = useRef(false);
   const [dismissedFields, setDismissedFields] = useState<
     Partial<Record<CoupleFormField, boolean>>
   >({});
@@ -82,13 +101,42 @@ export function CoupleForm({
     return dismissedFields[field] ? undefined : state.fieldErrors?.[field];
   }
 
-  async function handlePhotoUpload(role: "groom" | "bride", file: File | null) {
+  function handlePhotoFileSelect(role: "groom" | "bride", file: File | null) {
     if (!file) {
       return;
     }
 
+    setPhotoError((current) => ({ ...current, [role]: null }));
+    setPhotoSaved((current) => ({ ...current, [role]: false }));
+
+    if (!acceptedImageTypes.has(file.type)) {
+      setPhotoError((current) => ({
+        ...current,
+        [role]: "Choose a JPEG, PNG, or WebP image file.",
+      }));
+      return;
+    }
+
+    if (file.size === 0 || file.size > MAX_INVITATION_IMAGE_SIZE) {
+      setPhotoError((current) => ({
+        ...current,
+        [role]: "Profile photos must be 5 MB or smaller.",
+      }));
+      return;
+    }
+
+    setPendingCrop({ role, file });
+  }
+
+  async function handlePhotoUpload(role: "groom" | "bride", file: File) {
+    if (uploadInFlightRef.current) {
+      return;
+    }
+
+    uploadInFlightRef.current = true;
     setPhotoBusy((current) => ({ ...current, [role]: true }));
     setPhotoError((current) => ({ ...current, [role]: null }));
+    setPhotoSaved((current) => ({ ...current, [role]: false }));
 
     try {
       const formData = new FormData();
@@ -124,12 +172,15 @@ export function CoupleForm({
         ...current,
         [role]: data.previewUrl ?? current[role],
       }));
+      setPhotoSaved((current) => ({ ...current, [role]: true }));
+      setPendingCrop(null);
     } catch {
       setPhotoError((current) => ({
         ...current,
         [role]: "Unable to upload profile photo. Please try again.",
       }));
     } finally {
+      uploadInFlightRef.current = false;
       setPhotoBusy((current) => ({ ...current, [role]: false }));
     }
   }
@@ -160,6 +211,7 @@ export function CoupleForm({
         role === "groom" ? "groom_photo_path" : "bride_photo_path";
       setValues((current) => ({ ...current, [pathField]: "" }));
       setPhotoPreviews((current) => ({ ...current, [role]: null }));
+      setPhotoSaved((current) => ({ ...current, [role]: false }));
     } catch {
       setPhotoError((current) => ({
         ...current,
@@ -483,7 +535,11 @@ export function CoupleForm({
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-foreground">{label}</p>
                     <p className="text-xs text-muted-foreground">
-                      {hasPath ? "Uploaded" : "Optional — monogram fallback used"}
+                      {photoSaved[role]
+                        ? "Cropped photo saved"
+                        : hasPath
+                          ? "Uploaded"
+                          : "Optional — monogram fallback used"}
                     </p>
                   </div>
                 </div>
@@ -505,7 +561,7 @@ export function CoupleForm({
                       onChange={(event) => {
                         const file = event.currentTarget.files?.[0] ?? null;
                         event.currentTarget.value = "";
-                        void handlePhotoUpload(role, file);
+                        handlePhotoFileSelect(role, file);
                       }}
                       type="file"
                     />
@@ -545,6 +601,25 @@ export function CoupleForm({
           {isPending ? "Saving..." : "Save couple details"}
         </button>
       </div>
+
+      {pendingCrop && (
+        <CouplePhotoCropDialog
+          file={pendingCrop.file}
+          isUploading={photoBusy[pendingCrop.role]}
+          onCancel={() => {
+            setPhotoError((current) => ({
+              ...current,
+              [pendingCrop.role]: null,
+            }));
+            setPendingCrop(null);
+          }}
+          onConfirm={(croppedFile) =>
+            handlePhotoUpload(pendingCrop.role, croppedFile)
+          }
+          role={pendingCrop.role}
+          uploadError={photoError[pendingCrop.role]}
+        />
+      )}
     </form>
   );
 }

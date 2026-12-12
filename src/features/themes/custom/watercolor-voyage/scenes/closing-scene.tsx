@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { resolveInvitationLanguage } from "@/features/public-invitations/i18n/invitation-translations";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import { getThemeClosingStatement } from "../../../content/closing-statements";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
@@ -22,9 +24,12 @@ export function ClosingScene({
   const boat = getAsset("the-lake-crossing");
   const swallow = getAsset("swallow-turning");
   const flourish = getAsset("voyage-flourish");
-  const separator = getAsset("thin-ornamental-separator");
 
-  const closingStatement = getThemeClosingStatement("watercolor-voyage");
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const closingStatement = getThemeClosingStatement(
+    "watercolor-voyage",
+    language,
+  );
   const groomName = invitation.couple?.groom_name?.trim() || null;
   const brideName = invitation.couple?.bride_name?.trim() || null;
 
@@ -57,7 +62,8 @@ export function ClosingScene({
       )}
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
           {boat && (
             <Image
               alt=""
@@ -87,22 +93,13 @@ export function ClosingScene({
             {closingStatement.heading}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           <p className={styles.closingBody} ref={registerSlot("body")}>
             {closingStatement.body}

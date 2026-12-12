@@ -17,14 +17,13 @@ export function QuranVerseScene({
   headingRef,
   registerSlot,
 }: SceneComponentProps) {
-  const separator = getAsset("thin-ornamental-separator");
   const flourish = getAsset("voyage-flourish");
   const swallow = getAsset("swallow-turning");
   const cornerFrame = getAsset("four-corner-botanical-frame");
 
   return (
     <div className={styles.scene}>
-      <SceneBackdrop mistPosition="bottom" tone="soft" withMist />
+      <SceneBackdrop tone="soft" />
 
       {swallow && (
         <Image
@@ -79,22 +78,13 @@ export function QuranVerseScene({
             {SHARED_QURAN_VERSE.reference}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           <blockquote
             className={styles.quranArabic}

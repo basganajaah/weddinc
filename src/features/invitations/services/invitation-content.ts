@@ -16,6 +16,7 @@ import type { InvitationSettings } from "../types";
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 export const defaultInvitationSettings: InvitationSettings = {
+  language: "en",
   show_countdown: false,
   show_gallery: false,
   show_rsvp: false,
@@ -57,7 +58,7 @@ export async function getInvitationContentForEdit(
     supabase
       .from("invitation_settings")
       .select(
-        "show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, music_title, music_artist, music_lyric_excerpt, configuration",
+        "language, show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, music_title, music_artist, music_lyric_excerpt, configuration",
       )
       .eq("invitation_id", invitationId)
       .maybeSingle(),

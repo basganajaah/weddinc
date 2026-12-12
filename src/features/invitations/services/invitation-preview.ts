@@ -75,7 +75,7 @@ export async function getAdminInvitationPreview(
       supabase
         .from("invitation_settings")
         .select(
-          "show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, music_title, music_artist, music_lyric_excerpt, configuration",
+          "language, show_countdown, show_gallery, show_rsvp, show_wishes, show_gift, background_music_url, music_title, music_artist, music_lyric_excerpt, configuration",
         )
         .eq("invitation_id", invitationId)
         .maybeSingle(),

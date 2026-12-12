@@ -57,7 +57,12 @@ export async function saveInvitationSettings(
   }
 
   const configuration = { ...configurationResult.data };
-  const hasGiftInformation = Object.values(giftInformation.data).some(Boolean);
+  const hasGiftInformation = Boolean(
+    giftInformation.data.bank_name ||
+      giftInformation.data.account_holder ||
+      giftInformation.data.account_number ||
+      giftInformation.data.note,
+  );
 
   if (hasGiftInformation) {
     configuration.gift = giftInformation.data;
@@ -66,6 +71,7 @@ export async function saveInvitationSettings(
   }
 
   const settingsValues = {
+    language: values.language,
     show_countdown: values.show_countdown,
     show_gallery: values.show_gallery,
     show_rsvp: values.show_rsvp,

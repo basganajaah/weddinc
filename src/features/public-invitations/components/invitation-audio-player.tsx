@@ -1,12 +1,15 @@
 "use client";
 
 import { VolumeX } from "lucide-react";
+import type { InvitationLanguage } from "@/features/invitations/schemas/settings-schema";
+import { getInvitationTranslations } from "../i18n/invitation-translations";
 
 type InvitationAudioPlayerProps = {
   isPlaying: boolean;
   hasError: boolean;
   onToggle: () => void;
   className?: string;
+  language?: InvitationLanguage;
 };
 
 export function InvitationAudioPlayer({
@@ -14,7 +17,10 @@ export function InvitationAudioPlayer({
   hasError,
   onToggle,
   className,
+  language = "en",
 }: InvitationAudioPlayerProps) {
+  const t = getInvitationTranslations(language);
+
   return (
     <div
       className={
@@ -23,17 +29,15 @@ export function InvitationAudioPlayer({
     >
       {hasError && (
         <span className="invitation-audio-status" role="status">
-          Tap to play music
+          {t.music.tapToPlay}
         </span>
       )}
       <button
         type="button"
         onClick={onToggle}
-        aria-label={
-          isPlaying ? "Pause background music" : "Play background music"
-        }
+        aria-label={isPlaying ? t.music.pause : t.music.play}
         aria-pressed={isPlaying}
-        title={isPlaying ? "Pause music" : "Play music"}
+        title={isPlaying ? t.music.pause : t.music.play}
         className="invitation-audio-button"
         data-playing={isPlaying ? "true" : "false"}
       >
@@ -47,7 +51,7 @@ export function InvitationAudioPlayer({
           <VolumeX aria-hidden="true" size={18} />
         )}
         <span className="invitation-audio-label">
-          {isPlaying ? "Playing" : "Music"}
+          {isPlaying ? t.music.playingShort : t.music.musicShort}
         </span>
       </button>
     </div>

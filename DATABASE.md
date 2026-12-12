@@ -13,13 +13,13 @@ rewriting that history.
 | `profiles`                      | Admin allowlist; `id` references `auth.users.id`. Provision only the one owner account.                                                                                                                                                       |
 | `themes`                        | Reusable theme definitions (identity, availability, and landing-page styling metadata). A theme can be referenced by multiple invitations.                                                                                                    |
 | `invitations`                   | One record per invitation, with a unique public slug and optional theme.                                                                                                                                                                      |
-| `couples`                       | Optional while an invitation is a draft; unique `invitation_id` allows at most one couple per invitation. Includes optional nullable parent-name fields (`groom_father_name`, `groom_mother_name`, `bride_father_name`, `bride_mother_name`). |
+| `couples`                       | Optional while an invitation is a draft; unique `invitation_id` allows at most one couple per invitation. Includes optional nullable parent-name fields (`groom_father_name`, `groom_mother_name`, `bride_father_name`, `bride_mother_name`) and optional nullable profile photo paths (`groom_photo_path`, `bride_photo_path`). |
 | `events`                        | One invitation has zero or more events.                                                                                                                                                                                                       |
 | `guests`                        | One invitation has zero or more guests; tokens are globally unique. Optional WhatsApp numbers are stored in normalized Indonesian international format, with a manual pending/sent distribution status.                                       |
 | `rsvps`                         | At most one RSVP per guest; deleting a guest deletes its RSVP.                                                                                                                                                                                |
 | `wishes`                        | Invitation-scoped wishes; an optional guest reference must belong to the same invitation.                                                                                                                                                     |
 | `media`                         | Invitation-scoped media metadata; file paths are unique within an invitation. Includes an optional nullable `desktop_file_path` for desktop image variants.                                                                                   |
-| `invitation_settings`           | At most one settings record per invitation. Includes `background_music_url` and associated nullable music metadata (`music_title`, `music_artist`, `music_lyric_excerpt`).                                                                    |
+| `invitation_settings`           | At most one settings record per invitation. Includes `language` (`en` or `id`, default `en`), `background_music_url`, and associated nullable music metadata (`music_title`, `music_artist`, `music_lyric_excerpt`).                                                                    |
 | `public_submission_rate_limits` | Internal private rate-limit table for public RSVP and wish submissions; no Data API privileges are granted.                                                                                                                                   |
 
 Invitation-owned couples, events, guests, wishes, media, and settings are
@@ -81,16 +81,17 @@ can now occur in separate transactions while the invitation remains a draft.
 - RSVP counts cannot be negative. An `attending` RSVP requires at least one
   attendee, and a `not_attending` RSVP requires zero. `uncertain` permits any
   nonnegative count. No maximum is imposed until a business limit is chosen.
-- Wish messages must contain 1–2,000 non-whitespace characters.
+- Wish messages stored in `public.wishes` retain a table check of 1–2,000 non-whitespace characters for backward compatibility with legacy records, while `submit_public_wish` enforces a 1–100 non-whitespace character limit on all new public wish submissions (`20261211150000_limit_public_wish_message_100_chars.sql`).
 - Theme and invitation-settings `configuration` values must be JSON objects.
 - **Theme architecture boundary:** `public.themes` stores theme identity, availability (`is_active`), and declarative landing-page metadata (`configuration`). Experience engines (`landing` and `scene`), theme tiers, and scene/transition manifests live in application source code and are registered by `themes.slug`. No engine-specific database migration is required at this stage, and executable code must never be stored in the database.
 - Invitation gift details are stored under
   `invitation_settings.configuration.gift` with `bank_name`,
-  `account_holder`, `account_number`, and `note`. The public invitation RPC
-  includes this object only when `show_gift` is enabled.
+  `account_holder`, `account_number`, `note`, and `card_preset` (`blue`, `black`, `green`, `yellow`, `gray`; default `blue`). The public invitation RPC
+  includes this object only when `show_gift` is enabled (`20261211140000_gift_card_preset_in_public_rpc.sql`).
+- Invitation language (`invitation_settings.language`, default `'en'`, constrained to `'en'` or `'id'`) is exposed through `get_public_invitation` (`20261212100000_invitation_language.sql`).
 - Couple parent names (`groom_father_name`, `groom_mother_name`,
-  `bride_father_name`, `bride_mother_name`) are nullable, optional, and
-  non-whitespace when set; they are not required for publishing.
+  `bride_father_name`, `bride_mother_name`) and couple profile photo paths (`groom_photo_path`, `bride_photo_path`, stored in `invitation-media` under `<invitation_id>/couple/<role>-<uuid>.<ext>`) are nullable, optional, and
+  non-whitespace when set; they are not required for publishing (`20261211100000`, `20261211130000`).
 - Music metadata columns on `invitation_settings` (`music_title`,
   `music_artist` up to 120 chars; `music_lyric_excerpt` up to 100 chars) are
   nullable and constrained by

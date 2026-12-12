@@ -100,12 +100,25 @@ export type ResolvedTransitionPlan =
   | { kind: "crossfade"; durationMs: number; easing: TransitionEasing }
   | { kind: "motion"; motion: MotionRef };
 
+function clearElementAnimations(element: HTMLElement) {
+  if (typeof element.getAnimations === "function") {
+    for (const anim of element.getAnimations()) {
+      anim.cancel();
+    }
+  }
+  element.style.opacity = "";
+  element.style.clipPath = "";
+  element.style.transform = "";
+}
+
 function runWaapi(
   element: HTMLElement,
   keyframes: Keyframe[],
   durationMs: number,
   easing: TransitionEasing,
 ): Animation | null {
+  clearElementAnimations(element);
+
   if (typeof element.animate !== "function") {
     return null;
   }

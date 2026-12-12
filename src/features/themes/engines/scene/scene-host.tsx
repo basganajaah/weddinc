@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import {
+  Component,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type ErrorInfo,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -16,6 +18,7 @@ import {
   useInvitationAudioController,
 } from "@/features/public-invitations/components/invitation-audio-context";
 import { InvitationAudioPlayer } from "@/features/public-invitations/components/invitation-audio-player";
+import { resolveInvitationLanguage } from "@/features/public-invitations/i18n/invitation-translations";
 import type {
   PublicGuestContext,
   PublicInvitation,
@@ -100,6 +103,56 @@ function canScrollInDirection(
   return container.scrollTop > 2;
 }
 
+type SceneErrorBoundaryProps = {
+  sceneId: string;
+  sceneLabel: string;
+  headingId: string;
+  children: ReactNode;
+};
+
+type SceneErrorBoundaryState = {
+  hasError: boolean;
+};
+
+class SceneErrorBoundary extends Component<
+  SceneErrorBoundaryProps,
+  SceneErrorBoundaryState
+> {
+  state: SceneErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): SceneErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(
+      `SceneHost render error in scene "${this.props.sceneId}":`,
+      error,
+      info.componentStack,
+    );
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center"
+          role="alert"
+        >
+          <h2 className="text-base font-medium" id={this.props.headingId}>
+            {this.props.sceneLabel} could not be displayed
+          </h2>
+          <p className="max-w-sm text-sm opacity-75">
+            Please continue to the next section or refresh the invitation.
+          </p>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export function SceneHost({
   manifest,
   scenes,
@@ -121,6 +174,7 @@ export function SceneHost({
     assetManifest ?? registeredBundle?.assetManifest;
 
   const audioSrc = invitation.settings?.background_music_url ?? null;
+  const language = resolveInvitationLanguage(invitation.settings?.language);
   const {
     audioRef,
     isPlaying,
@@ -269,6 +323,78 @@ export function SceneHost({
     };
   }, [cancelOngoingMotion]);
 
+  // Recover active scene visibility after browser tab switching, window
+  // minimize/restore, or bfcache pageshow without remounting scenes or
+  // resetting audio, envelope, RSVP, gallery, or wishes state.
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof window === "undefined") {
+      return;
+    }
+
+    const restoreActiveSceneVisibility = () => {
+      const currentScene = scenes[activeIndexRef.current];
+      if (!currentScene) {
+        return;
+      }
+
+      cancelOngoingMotion();
+
+      leavingIndexRef.current = null;
+      isTransitioningRef.current = false;
+      setLeavingIndex(null);
+      setCloudCurtainRun(null);
+      setIsTransitioning(false);
+
+      const clearElementMotionState = (el: HTMLElement) => {
+        if (typeof el.getAnimations === "function") {
+          for (const anim of el.getAnimations()) {
+            anim.cancel();
+          }
+        }
+        el.style.opacity = "";
+        el.style.clipPath = "";
+        el.style.transform = "";
+        el.style.visibility = "";
+      };
+
+      const slotMap = slotMapsRef.current.get(currentScene.id);
+      if (slotMap) {
+        for (const slotEl of slotMap.values()) {
+          clearElementMotionState(slotEl);
+          slotEl.dataset.sequenceState = "done";
+        }
+      }
+
+      const activeLayer = sceneLayerRefs.current.get(currentScene.id);
+      if (activeLayer) {
+        clearElementMotionState(activeLayer);
+        // Nudge Chromium compositor layer repaint after tab/GPU suspension
+        // without unmounting React state.
+        activeLayer.style.transform = "translateZ(0)";
+        void activeLayer.offsetHeight;
+        activeLayer.style.transform = "";
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        restoreActiveSceneVisibility();
+      }
+    };
+
+    const handlePageShow = () => {
+      restoreActiveSceneVisibility();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, [cancelOngoingMotion, scenes]);
+
   const goToScene = useCallback(
     (nextIndex: number) => {
       if (totalScenes === 0 || isTransitioningRef.current) {
@@ -345,6 +471,7 @@ export function SceneHost({
     const resolveSlot = (slotName: string) =>
       slotMapsRef.current.get(activeScene.id)?.get(slotName) ?? null;
 
+    const currentToken = transitionTokenRef.current;
     let didFinish = false;
     const finishTransition = () => {
       if (didFinish || abortController.signal.aborted) {
@@ -356,6 +483,26 @@ export function SceneHost({
       setCloudCurtainRun(null);
       isTransitioningRef.current = false;
       setIsTransitioning(false);
+
+      // Release WAAPI fill once React applies `.sceneActive` / `.sceneInactive`
+      // so finished animations never leave a neighbor or active layer stuck at opacity 0.
+      // When the tab is hidden, cancel immediately instead of waiting on a suspended rAF.
+      const transitionToClear = activeTransitionRef.current;
+      activeTransitionRef.current = null;
+      if (transitionToClear) {
+        if (
+          typeof document !== "undefined" &&
+          document.visibilityState === "hidden"
+        ) {
+          transitionToClear.cancel();
+        } else {
+          window.requestAnimationFrame(() => {
+            if (transitionTokenRef.current === currentToken) {
+              transitionToClear.cancel();
+            }
+          });
+        }
+      }
 
       if (didUserNavigateRef.current) {
         headingRefs.current.get(activeScene.id)?.focus({ preventScroll: true });
@@ -396,8 +543,15 @@ export function SceneHost({
         }, Math.min(lockDuration + 80, 1800));
       }
     } else {
-      leavingIndexRef.current = null;
-      isTransitioningRef.current = false;
+      if (enteringEl && typeof enteringEl.getAnimations === "function") {
+        for (const anim of enteringEl.getAnimations()) {
+          anim.cancel();
+        }
+        enteringEl.style.opacity = "";
+        enteringEl.style.clipPath = "";
+        enteringEl.style.transform = "";
+      }
+      finishTransition();
     }
 
     if (activeScene.sequence.length > 0) {
@@ -623,6 +777,17 @@ export function SceneHost({
     [],
   );
 
+  const createHeadingRegistrar = useCallback(
+    (sceneId: string) => (el: HTMLHeadingElement | null) => {
+      if (el) {
+        headingRefs.current.set(sceneId, el);
+      } else {
+        headingRefs.current.delete(sceneId);
+      }
+    },
+    [],
+  );
+
   if (totalScenes === 0) {
     return (
       <div
@@ -712,28 +877,28 @@ export function SceneHost({
                 key={scene.id}
               >
                 {SceneComponent ? (
-                  <SceneComponent
-                    guest={guest}
+                  <SceneErrorBoundary
                     headingId={headingId}
-                    headingRef={(el) => {
-                      if (el) {
-                        headingRefs.current.set(scene.id, el);
-                      } else {
-                        headingRefs.current.delete(scene.id);
-                      }
-                    }}
-                    invitation={invitation}
-                    isActive={isActive}
-                    mode={mode}
-                    onNext={handleNext}
-                    onPrev={handlePrev}
-                    registerSlot={createSlotRegistrar(scene.id)}
-                    rsvpContent={rsvpContent}
-                    scene={scene}
-                    sceneIndex={index}
-                    totalScenes={totalScenes}
-                    wishesContent={wishesContent}
-                  />
+                    sceneId={scene.id}
+                    sceneLabel={scene.label}
+                  >
+                    <SceneComponent
+                      guest={guest}
+                      headingId={headingId}
+                      headingRef={createHeadingRegistrar(scene.id)}
+                      invitation={invitation}
+                      isActive={isActive}
+                      mode={mode}
+                      onNext={handleNext}
+                      onPrev={handlePrev}
+                      registerSlot={createSlotRegistrar(scene.id)}
+                      rsvpContent={rsvpContent}
+                      scene={scene}
+                      sceneIndex={index}
+                      totalScenes={totalScenes}
+                      wishesContent={wishesContent}
+                    />
+                  </SceneErrorBoundary>
                 ) : (
                   <div className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">
                     <h2 id={headingId}>Scene unavailable</h2>
@@ -810,6 +975,7 @@ export function SceneHost({
             className={styles.audioDock}
             hasError={audioError}
             isPlaying={isPlaying}
+            language={language}
             onToggle={handleToggleMusic}
           />
         )}

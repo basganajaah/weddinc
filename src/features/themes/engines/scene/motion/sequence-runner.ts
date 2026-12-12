@@ -93,16 +93,24 @@ export function runSceneSequence({
     return { cancel: () => {}, finished: Promise.resolve() };
   }
 
-  const animations: Animation[] = [];
+  const animations: Array<{ anim: Animation; el: HTMLElement }> = [];
   let cancelled = false;
+
+  const resetSlotStyle = (el: HTMLElement) => {
+    el.style.opacity = "";
+    el.style.transform = "";
+    el.style.clipPath = "";
+  };
 
   const cancel = () => {
     if (cancelled) {
       return;
     }
     cancelled = true;
-    for (const anim of animations) {
+    for (const { anim, el } of animations) {
       anim.cancel();
+      resetSlotStyle(el);
+      delete el.dataset.sequenceState;
     }
     animations.length = 0;
   };
@@ -119,6 +127,13 @@ export function runSceneSequence({
       continue;
     }
 
+    if (typeof el.getAnimations === "function") {
+      for (const existing of el.getAnimations()) {
+        existing.cancel();
+      }
+    }
+    resetSlotStyle(el);
+
     if (typeof el.animate !== "function") {
       collapseSlotToFinalState(el);
       continue;
@@ -132,15 +147,20 @@ export function runSceneSequence({
       fill: "both",
     });
 
-    animations.push(anim);
+    animations.push({ anim, el });
     promises.push(
       anim.finished
         .then(() => {
           if (!cancelled) {
+            // Release WAAPI fill once finished so CSS naturally keeps the slot visible.
+            anim.cancel();
+            resetSlotStyle(el);
             el.dataset.sequenceState = "done";
           }
         })
-        .catch(() => undefined),
+        .catch(() => {
+          resetSlotStyle(el);
+        }),
     );
   }
 

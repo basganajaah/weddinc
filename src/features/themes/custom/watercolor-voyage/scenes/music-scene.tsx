@@ -4,17 +4,26 @@ import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { hasCompleteMusicMetadata } from "@/features/invitations/schemas/settings-schema";
 import { useInvitationAudio } from "@/features/public-invitations/components/invitation-audio-context";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
   return resolveThemeAsset(watercolorVoyageAssetManifest, key);
 }
 
-function TurntablePlaceholder({ isPlaying }: { isPlaying: boolean }) {
+/**
+ * Geometric SVG turntable disc — owner-approved Phase 1 visual design for
+ * Watercolor Voyage MusicScene (no replacement raster artwork required).
+ */
+function TurntableDisc({ isPlaying }: { isPlaying: boolean }) {
   return (
     <div aria-hidden="true" className={styles.turntableStage}>
       <svg
@@ -86,10 +95,11 @@ export function MusicScene({
   registerSlot,
 }: SceneComponentProps) {
   const { hasAudio, isPlaying, hasError, onToggle } = useInvitationAudio();
-  const separator = getAsset("thin-ornamental-separator");
   const wave = getAsset("sea-glass-breaker");
 
   const settings = invitation.settings;
+  const language = resolveInvitationLanguage(settings?.language);
+  const t = getInvitationTranslations(language);
   const hasMetadata = hasCompleteMusicMetadata(settings);
   const title = settings?.music_title?.trim() ?? "";
   const artist = settings?.music_artist?.trim() ?? "";
@@ -97,7 +107,7 @@ export function MusicScene({
 
   return (
     <div className={styles.scene}>
-      <SceneBackdrop mistPosition="bottom" tone="serene" withMist />
+      <SceneBackdrop tone="serene" />
 
       {wave && (
         <Image
@@ -112,7 +122,8 @@ export function MusicScene({
       )}
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
           <p className={styles.eyebrow} ref={registerSlot("eyebrow")}>
             Our Song
           </p>
@@ -126,33 +137,22 @@ export function MusicScene({
             }}
             tabIndex={-1}
           >
-            Wedding Soundtrack
+            {t.music.heading}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           {!hasMetadata ? (
-            <p className={styles.subheading}>
-              Background music details are not available for this invitation.
-            </p>
+            <p className={styles.subheading}>{t.music.unavailable}</p>
           ) : (
             <div className={styles.musicLayout} ref={registerSlot("player")}>
-              <TurntablePlaceholder isPlaying={hasAudio && isPlaying} />
+              <TurntableDisc isPlaying={hasAudio && isPlaying} />
 
               <div className={styles.musicMeta}>
                 <h3 className={styles.musicTitle}>{title}</h3>
@@ -169,8 +169,8 @@ export function MusicScene({
                     <button
                       aria-label={
                         isPlaying
-                          ? `Pause ${title} by ${artist}`
-                          : `Play ${title} by ${artist}`
+                          ? `${t.music.pause}: ${title} - ${artist}`
+                          : `${t.music.play}: ${title} - ${artist}`
                       }
                       aria-pressed={isPlaying}
                       className={`${styles.musicToggleButton} ${isPlaying ? styles.musicToggleButtonPlaying : ""}`}
@@ -183,12 +183,12 @@ export function MusicScene({
                       ) : (
                         <Play aria-hidden="true" size={16} />
                       )}
-                      <span>{isPlaying ? "Pause Music" : "Play Music"}</span>
+                      <span>{isPlaying ? t.music.pause : t.music.play}</span>
                     </button>
 
                     {hasError && (
                       <p className={styles.musicError} role="status">
-                        Audio playback could not start. Tap play again to retry.
+                        {t.music.playbackError}
                       </p>
                     )}
                   </div>

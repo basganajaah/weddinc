@@ -1,4 +1,7 @@
-import type { GiftCardPreset } from "./schemas/settings-schema";
+import type {
+  GiftCardPreset,
+  InvitationLanguage,
+} from "./schemas/settings-schema";
 
 export type InvitationStatus = "draft" | "published" | "archived";
 
@@ -29,6 +32,7 @@ export type InvitationFormAction = (
 ) => Promise<InvitationActionState>;
 
 export type InvitationSettings = {
+  language: InvitationLanguage;
   show_countdown: boolean;
   show_gallery: boolean;
   show_rsvp: boolean;

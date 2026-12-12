@@ -12,13 +12,13 @@ import { MusicScene } from "./scenes/music-scene";
 import { OpeningScene } from "./scenes/opening-scene";
 import { QuranVerseScene } from "./scenes/quran-verse-scene";
 import { RsvpScene } from "./scenes/rsvp-scene";
+import { VenueScene } from "./scenes/venue-scene";
 import { WishesScene } from "./scenes/wishes-scene";
 
 /**
  * Watercolor Voyage custom scene component map.
- * Registers all ten scenes (5 structural from 1.F.4.C + 5 interactive/media
- * from 1.F.4.D). Theme remains `status: "stub"` and inactive until release
- * verification completes.
+ * Registers all eleven scenes (including separate Wedding Date & Countdown
+ * and Wedding Venue & Location scenes).
  */
 export const watercolorVoyageSceneComponents: SceneComponentMap = Object.freeze({
   "wv-opening": OpeningScene,
@@ -30,6 +30,7 @@ export const watercolorVoyageSceneComponents: SceneComponentMap = Object.freeze(
   "wv-gallery": GalleryScene,
   "wv-wishes": WishesScene,
   "wv-gift": GiftScene,
+  "wv-venue": VenueScene,
   "wv-closing": ClosingScene,
 });
 

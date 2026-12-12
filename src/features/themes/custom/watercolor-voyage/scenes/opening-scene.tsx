@@ -3,6 +3,11 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { useInvitationAudio } from "@/features/public-invitations/components/invitation-audio-context";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
 import {
   formatWeddingDateTime,
   getUpcomingEvent,
@@ -17,6 +22,8 @@ function getAsset(key: string) {
   return resolveThemeAsset(watercolorVoyageAssetManifest, key);
 }
 
+type EnvelopePhase = "closed" | "releasing" | "opening" | "emerging";
+
 export function OpeningScene({
   invitation,
   guest,
@@ -26,8 +33,9 @@ export function OpeningScene({
   registerSlot,
   onNext,
 }: SceneComponentProps) {
-  const [openingPhase, setOpeningPhase] = useState<"closed" | "releasing" | "opened">("closed");
+  const [openingPhase, setOpeningPhase] = useState<EnvelopePhase>("closed");
   const timersRef = useRef<number[]>([]);
+  const { onStartFromGesture } = useInvitationAudio();
 
   const closedEnvelope = getAsset("closed-ivory-envelope");
   const openEnvelope = getAsset("open-cream-envelope");
@@ -37,11 +45,18 @@ export function OpeningScene({
 
   const groomName = invitation.couple?.groom_name?.trim() || null;
   const brideName = invitation.couple?.bride_name?.trim() || null;
+  const monogram =
+    groomName && brideName
+      ? `${groomName.charAt(0).toUpperCase()} & ${brideName.charAt(0).toUpperCase()}`
+      : "";
+
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
 
   const primaryEvent =
     getUpcomingEvent(invitation) ?? invitation.events[0] ?? null;
   const primaryDate = primaryEvent
-    ? formatWeddingDateTime(primaryEvent.start_at)?.date ?? null
+    ? formatWeddingDateTime(primaryEvent.start_at, language)?.date ?? null
     : null;
 
   // Reset envelope cleanly if the visitor navigates back to Opening
@@ -66,6 +81,10 @@ export function OpeningScene({
       return;
     }
 
+    // Trigger shared background audio synchronously inside the user's explicit
+    // click gesture (no-op when no audio exists or in non-public preview mode).
+    void onStartFromGesture();
+
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -75,20 +94,25 @@ export function OpeningScene({
       return;
     }
 
-    // Step 1: Release wax seal & part silk ribbon
+    // Stage 2: Wax seal & silk ribbon release
     setOpeningPhase("releasing");
 
-    // Step 2: Transition closed envelope into open-envelope artwork & reveal card
-    const openTimer = window.setTimeout(() => {
-      setOpeningPhase("opened");
-    }, 260);
+    // Stage 3: Closed envelope smoothly unfolds into open-envelope artwork
+    const unfoldTimer = window.setTimeout(() => {
+      setOpeningPhase("opening");
+    }, 240);
 
-    // Step 3: Trigger SceneHost cloud-curtain transition into Quran Verse
+    // Stage 4: Inner invitation letter slides smoothly upward out of pocket
+    const emergeTimer = window.setTimeout(() => {
+      setOpeningPhase("emerging");
+    }, 480);
+
+    // Stage 5: Brief settle in open composition, then cloud-curtain into Quran Verse
     const nextTimer = window.setTimeout(() => {
       onNext();
-    }, 680);
+    }, 1080);
 
-    timersRef.current = [openTimer, nextTimer];
+    timersRef.current = [unfoldTimer, emergeTimer, nextTimer];
   }
 
   return (
@@ -138,7 +162,7 @@ export function OpeningScene({
 
         {closedEnvelope && (
           <button
-            aria-label="Open wedding invitation envelope"
+            aria-label={t.opening.envelopeAriaLabel}
             className={styles.envelopeButton}
             data-phase={openingPhase}
             disabled={openingPhase !== "closed"}
@@ -167,7 +191,20 @@ export function OpeningScene({
                 />
               )}
 
-              <span className={styles.envelopeCardPeek} />
+              {/* Stable pocket-mouth clipping container so letter slides continuously from inside */}
+              <span className={styles.envelopePocketClip}>
+                <span className={styles.envelopeLetterCard}>
+                  <span className={styles.envelopeLetterInner}>
+                    {monogram && (
+                      <span className={styles.envelopeLetterMonogram}>
+                        {monogram}
+                      </span>
+                    )}
+                    <span className={styles.envelopeLetterLine} />
+                    <span className={styles.envelopeLetterLineShort} />
+                  </span>
+                </span>
+              </span>
 
               {ribbon && (
                 <Image
@@ -196,7 +233,7 @@ export function OpeningScene({
 
         {guest?.name && (
           <div ref={registerSlot("guest")}>
-            <p className={styles.guestGreeting}>Dear</p>
+            <p className={styles.guestGreeting}>{t.opening.dear}</p>
             <p className={styles.guestName}>{guest.name}</p>
           </div>
         )}
@@ -209,7 +246,7 @@ export function OpeningScene({
           type="button"
         >
           <span>
-            {openingPhase === "closed" ? "Open Invitation" : "Opening..."}
+            {openingPhase === "closed" ? t.opening.cta : t.opening.openingCta}
           </span>
           <ArrowRight aria-hidden="true" size={16} />
         </button>

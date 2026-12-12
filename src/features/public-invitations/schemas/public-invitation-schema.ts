@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EVENT_TYPES } from "@/features/events/types";
+import { safeInvitationLanguageSchema } from "@/features/invitations/schemas/settings-schema";
 import { RSVP_STATUSES } from "@/features/rsvps/types";
 import { themeConfigurationSchema } from "@/features/themes/schemas/theme-schema";
 
@@ -56,6 +57,7 @@ const publicThemeSchema = z.object({
 });
 
 const publicSettingsSchema = z.object({
+  language: safeInvitationLanguageSchema,
   show_countdown: z.boolean(),
   show_gallery: z.boolean(),
   show_rsvp: z.boolean(),
@@ -80,6 +82,7 @@ const publicWishSchema = z.object({
 });
 
 const publicInvitationViewSettingsSchema = z.object({
+  language: safeInvitationLanguageSchema,
   show_countdown: z.boolean(),
   show_gallery: z.boolean(),
   show_rsvp: z.boolean(),

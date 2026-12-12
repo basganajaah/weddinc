@@ -2,11 +2,17 @@
 
 import Image from "next/image";
 import { CopyAccountButton } from "@/features/public-invitations/components/copy-account-button";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "@/features/public-invitations/i18n/invitation-translations";
+import { resolveGiftCardPreset } from "@/features/public-invitations/utils/gift-card-presets";
 import { parseVisibleGiftInformation } from "@/features/public-invitations/utils/invitation-formatters";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
 import type { SceneComponentProps } from "../../../engines/scene/scene-types";
 import { watercolorVoyageAssetManifest } from "../assets-manifest";
 import styles from "../watercolor-voyage.module.css";
+import { WatercolorCardCorners } from "./card-corners";
 import { SceneBackdrop } from "./scene-backdrop";
 
 function getAsset(key: string) {
@@ -19,11 +25,12 @@ export function GiftScene({
   headingRef,
   registerSlot,
 }: SceneComponentProps) {
-  const separator = getAsset("thin-ornamental-separator");
   const envelope = getAsset("open-cream-envelope");
   const blushSeal = getAsset("blush-botanical-wax-seal");
   const meadow = getAsset("meadow-posy");
 
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
   const gift = parseVisibleGiftInformation(invitation.settings);
   const hasCompleteAccount = Boolean(
     gift?.bank_name && gift?.account_holder && gift?.account_number,
@@ -31,7 +38,7 @@ export function GiftScene({
 
   return (
     <div className={styles.scene}>
-      <SceneBackdrop mistPosition="bottom" tone="soft" withMist />
+      <SceneBackdrop tone="soft" />
 
       {meadow && (
         <Image
@@ -46,7 +53,8 @@ export function GiftScene({
       )}
 
       <div className={`${styles.content} ${styles.contentNarrow}`}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardDecorated}`}>
+          <WatercolorCardCorners />
           {envelope && (
             <div aria-hidden="true" className={styles.giftEnvelopeWrap}>
               <Image
@@ -83,30 +91,19 @@ export function GiftScene({
             }}
             tabIndex={-1}
           >
-            A Thoughtful Gift
+            {t.gift.heading}
           </h2>
 
-          {separator && (
-            <div
-              aria-hidden="true"
-              className={styles.separatorWrap}
-              ref={registerSlot("divider")}
-            >
-              <Image
-                alt=""
-                className={styles.separatorImage}
-                height={separator.entry.height}
-                src={separator.url}
-                unoptimized
-                width={separator.entry.width}
-              />
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className={styles.separatorWrap}
+            ref={registerSlot("divider")}
+          >
+            <span className={styles.separatorLine} />
+          </div>
 
           {!gift ? (
-            <p className={styles.subheading}>
-              Gift information is not available for this invitation.
-            </p>
+            <p className={styles.subheading}>{t.gift.unavailable}</p>
           ) : (
             <div ref={registerSlot("details")}>
               {gift.note && <p className={styles.giftNote}>{gift.note}</p>}
@@ -114,13 +111,16 @@ export function GiftScene({
               {hasCompleteAccount && (
                 <div
                   className={styles.giftAccountBox}
-                  data-card-preset={gift.card_preset}
+                  data-card-preset={resolveGiftCardPreset(gift.card_preset)}
                 >
                   <p className={styles.giftBank}>{gift.bank_name}</p>
                   <p className={styles.giftNumber}>{gift.account_number}</p>
                   <p className={styles.giftHolder}>{gift.account_holder}</p>
                   <div className={styles.giftCopyWrap}>
-                    <CopyAccountButton accountNumber={gift.account_number} />
+                    <CopyAccountButton
+                      accountNumber={gift.account_number}
+                      language={language}
+                    />
                   </div>
                 </div>
               )}

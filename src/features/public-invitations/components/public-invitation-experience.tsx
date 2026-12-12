@@ -8,6 +8,10 @@ import {
   resolveInvitationThemeRenderer,
 } from "@/features/themes/renderers/registry";
 import type { ThemeRecord } from "@/features/themes/types";
+import {
+  getInvitationTranslations,
+  resolveInvitationLanguage,
+} from "../i18n/invitation-translations";
 import type {
   PublicGuestContext,
   PublicInvitation,
@@ -44,6 +48,8 @@ export function PublicInvitationExperience({
   const [isCoverMounted, setIsCoverMounted] = useState(true);
 
   const themeKey = resolveInvitationThemeRenderer(theme.slug);
+  const language = resolveInvitationLanguage(invitation.settings?.language);
+  const t = getInvitationTranslations(language);
   const audioSrc = invitation.settings?.background_music_url ?? null;
   const {
     audioRef,
@@ -175,15 +181,14 @@ export function PublicInvitationExperience({
                   )}
                 </h1>
                 <p className="invitation-cover-subtitle">
-                  Together with their families, invite you to celebrate their
-                  wedding day.
+                  {t.opening.subtitleModern}
                 </p>
               </div>
 
               <div className="invitation-cover-editorial-footer">
                 {guest?.name ? (
                   <p className="invitation-cover-guest">
-                    Prepared for <strong>{guest.name}</strong>
+                    {t.opening.preparedFor} <strong>{guest.name}</strong>
                   </p>
                 ) : (
                   <span />
@@ -193,7 +198,7 @@ export function PublicInvitationExperience({
                   onClick={handleOpenInvitation}
                   type="button"
                 >
-                  <span>Open Invitation</span>
+                  <span>{t.opening.cta}</span>
                   <ArrowRight aria-hidden="true" size={16} />
                 </button>
               </div>
@@ -209,17 +214,16 @@ export function PublicInvitationExperience({
               />
               <p className="invitation-eyebrow">{invitation.title}</p>
               <p className="invitation-cover-formal-line">
-                Together with their families
+                {t.opening.togetherWithFamilies}
               </p>
               <h1 className="invitation-cover-title">{coupleNames}</h1>
               <ClassicFiligreeDivider className="invitation-cover-divider" />
               <p className="invitation-cover-subtitle">
-                Request the honor of your presence at the celebration of their
-                marriage.
+                {t.opening.subtitleClassic}
               </p>
               {guest?.name && (
                 <p className="invitation-cover-guest">
-                  Cordially inviting <strong>{guest.name}</strong>
+                  {t.opening.cordiallyInviting} <strong>{guest.name}</strong>
                 </p>
               )}
               <button
@@ -227,7 +231,7 @@ export function PublicInvitationExperience({
                 onClick={handleOpenInvitation}
                 type="button"
               >
-                Open Invitation
+                {t.opening.cta}
               </button>
             </div>
           )}
@@ -239,19 +243,20 @@ export function PublicInvitationExperience({
               <div className="invitation-cover-body">
                 <h1 className="invitation-cover-title">{coupleNames}</h1>
                 <p className="invitation-cover-subtitle">
-                  Join us in celebrating love, laughter, and the beginning of
-                  forever.
+                  {t.opening.subtitleBotanical}
                 </p>
               </div>
               {guest?.name && (
-                <p className="invitation-cover-guest">Dear {guest.name}</p>
+                <p className="invitation-cover-guest">
+                  {t.opening.dear} {guest.name}
+                </p>
               )}
               <button
                 className="invitation-cover-button invitation-cover-button--botanical"
                 onClick={handleOpenInvitation}
                 type="button"
               >
-                Open Invitation
+                {t.opening.cta}
               </button>
             </div>
           )}
@@ -262,19 +267,20 @@ export function PublicInvitationExperience({
               <div className="invitation-cover-body">
                 <h1 className="invitation-cover-title">{coupleNames}</h1>
                 <p className="invitation-cover-subtitle">
-                  Together with their families, invite you to celebrate their
-                  special day.
+                  {t.opening.subtitleGeneric}
                 </p>
               </div>
               {guest?.name && (
-                <p className="invitation-cover-guest">Dear {guest.name}</p>
+                <p className="invitation-cover-guest">
+                  {t.opening.dear} {guest.name}
+                </p>
               )}
               <button
                 className="invitation-cover-button"
                 onClick={handleOpenInvitation}
                 type="button"
               >
-                Open Invitation
+                {t.opening.cta}
               </button>
             </div>
           )}
@@ -285,6 +291,7 @@ export function PublicInvitationExperience({
         <InvitationAudioPlayer
           hasError={audioError}
           isPlaying={isPlaying}
+          language={language}
           onToggle={handleToggleMusic}
         />
       )}
