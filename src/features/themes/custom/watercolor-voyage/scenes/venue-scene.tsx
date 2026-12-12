@@ -9,7 +9,6 @@ import {
 } from "@/features/public-invitations/i18n/invitation-translations";
 import {
   formatWeddingDateTime,
-  getEventTypeLabel,
   getSafeExternalUrl,
 } from "@/features/public-invitations/utils/invitation-formatters";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
@@ -136,10 +135,7 @@ export function VenueScene({
                 <Compass size={18} />
               </div>
 
-              <p className={styles.eventType}>
-                {getEventTypeLabel(activeEvent.event_type, language)} &middot;{" "}
-                {activeEvent.title}
-              </p>
+              <p className={styles.eventType}>{activeEvent.title}</p>
 
               {activeEvent.venue_name && (
                 <h3 className={styles.venueName}>{activeEvent.venue_name}</h3>

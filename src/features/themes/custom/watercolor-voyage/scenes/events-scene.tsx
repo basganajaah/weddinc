@@ -16,7 +16,6 @@ import {
 } from "@/features/public-invitations/utils/event-calendar";
 import {
   formatWeddingDateTime,
-  getEventTypeLabel,
   getUpcomingEvent,
 } from "@/features/public-invitations/utils/invitation-formatters";
 import { resolveThemeAsset } from "../../../assets/asset-loader";
@@ -143,9 +142,6 @@ export function EventsScene({
             <p className={styles.subheading}>{t.events.unavailable}</p>
           ) : (
             <article className={styles.eventCard} ref={registerSlot("events")}>
-              <p className={styles.eventType}>
-                {getEventTypeLabel(activeEvent.event_type, language)}
-              </p>
               <h3 className={styles.eventTitle}>{activeEvent.title}</h3>
 
               {startFormatted && (
