@@ -1356,6 +1356,7 @@
   overscroll-behavior: contain;
   padding: clamp(0.75rem, 1.6vh, 1.2rem) clamp(0.9rem, 2.6vw, 1.55rem);
   scrollbar-width: thin;
+  touch-action: pan-y;
 }
 
 .wishesSealAccent {

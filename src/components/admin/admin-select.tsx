@@ -6,8 +6,10 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 
 export type AdminSelectOption = {
   value: string;
@@ -49,12 +51,10 @@ export function AdminSelect({
   variant = "admin",
 }: AdminSelectProps) {
   const [open, setOpen] = useState(false);
-  const [menuPlacement, setMenuPlacement] = useState<"above" | "below">(
-    "below",
-  );
-  const [menuMaxHeight, setMenuMaxHeight] = useState(240);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedOption = options.find((option) => option.value === value);
   const SelectedIcon = selectedOption?.Icon;
@@ -69,16 +69,71 @@ export function AdminSelect({
     }
 
     const triggerBounds = trigger.getBoundingClientRect();
-    const spaceAbove = Math.max(0, triggerBounds.top - 8);
+    const viewportPadding = 8;
+    const menuGap = 8;
+    const estimatedMenuHeight = Math.min(240, options.length * 44 + 16);
+    const spaceAbove = Math.max(0, triggerBounds.top - viewportPadding - menuGap);
     const spaceBelow = Math.max(
       0,
-      window.innerHeight - triggerBounds.bottom - 8,
+      window.innerHeight - triggerBounds.bottom - viewportPadding - menuGap,
     );
-    const placeAbove = spaceBelow < 240 && spaceAbove > spaceBelow;
+    const placeAbove =
+      spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(
+      120,
+      Math.min(240, placeAbove ? spaceAbove : spaceBelow),
+    );
 
-    setMenuPlacement(placeAbove ? "above" : "below");
-    setMenuMaxHeight(Math.min(240, placeAbove ? spaceAbove : spaceBelow));
-  }, []);
+    const minWidth = compact ? Math.max(144, triggerBounds.width) : triggerBounds.width;
+    const clampedWidth = Math.min(
+      minWidth,
+      Math.max(144, window.innerWidth - viewportPadding * 2),
+    );
+    const rawLeft = compact
+      ? triggerBounds.right - clampedWidth
+      : triggerBounds.left;
+    const left = Math.max(
+      viewportPadding,
+      Math.min(rawLeft, window.innerWidth - clampedWidth - viewportPadding),
+    );
+
+    const nextStyle: Record<string, string | number> = {
+      position: "fixed",
+      left: `${left}px`,
+      width: `${clampedWidth}px`,
+      maxHeight: `${maxHeight}px`,
+      zIndex: 60,
+      touchAction: "pan-y",
+    };
+
+    if (placeAbove) {
+      nextStyle.bottom = `${Math.max(
+        viewportPadding,
+        window.innerHeight - triggerBounds.top + menuGap,
+      )}px`;
+    } else {
+      nextStyle.top = `${triggerBounds.bottom + menuGap}px`;
+    }
+
+    // Preserve scoped invitation theme tokens when portaled to document.body
+    if (variant === "invitation") {
+      const computed = window.getComputedStyle(trigger);
+      for (const token of [
+        "--invitation-surface",
+        "--invitation-foreground",
+        "--invitation-border",
+        "--invitation-accent",
+        "--invitation-muted",
+      ]) {
+        const tokenValue = computed.getPropertyValue(token).trim();
+        if (tokenValue) {
+          nextStyle[token] = tokenValue;
+        }
+      }
+    }
+
+    setMenuStyle(nextStyle as CSSProperties);
+  }, [compact, options.length, variant]);
 
   function openMenu() {
     updateMenuPosition();
@@ -102,7 +157,8 @@ export function AdminSelect({
     function closeOnOutsidePointer(event: PointerEvent) {
       if (
         event.target instanceof Node &&
-        !containerRef.current?.contains(event.target)
+        !containerRef.current?.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
       ) {
         setOpen(false);
       }
@@ -257,57 +313,66 @@ export function AdminSelect({
         />
       </button>
 
-      <div
-        aria-label={label}
-        className={`absolute ${
-          compact ? "left-auto right-0 min-w-36" : "left-0 right-0"
-        } z-30 overflow-y-auto rounded-card p-1.5 shadow-panel ${
-          variant === "invitation"
-            ? "invitation-select-menu"
-            : "border border-border bg-surface text-foreground"
-        } ${menuPlacement === "above" ? "bottom-full mb-2" : "top-full mt-2"}`}
-        hidden={!open}
-        id={menuId}
-        onKeyDown={handleMenuKeyDown}
-        role="listbox"
-        style={{ maxHeight: `${menuMaxHeight}px` }}
-      >
-        {options.map((option, index) => {
-          const isSelected = option.value === value;
-          const OptionIcon = option.Icon;
-          const optionClassName =
-            variant === "invitation"
-              ? `invitation-select-option ${isSelected ? "is-selected" : ""}`
-              : `flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-left text-sm transition-colors focus-visible:bg-interactive-hover ${
-                  isSelected
-                    ? "bg-accent text-accent-foreground"
-                    : "text-foreground hover:bg-interactive-hover active:bg-interactive-pressed"
-                }`;
-
-          return (
-            <button
-              aria-selected={isSelected}
-              className={optionClassName}
-              key={option.value}
-              onClick={() => chooseOption(option.value)}
-              ref={(element) => {
-                optionRefs.current[index] = element;
-              }}
-              role="option"
-              tabIndex={-1}
-              type="button"
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              aria-label={label}
+              className={`overflow-y-auto rounded-card p-1.5 shadow-panel ${
+                variant === "invitation"
+                  ? "invitation-select-menu"
+                  : "border border-border bg-surface text-foreground"
+              }`}
+              data-swipe-ignore="true"
+              id={menuId}
+              onKeyDown={handleMenuKeyDown}
+              ref={menuRef}
+              role="listbox"
+              style={menuStyle}
             >
-              {OptionIcon && (
-                <OptionIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
-              )}
-              <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              {isSelected && (
-                <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+              {options.map((option, index) => {
+                const isSelected = option.value === value;
+                const OptionIcon = option.Icon;
+                const optionClassName =
+                  variant === "invitation"
+                    ? `invitation-select-option ${isSelected ? "is-selected" : ""}`
+                    : `flex min-h-10 w-full items-center gap-3 rounded-control px-3 text-left text-sm transition-colors focus-visible:bg-interactive-hover ${
+                        isSelected
+                          ? "bg-accent text-accent-foreground"
+                          : "text-foreground hover:bg-interactive-hover active:bg-interactive-pressed"
+                      }`;
+
+                return (
+                  <button
+                    aria-selected={isSelected}
+                    className={optionClassName}
+                    key={option.value}
+                    onClick={() => chooseOption(option.value)}
+                    ref={(element) => {
+                      optionRefs.current[index] = element;
+                    }}
+                    role="option"
+                    tabIndex={-1}
+                    type="button"
+                  >
+                    {OptionIcon && (
+                      <OptionIcon
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">
+                      {option.label}
+                    </span>
+                    {isSelected && (
+                      <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

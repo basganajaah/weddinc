@@ -58,8 +58,9 @@ export type SceneHostProps = {
 
 const WHEEL_THRESHOLD = 50;
 const WHEEL_RESET_MS = 180;
-const SWIPE_DISTANCE_PX = 48;
-const SWIPE_VELOCITY_PX_PER_MS = 0.35;
+const SWIPE_DISTANCE_PX = 40;
+const SWIPE_MIN_VELOCITY_DISTANCE_PX = 24;
+const SWIPE_VELOCITY_PX_PER_MS = 0.3;
 
 function isInteractiveElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -68,7 +69,7 @@ function isInteractiveElement(target: EventTarget | null): boolean {
 
   return Boolean(
     target.closest(
-      "input, textarea, select, button, a, [contenteditable='true'], [role='textbox'], [role='listbox']",
+      "input, textarea, select, button, a, label, [contenteditable='true'], [role='textbox'], [role='listbox'], [role='option'], [role='combobox'], [role='menu'], [role='menuitem'], [data-swipe-ignore='true']",
     ),
   );
 }
@@ -101,6 +102,28 @@ function canScrollInDirection(
   }
 
   return container.scrollTop > 2;
+}
+
+function hasScrollableAncestorInDirection(
+  target: EventTarget | null,
+  boundary: HTMLElement | null,
+  direction: 1 | -1,
+): boolean {
+  let node: HTMLElement | null =
+    target instanceof HTMLElement ? target : null;
+
+  while (node && node !== boundary) {
+    const overflowY = window.getComputedStyle(node).overflowY;
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      canScrollInDirection(node, direction)
+    ) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+
+  return canScrollInDirection(boundary, direction);
 }
 
 type SceneErrorBoundaryProps = {
@@ -234,6 +257,14 @@ export function SceneHost({
     x: number;
     y: number;
     time: number;
+    target: EventTarget | null;
+  } | null>(null);
+  const touchStartRef = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    time: number;
+    target: EventTarget | null;
   } | null>(null);
 
   const safeActiveIndex =
@@ -694,11 +725,120 @@ export function SceneHost({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [goToScene, isContained, manifest.navigation.keys, scenes, totalScenes]);
 
-  // Pointer-based touch swipe navigation
+  // Native touch swipe navigation for mobile Chrome (Android) & iOS Safari.
+  // Dedicated touch listeners avoid Android Chrome `pointercancel` drops while
+  // respecting interactive controls, modals, and inner scrollable containers.
+  useEffect(() => {
+    const hostEl = hostRef.current;
+    if (!hostEl || !manifest.navigation.swipe || totalScenes <= 1) {
+      return;
+    }
+
+    function handleTouchStart(event: TouchEvent) {
+      if (
+        event.touches.length !== 1 ||
+        scenes[activeIndexRef.current]?.id === "cover" ||
+        hasActiveModalDialog() ||
+        isTransitioningRef.current ||
+        isInteractiveElement(event.target)
+      ) {
+        touchStartRef.current = null;
+        return;
+      }
+
+      const touch = event.touches[0];
+      if (!touch) {
+        return;
+      }
+
+      touchStartRef.current = {
+        id: touch.identifier,
+        x: touch.clientX,
+        y: touch.clientY,
+        time: performance.now(),
+        target: event.target,
+      };
+    }
+
+    function handleTouchEnd(event: TouchEvent) {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+
+      if (
+        !start ||
+        scenes[activeIndexRef.current]?.id === "cover" ||
+        hasActiveModalDialog() ||
+        isTransitioningRef.current
+      ) {
+        return;
+      }
+
+      let endTouch: Touch | null = null;
+      for (let i = 0; i < event.changedTouches.length; i += 1) {
+        const candidate = event.changedTouches.item(i);
+        if (candidate && candidate.identifier === start.id) {
+          endTouch = candidate;
+          break;
+        }
+      }
+
+      if (!endTouch) {
+        return;
+      }
+
+      const deltaY = start.y - endTouch.clientY;
+      const deltaX = start.x - endTouch.clientX;
+      const elapsed = Math.max(1, performance.now() - start.time);
+
+      if (Math.abs(deltaY) <= Math.abs(deltaX)) {
+        return;
+      }
+
+      const distance = Math.abs(deltaY);
+      const velocity = distance / elapsed;
+      const meetsDistance = distance >= SWIPE_DISTANCE_PX;
+      const meetsVelocity =
+        distance >= SWIPE_MIN_VELOCITY_DISTANCE_PX &&
+        velocity >= SWIPE_VELOCITY_PX_PER_MS;
+
+      if (!meetsDistance && !meetsVelocity) {
+        return;
+      }
+
+      const moveDir: 1 | -1 = deltaY > 0 ? 1 : -1;
+      const activeScene = scenes[activeIndexRef.current];
+      const activeLayer = activeScene
+        ? (sceneLayerRefs.current.get(activeScene.id) ?? null)
+        : null;
+
+      if (hasScrollableAncestorInDirection(start.target, activeLayer, moveDir)) {
+        return;
+      }
+
+      goToScene(activeIndexRef.current + moveDir);
+    }
+
+    function handleTouchCancel() {
+      touchStartRef.current = null;
+    }
+
+    hostEl.addEventListener("touchstart", handleTouchStart, { passive: true });
+    hostEl.addEventListener("touchend", handleTouchEnd, { passive: true });
+    hostEl.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+
+    return () => {
+      hostEl.removeEventListener("touchstart", handleTouchStart);
+      hostEl.removeEventListener("touchend", handleTouchEnd);
+      hostEl.removeEventListener("touchcancel", handleTouchCancel);
+    };
+  }, [goToScene, manifest.navigation.swipe, scenes, totalScenes]);
+
+  // Pen/stylus pointer swipe fallback (touch is handled by native touch listeners above)
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (
       !manifest.navigation.swipe ||
       event.pointerType === "mouse" ||
+      event.pointerType === "touch" ||
       scenes[activeIndexRef.current]?.id === "cover" ||
       hasActiveModalDialog() ||
       isInteractiveElement(event.target)
@@ -711,6 +851,7 @@ export function SceneHost({
       x: event.clientX,
       y: event.clientY,
       time: performance.now(),
+      target: event.target,
     };
   }
 
@@ -737,10 +878,11 @@ export function SceneHost({
       return;
     }
 
-    const velocity = Math.abs(deltaY) / elapsed;
+    const distance = Math.abs(deltaY);
+    const velocity = distance / elapsed;
     if (
-      Math.abs(deltaY) < SWIPE_DISTANCE_PX &&
-      velocity < SWIPE_VELOCITY_PX_PER_MS
+      distance < SWIPE_DISTANCE_PX &&
+      !(distance >= SWIPE_MIN_VELOCITY_DISTANCE_PX && velocity >= SWIPE_VELOCITY_PX_PER_MS)
     ) {
       return;
     }
@@ -751,7 +893,7 @@ export function SceneHost({
       ? (sceneLayerRefs.current.get(activeScene.id) ?? null)
       : null;
 
-    if (canScrollInDirection(activeLayer, moveDir)) {
+    if (hasScrollableAncestorInDirection(start.target, activeLayer, moveDir)) {
       return;
     }
 

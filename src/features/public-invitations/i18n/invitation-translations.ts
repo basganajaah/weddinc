@@ -67,6 +67,7 @@ export type InvitationTranslations = {
     heading: string;
     landingHeading: string;
     forGuestPrefix: string;
+    attendingGuestsLabel: string;
     responseLabel: string;
     chooseResponse: string;
     attending: string;
@@ -190,6 +191,7 @@ const TRANSLATIONS: Readonly<
       heading: "Confirm Attendance",
       landingHeading: "RSVP",
       forGuestPrefix: "RSVP for",
+      attendingGuestsLabel: "Attending guests",
       responseLabel: "Your response",
       chooseResponse: "Choose your response",
       attending: "Attending",
@@ -312,6 +314,7 @@ const TRANSLATIONS: Readonly<
       heading: "Konfirmasi Kehadiran",
       landingHeading: "Konfirmasi Kehadiran",
       forGuestPrefix: "Konfirmasi untuk",
+      attendingGuestsLabel: "Tamu hadir",
       responseLabel: "Status kehadiran",
       chooseResponse: "Pilih status kehadiran",
       attending: "Hadir",

@@ -211,8 +211,34 @@ All 15 migrations in `supabase/migrations/` are forward-only SQL files wrapped i
 
 ---
 
-## 14. Final Deployment Verdict
+## 14. Pre-Release Audit Verdict (Superseded by Section 15 Below)
 
-**NOT READY TO DEPLOY**
+**NOT READY TO DEPLOY** *(pre-execution audit verdict prior to owner authorization, Supabase Cloud migrations, and Vercel deployment).*
 
-Phase 1's application code, architecture, security posture, and Landing Engine regression safety are in strong shape, but deployment must wait until **B-1** (asset licensing decision / production `is_active = false` gate), **B-2** (applying the 5 pending migrations to Supabase Cloud), and **B-3** (final clean `pnpm.cmd build` with `next dev` stopped + clean Git commit) are completed.
+---
+
+## 15. Production Release Execution & Verification Results (2026-12-12)
+
+Following explicit owner authorization to execute the Phase 1 production release:
+
+- **Production URL:** `https://weddinc.vercel.app` (verified domain on Vercel project `weddinc`, `prj_TBwubvwdAXRKHrAGIVPPSxnSHy2l`)
+- **Vercel Deployment:** `dpl_CpVUsjZWRqbJ6jrVeN4i7quuvzNZ` — **`READY`** (`target: production`, branch `main`)
+- **Deployed Commit:** `2976d6aa54835c71545e5cde7001b9cc85e42cc8` (`chore(db): add migration to activate watercolor-voyage theme`, built on `712211f`)
+- **Vercel Production Env Vars Verified (names/targets only, zero secrets exposed):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (`secret`, `securityIssues: []`)
+- **Clean Local Build (port `3000` free):** `pnpm.cmd exec tsc --noEmit` (**PASS**), `pnpm.cmd lint` (**PASS**), `pnpm.cmd build` (**PASS**)
+- **Supabase Cloud (`wedding-invitation-management`, `wpizibsxtdvfsyohyxts`, `ap-northeast-1`):**
+  - Pre-migration logical backup dumped locally (`prod-backup-20261212-schema.sql` 55,537 B, `prod-backup-20261212-data.sql` 17,000 B).
+  - 7 pending migrations applied cleanly in chronological order (`20261210191000` through `20261212110000`); all 16 migrations verified synced (`local === remote`).
+  - `public.themes` verified read-only: `botanical-romance`, `classic-elegance`, `modern-minimal`, and `watercolor-voyage` all `is_active = true`.
+  - Storage buckets (`invitation-audio` private 5 MiB, `invitation-media` private 10 MiB) and RLS (`rowsecurity = true` on all 11 `public` tables) verified.
+- **Live Production Checks on `https://weddinc.vercel.app`:**
+  - `GET /` → `200`, all 5 security headers present (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, `Strict-Transport-Security: max-age=63072000; includeSubDomains`).
+  - `GET /admin/login` → `200`; unauthenticated `GET /admin` → `307` → `/admin/login`.
+  - `GET /invitation/jhidan-restiani` (Botanical Romance) → `200` (`63,248` bytes).
+  - Watercolor Voyage static WebP assets on Vercel CDN → `200` (`image/webp`).
+  - `GET /dev/watercolor-voyage-preview` → `404` (dev harness absent).
+  - Vercel `get_runtime_errors` (`since: 1h`): **0 runtime errors**.
+- **Remaining Owner Interactive Checks & Provenance Note:**
+  - Interactive authenticated production flows (Admin login, creating/previewing a Watercolor Voyage invitation across all 11 scenes, RSVP/Wishes submission & moderation, Couple Photo crop/upload, Gift presets, Music playback, ID/EN language switch, and Google Calendar / `.ics` import) were not executed interactively in a live browser on production (Chrome `DevToolsActivePort` unavailable; no admin credentials used).
+  - Owner-created Figma AI asset provenance remains documented as `verificationStatus: "unresolved"` in `assets-manifest.ts` pending formal terms review record.
+

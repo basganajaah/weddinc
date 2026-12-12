@@ -4,8 +4,9 @@
   height: 100dvh;
   isolation: isolate;
   overflow: hidden;
+  overscroll-behavior: none;
   position: relative;
-  touch-action: pan-y;
+  touch-action: none;
   width: 100%;
 }
 

@@ -90,6 +90,18 @@ export function PublicRsvpForm({
     ? undefined
     : state.fieldErrors?.guestCount;
 
+  const parsedGuestCount = Number.parseInt(guestCount, 10);
+  const displayedAttendingCount =
+    attendanceStatus === "attending"
+      ? Number.isFinite(parsedGuestCount) && parsedGuestCount >= 0
+        ? parsedGuestCount
+        : 0
+      : attendanceStatus === "uncertain"
+        ? Number.isFinite(parsedGuestCount) && parsedGuestCount >= 0
+          ? parsedGuestCount
+          : 0
+        : 0;
+
   return (
     <form
       action={formAction}
@@ -99,9 +111,15 @@ export function PublicRsvpForm({
         setEditedFields({});
       }}
     >
-      <p className="invitation-form-intro">
-        {t.rsvp.forGuestPrefix} <strong>{guestName}</strong>
-      </p>
+      <div className="invitation-rsvp-header">
+        <p className="invitation-form-intro">
+          {t.rsvp.forGuestPrefix} <strong>{guestName}</strong>
+        </p>
+        <p aria-live="polite" className="invitation-rsvp-count">
+          <span>{t.rsvp.attendingGuestsLabel}:</span>{" "}
+          <strong>{displayedAttendingCount}</strong>
+        </p>
+      </div>
 
       {state.message && !hasEdited && (
         <p
