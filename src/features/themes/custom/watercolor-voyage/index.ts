@@ -20,22 +20,26 @@ import { WishesScene } from "./scenes/wishes-scene";
  * Registers all eleven scenes (including separate Wedding Date & Countdown
  * and Wedding Venue & Location scenes).
  */
-export const watercolorVoyageSceneComponents: SceneComponentMap = Object.freeze({
-  "wv-opening": OpeningScene,
-  "wv-quran-verse": QuranVerseScene,
-  "wv-couple": CoupleScene,
-  "wv-events": EventsScene,
-  "wv-music": MusicScene,
-  "wv-rsvp": RsvpScene,
-  "wv-gallery": GalleryScene,
-  "wv-wishes": WishesScene,
-  "wv-gift": GiftScene,
-  "wv-venue": VenueScene,
-  "wv-closing": ClosingScene,
-});
+export const watercolorVoyageSceneComponents: SceneComponentMap = Object.freeze(
+  {
+    "wv-opening": OpeningScene,
+    "wv-quran-verse": QuranVerseScene,
+    "wv-couple": CoupleScene,
+    "wv-events": EventsScene,
+    "wv-venue": VenueScene,
+    "wv-music": MusicScene,
+    "wv-rsvp": RsvpScene,
+    "wv-gallery": GalleryScene,
+    "wv-wishes": WishesScene,
+    "wv-gift": GiftScene,
+    "wv-closing": ClosingScene,
+  },
+);
 
 export function getWatercolorVoyageAssetUrl(assetKey: string): string | null {
-  return resolveThemeAsset(watercolorVoyageAssetManifest, assetKey)?.url ?? null;
+  return (
+    resolveThemeAsset(watercolorVoyageAssetManifest, assetKey)?.url ?? null
+  );
 }
 
 export { watercolorVoyageAssetManifest };

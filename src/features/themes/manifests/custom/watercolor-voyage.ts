@@ -197,6 +197,39 @@ export const watercolorVoyageManifest: SceneThemeManifest =
         ],
       },
       {
+        id: "venue",
+        label: "Wedding Venue",
+        component: "wv-venue",
+        requires: "venue",
+        enter: {
+          effect: "cloud-curtain",
+          params: { durationMs: 760, easing: "cubic-smooth" },
+        },
+        sequence: [
+          {
+            target: "title",
+            effect: "rise",
+            delayMs: 360,
+            durationMs: 460,
+            easing: "cubic-smooth",
+          },
+          {
+            target: "venue",
+            effect: "rise",
+            delayMs: 480,
+            durationMs: 500,
+            easing: "cubic-smooth",
+          },
+        ],
+        assets: [
+          "valley-mist",
+          "swallow-turning",
+          "ivory-roses-upper-left",
+          "rosebuds-lower-right",
+          "thin-ornamental-separator",
+        ],
+      },
+      {
         id: "music",
         label: "Music",
         component: "wv-music",
@@ -307,11 +340,7 @@ export const watercolorVoyageManifest: SceneThemeManifest =
             easing: "ease-out",
           },
         ],
-        assets: [
-          "valley-mist",
-          "thin-ornamental-separator",
-          "butterfly-pearl",
-        ],
+        assets: ["valley-mist", "thin-ornamental-separator", "butterfly-pearl"],
       },
       {
         id: "gift",
@@ -343,39 +372,6 @@ export const watercolorVoyageManifest: SceneThemeManifest =
           "thin-ornamental-separator",
           "open-cream-envelope",
           "meadow-posy",
-        ],
-      },
-      {
-        id: "venue",
-        label: "Wedding Venue",
-        component: "wv-venue",
-        requires: "venue",
-        enter: {
-          effect: "cloud-curtain",
-          params: { durationMs: 760, easing: "cubic-smooth" },
-        },
-        sequence: [
-          {
-            target: "title",
-            effect: "rise",
-            delayMs: 360,
-            durationMs: 460,
-            easing: "cubic-smooth",
-          },
-          {
-            target: "venue",
-            effect: "rise",
-            delayMs: 480,
-            durationMs: 500,
-            easing: "cubic-smooth",
-          },
-        ],
-        assets: [
-          "valley-mist",
-          "swallow-turning",
-          "ivory-roses-upper-left",
-          "rosebuds-lower-right",
-          "thin-ornamental-separator",
         ],
       },
       {

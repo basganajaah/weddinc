@@ -350,9 +350,13 @@ export function CouplePhotoCropDialog({
         throw new Error("Cropped photo exceeds the 5 MB size limit.");
       }
 
-      const croppedFile = new File([blob], buildCroppedFileName(file.name, role), {
-        type: "image/jpeg",
-      });
+      const croppedFile = new File(
+        [blob],
+        buildCroppedFileName(file.name, role),
+        {
+          type: "image/jpeg",
+        },
+      );
 
       await onConfirm(croppedFile);
     } catch (error) {
@@ -368,8 +372,12 @@ export function CouplePhotoCropDialog({
 
   const busy = isProcessing || isUploading;
   const roleLabel = role === "groom" ? "Groom" : "Bride";
-  const displayWidth = naturalSize ? naturalSize.width * baseScale * crop.zoom : 0;
-  const displayHeight = naturalSize ? naturalSize.height * baseScale * crop.zoom : 0;
+  const displayWidth = naturalSize
+    ? naturalSize.width * baseScale * crop.zoom
+    : 0;
+  const displayHeight = naturalSize
+    ? naturalSize.height * baseScale * crop.zoom
+    : 0;
 
   // Synchronized live preview scale (80px circular avatar preview)
   const previewRatio = frameSize > 0 ? 80 / frameSize : 80 / CANONICAL_FRAME;
@@ -414,7 +422,7 @@ export function CouplePhotoCropDialog({
             <div
               ref={frameRef}
               aria-label="Profile photo crop area. Drag to reposition or use zoom controls."
-              className="relative aspect-square w-full max-w-[280px] shrink-0 cursor-grab overflow-hidden rounded-control border-2 border-primary/70 bg-surface-muted select-none touch-none active:cursor-grabbing"
+              className="relative aspect-square w-full max-w-70 shrink-0 cursor-grab overflow-hidden rounded-control border-2 border-primary/70 bg-surface-muted select-none touch-none active:cursor-grabbing"
               onPointerCancel={handlePointerUp}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -506,7 +514,9 @@ export function CouplePhotoCropDialog({
               disabled={busy || !naturalSize}
               max={MAX_ZOOM}
               min={MIN_ZOOM}
-              onChange={(event) => updateZoom(Number(event.currentTarget.value))}
+              onChange={(event) =>
+                updateZoom(Number(event.currentTarget.value))
+              }
               step={0.05}
               type="range"
               value={crop.zoom}
