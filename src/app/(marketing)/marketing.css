@@ -27,7 +27,9 @@
   overflow-x: clip;
 }
 
-.mk-root p {
+/* Low-specificity reset so class-based paragraph margins (.mk-lede, .mk-body,
+   vignette copy, etc.) always win. */
+.mk-root :where(p) {
   margin: 0;
 }
 
@@ -136,7 +138,7 @@
   color: var(--mk-ink-soft);
   font-size: 0.95rem;
   line-height: 1.75;
-  margin-top: 0.6rem;
+  margin-top: 0.75rem;
 }
 
 .mk-ornament {
@@ -759,7 +761,7 @@
   font-weight: 300;
   letter-spacing: -0.04em;
   line-height: 1.05;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
 }
 
 .mk-pv-minimal-amp {
@@ -883,6 +885,7 @@
   color: var(--mk-pv-muted);
   font-size: 0.58rem;
   letter-spacing: 0.12em;
+  margin-top: 0.35rem;
 }
 
 .mk-pv-button--botanical {
@@ -944,6 +947,7 @@
   font-size: 0.56rem;
   font-weight: 500;
   letter-spacing: 0.22em;
+  margin-bottom: 0.45rem;
   text-transform: uppercase;
 }
 
@@ -1152,7 +1156,7 @@
   font-size: 1.65rem;
   font-weight: 500;
   line-height: 1.2;
-  margin-top: 0.45rem;
+  margin-top: 0.6rem;
 }
 
 @media (min-width: 48rem) {
@@ -1209,7 +1213,7 @@
 }
 
 .mk-v-eyebrow--tight {
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.3rem;
 }
 
 /* Opening */
@@ -1239,7 +1243,7 @@
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: clamp(1.35rem, 3.4vw, 1.75rem);
   line-height: 1.1;
-  margin-top: 0.2rem;
+  margin-top: 0.45rem;
 }
 
 .mk-v-opening-names span {
@@ -1397,7 +1401,7 @@
   font-family: var(--font-lora), Georgia, serif;
   font-size: 0.65rem;
   letter-spacing: 0.03em;
-  margin-top: 0.25rem;
+  margin-top: 0.4rem;
 }
 
 .mk-v-chips {
@@ -1441,7 +1445,7 @@
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 1.35rem;
   line-height: 1.15;
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
 }
 
 .mk-v-form-line {
@@ -1556,7 +1560,7 @@
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 1.4rem;
   line-height: 1.15;
-  margin-top: 0.2rem;
+  margin-top: 0.4rem;
 }
 
 .mk-v-closing-sign {
