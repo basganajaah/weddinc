@@ -25,6 +25,7 @@ import { WatercolorVoyagePreview } from "./watercolor-voyage-preview";
 import { GuestExperiencePreview } from "./guest-experience-preview";
 import { FaqAccordion } from "./faq-accordion";
 import { MarketingOrnament } from "./ornament";
+import { MarketingReveal } from "./marketing-reveal";
 
 const FEATURE_ICONS: Record<FeatureIconKey, LucideIcon> = {
   couple: HeartHandshake,
@@ -89,7 +90,7 @@ function HeroSection({ contact }: { contact: ContactConfig }) {
   return (
     <section className="mk-hero" aria-labelledby="mk-hero-title">
       <div className="mk-container mk-hero-grid">
-        <div className="mk-hero-copy">
+        <MarketingReveal className="mk-hero-copy" variant="up">
           <p className="mk-eyebrow">Digital Wedding Invitations</p>
           <h1 className="mk-display mk-h1" id="mk-hero-title">
             An invitation as <em>personal</em> as the day itself
@@ -119,16 +120,20 @@ function HeroSection({ contact }: { contact: ContactConfig }) {
           <p className="mk-hero-note">
             Scroll-based themes and an immersive, scene-by-scene experience.
           </p>
-        </div>
+        </MarketingReveal>
 
-        <div className="mk-hero-visual">
+        <MarketingReveal
+          className="mk-hero-visual"
+          delay={140}
+          variant="scale"
+        >
           <div className="mk-hero-frame">
             <WatercolorVoyagePreview />
           </div>
           <div className="mk-hero-float">
             <LandingInvitationPreview theme="classic-elegance" />
           </div>
-        </div>
+        </MarketingReveal>
       </div>
     </section>
   );
@@ -146,14 +151,14 @@ function SectionHead({
   id?: string;
 }) {
   return (
-    <div className="mk-section-head">
+    <MarketingReveal className="mk-section-head" variant="up">
       <p className="mk-eyebrow">{eyebrow}</p>
       <h2 className="mk-display mk-h2" id={id}>
         {title}
       </h2>
       <MarketingOrnament className="mk-ornament mk-ornament--center" />
       {description && <p className="mk-lede">{description}</p>}
-    </div>
+    </MarketingReveal>
   );
 }
 
@@ -163,7 +168,11 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
   );
 
   return (
-    <section className="mk-section mk-section--themes" id="themes" aria-labelledby="mk-themes-title">
+    <section
+      aria-labelledby="mk-themes-title"
+      className="mk-section mk-section--themes"
+      id="themes"
+    >
       <div className="mk-container">
         <SectionHead
           description="Each invitation uses one theme. Choose a free scroll-based theme or the custom, scene-based Watercolor Voyage."
@@ -174,7 +183,11 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
 
         <div className="mk-themes-feature">
           {watercolor && (
-            <article className="mk-theme-feature">
+            <MarketingReveal
+              as="article"
+              className="mk-theme-feature"
+              variant="up"
+            >
               <div className="mk-theme-feature-visual">
                 <WatercolorVoyagePreview />
               </div>
@@ -213,41 +226,49 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
                   />
                 </div>
               </div>
-            </article>
+            </MarketingReveal>
           )}
         </div>
 
         <div className="mk-themes-grid">
           {marketingThemes
             .filter((theme) => theme.engine === "landing")
-            .map((theme) => (
-              <article className="mk-theme-card" key={theme.slug}>
-                <div className="mk-theme-card-visual">
-                  {theme.slug === "modern-minimal" && (
-                    <LandingInvitationPreview theme="modern-minimal" />
-                  )}
-                  {theme.slug === "classic-elegance" && (
-                    <LandingInvitationPreview theme="classic-elegance" />
-                  )}
-                  {theme.slug === "botanical-romance" && (
-                    <LandingInvitationPreview theme="botanical-romance" />
-                  )}
-                </div>
-                <div className="mk-theme-card-body">
-                  <div className="mk-badge-row">
-                    <span className="mk-badge">{theme.tierLabel}</span>
-                    <span className="mk-badge">{theme.engineLabel}</span>
+            .map((theme, index) => (
+              <MarketingReveal
+                as="div"
+                className="mk-theme-card-reveal"
+                delay={index * 100}
+                key={theme.slug}
+                variant="up"
+              >
+                <article className="mk-theme-card">
+                  <div className="mk-theme-card-visual">
+                    {theme.slug === "modern-minimal" && (
+                      <LandingInvitationPreview theme="modern-minimal" />
+                    )}
+                    {theme.slug === "classic-elegance" && (
+                      <LandingInvitationPreview theme="classic-elegance" />
+                    )}
+                    {theme.slug === "botanical-romance" && (
+                      <LandingInvitationPreview theme="botanical-romance" />
+                    )}
                   </div>
-                  <h3 className="mk-display mk-h4">{theme.displayName}</h3>
-                  <p className="mk-body">{theme.description}</p>
-                  <RequestLink
-                    className="mk-text-link"
-                    contact={contact}
-                    label="Request this theme"
-                    themeName={theme.displayName}
-                  />
-                </div>
-              </article>
+                  <div className="mk-theme-card-body">
+                    <div className="mk-badge-row">
+                      <span className="mk-badge">{theme.tierLabel}</span>
+                      <span className="mk-badge">{theme.engineLabel}</span>
+                    </div>
+                    <h3 className="mk-display mk-h4">{theme.displayName}</h3>
+                    <p className="mk-body">{theme.description}</p>
+                    <RequestLink
+                      className="mk-text-link"
+                      contact={contact}
+                      label="Request this theme"
+                      themeName={theme.displayName}
+                    />
+                  </div>
+                </article>
+              </MarketingReveal>
             ))}
         </div>
       </div>
@@ -270,10 +291,16 @@ function FeaturesSection() {
           title="Thoughtful details, gracefully arranged"
         />
         <ul className="mk-features-grid">
-          {marketingFeatures.map((feature) => {
+          {marketingFeatures.map((feature, index) => {
             const Icon = FEATURE_ICONS[feature.iconKey];
             return (
-              <li className="mk-feature" key={feature.title}>
+              <MarketingReveal
+                as="li"
+                className="mk-feature"
+                delay={(index % 3) * 90}
+                key={feature.title}
+                variant="up"
+              >
                 <span aria-hidden="true" className="mk-feature-icon">
                   <Icon size={20} strokeWidth={1.4} />
                 </span>
@@ -281,7 +308,7 @@ function FeaturesSection() {
                   {feature.title}
                 </h3>
                 <p className="mk-body">{feature.description}</p>
-              </li>
+              </MarketingReveal>
             );
           })}
         </ul>
@@ -305,14 +332,20 @@ function HowItWorksSection() {
           title="From an idea to a published invitation"
         />
         <ol className="mk-steps">
-          {howItWorksSteps.map((step) => (
-            <li className="mk-step" key={step.number}>
+          {howItWorksSteps.map((step, index) => (
+            <MarketingReveal
+              as="li"
+              className="mk-step"
+              delay={index * 110}
+              key={step.number}
+              variant="up"
+            >
               <span aria-hidden="true" className="mk-step-number">
                 {step.number}
               </span>
               <h3 className="mk-display mk-step-title">{step.title}</h3>
               <p className="mk-body">{step.description}</p>
-            </li>
+            </MarketingReveal>
           ))}
         </ol>
       </div>
@@ -335,8 +368,14 @@ function GuestExperienceSection() {
           title="How the invitation unfolds for your guests"
         />
         <ol className="mk-exp-grid">
-          {guestExperienceSteps.map((step) => (
-            <li className="mk-exp-card" key={step.number}>
+          {guestExperienceSteps.map((step, index) => (
+            <MarketingReveal
+              as="li"
+              className="mk-exp-card"
+              delay={(index % 2) * 120}
+              key={step.number}
+              variant="up"
+            >
               <div className="mk-exp-visual">
                 <GuestExperiencePreview kind={step.kind} />
               </div>
@@ -348,7 +387,7 @@ function GuestExperienceSection() {
                 <h3 className="mk-display mk-exp-title">{step.title}</h3>
                 <p className="mk-body">{step.description}</p>
               </div>
-            </li>
+            </MarketingReveal>
           ))}
         </ol>
       </div>
@@ -370,7 +409,9 @@ function FaqSection() {
           id="mk-faq-title"
           title="Frequently asked questions"
         />
-        <FaqAccordion items={faqItems} />
+        <MarketingReveal variant="up">
+          <FaqAccordion items={faqItems} />
+        </MarketingReveal>
       </div>
     </section>
   );
@@ -385,7 +426,7 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
       className="mk-cta"
       id="contact"
     >
-      <div className="mk-container mk-cta-inner">
+      <MarketingReveal className="mk-container mk-cta-inner" variant="up">
         <p className="mk-eyebrow mk-eyebrow--light">Let&rsquo;s Begin</p>
         <h2 className="mk-display mk-h2 mk-cta-title" id="mk-contact-title">
           Let&rsquo;s create your invitation
@@ -423,7 +464,7 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
             appear here as soon as the WhatsApp number is published.
           </p>
         )}
-      </div>
+      </MarketingReveal>
     </section>
   );
 }

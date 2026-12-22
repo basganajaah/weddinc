@@ -47,6 +47,9 @@ export default function LandingRoutePage() {
 
   return (
     <div className="mk-root">
+      <noscript>
+        <style>{`.mk-reveal{opacity:1!important;transform:none!important}`}</style>
+      </noscript>
       <a className="mk-skip-link" href="#main">
         Skip to content
       </a>
