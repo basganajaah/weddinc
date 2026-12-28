@@ -262,12 +262,13 @@ select {
   align-items: center;
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: clamp(0.25rem, 1vw, 0.65rem);
+  gap: 0.14em;
   text-align: center;
 }
 
 .invitation-title-name {
   hyphens: none;
+  line-height: 1.18;
   max-width: 100%;
   overflow-wrap: break-word;
   word-break: normal;
@@ -276,6 +277,8 @@ select {
 .invitation-title-ampersand {
   color: var(--invitation-accent);
   font-style: italic;
+  line-height: 1.05;
+  margin-block: 0.04em 0;
 }
 
 .invitation-guest-greeting {
@@ -521,6 +524,24 @@ select {
 .invitation-theme[data-theme-identity="botanical-romance"] .invitation-quran-card,
 .invitation-theme[data-theme-identity="botanical-romance"] .invitation-music-card {
   border-radius: 2.5rem 0.75rem 2.5rem 0.75rem;
+}
+
+.invitation-theme[data-theme-identity="terracotta-editorial"]
+  .invitation-quran-card,
+.invitation-theme[data-theme-identity="terracotta-editorial"]
+  .invitation-music-card {
+  border-bottom: 3px solid var(--invitation-accent);
+  border-radius: 0 2.25rem 0.5rem 0.5rem;
+}
+
+.invitation-theme[data-theme-identity="midnight-celestial"]
+  .invitation-quran-card,
+.invitation-theme[data-theme-identity="midnight-celestial"]
+  .invitation-music-card {
+  border: 1px solid var(--invitation-border);
+  outline: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 32%, transparent);
+  outline-offset: -0.45rem;
 }
 
 .invitation-couple-grid {
@@ -991,6 +1012,24 @@ select {
 .invitation-theme[data-theme-identity="botanical-romance"]
   .invitation-event-card {
   border-radius: 2.5rem 0.75rem 2.5rem 0.75rem;
+}
+
+.invitation-theme[data-theme-identity="terracotta-editorial"] .invitation-title {
+  letter-spacing: -0.02em;
+}
+
+.invitation-theme[data-theme-identity="terracotta-editorial"]
+  .invitation-section-heading {
+  color: var(--invitation-foreground);
+}
+
+.invitation-theme[data-theme-identity="midnight-celestial"] .invitation-title {
+  letter-spacing: 0.01em;
+}
+
+.invitation-theme[data-theme-identity="midnight-celestial"]
+  .invitation-person-parents {
+  color: var(--invitation-accent);
 }
 
 /* Responsive layouts */
@@ -1752,6 +1791,21 @@ textarea.invitation-form-control::-webkit-scrollbar {
   border-radius: 2rem 0.75rem 2rem 0.75rem;
 }
 
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-form-panel,
+.invitation-theme[data-theme-renderer="terracotta-sunset"] .invitation-wish-card {
+  border-radius: 0 2rem 0.5rem 0.5rem;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-form-panel,
+.invitation-theme[data-theme-renderer="midnight-romance"] .invitation-wish-card {
+  border: 1px solid var(--invitation-border);
+  outline: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 28%, transparent);
+  outline-offset: -0.4rem;
+}
+
 /* Opening experience & cover */
 
 .invitation-experience-stage {
@@ -2259,7 +2313,28 @@ textarea.invitation-form-control::-webkit-scrollbar {
   display: flex;
   justify-content: center;
   margin-top: 1rem;
-  opacity: 0.8;
+  opacity: 0.9;
+}
+
+.invitation-hero-minimal-rule {
+  color: var(--invitation-accent);
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.invitation-theme[data-theme-renderer="modern-minimal"]
+  .invitation-hero[data-has-media="true"]
+  .invitation-hero-minimal-rule,
+.invitation-theme[data-theme-renderer="modern-minimal"]
+  .invitation-content-panel
+  .invitation-hero-minimal-rule {
+  justify-content: flex-start;
+}
+
+.invitation-theme[data-theme-renderer="modern-minimal"]
+  .invitation-section-ornament {
+  margin-top: 0.85rem;
 }
 
 .invitation-person-role {
@@ -2348,9 +2423,9 @@ textarea.invitation-form-control::-webkit-scrollbar {
   flex-direction: column;
   font-size: clamp(3rem, 9vw, 6.5rem);
   font-weight: 300;
-  gap: 0.15em;
+  gap: 0.16em;
   letter-spacing: -0.045em;
-  line-height: 0.95;
+  line-height: 1.12;
 }
 
 .invitation-cover-ampersand {
@@ -2358,11 +2433,20 @@ textarea.invitation-form-control::-webkit-scrollbar {
   font-family: var(--font-cormorant), serif;
   font-size: 0.65em;
   font-style: italic;
+  line-height: 1.08;
+  margin-block: 0.06em 0.02em;
+}
+
+.invitation-cover-minimal-rule {
+  color: var(--invitation-accent);
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1.5rem;
 }
 
 .invitation-cover-editorial-main .invitation-cover-subtitle {
   margin-inline: 0;
-  margin-top: 1.75rem;
+  margin-top: 1.15rem;
 }
 
 .invitation-cover-editorial-footer {
@@ -2490,6 +2574,14 @@ textarea.invitation-form-control::-webkit-scrollbar {
 .invitation-theme[data-theme-renderer="classic-elegance"] .invitation-layout,
 .invitation-theme[data-theme-renderer="botanical-romance"] .invitation-layout {
   max-width: 66rem;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"] .invitation-layout {
+  max-width: 68rem;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"] .invitation-layout {
+  max-width: 64rem;
 }
 
 .invitation-theme[data-theme-renderer="modern-minimal"]
@@ -2894,6 +2986,376 @@ textarea.invitation-form-control::-webkit-scrollbar {
   border-radius: 2.5rem 0.75rem 2.5rem 0.75rem;
 }
 
+/* --------------------------------------------------------------------------
+   4. Terracotta Sunset — Mediterranean Editorial
+   -------------------------------------------------------------------------- */
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"] {
+  --invitation-reveal-duration: 720ms;
+  --invitation-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.invitation-cover-terracotta {
+  align-items: flex-start;
+  background: var(--invitation-surface);
+  border: 1px solid var(--invitation-border);
+  border-radius: 0 5rem 0.85rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  max-width: 33rem;
+  padding: clamp(2.25rem, 6vw, 3.75rem) clamp(1.65rem, 5vw, 3rem);
+  text-align: left;
+  width: 100%;
+}
+
+.invitation-cover-terracotta-top {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.invitation-cover-terracotta-sprig {
+  color: var(--invitation-accent);
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  opacity: 0.94;
+}
+
+.invitation-cover-terracotta-sprig svg {
+  display: block;
+  height: auto;
+  width: clamp(5rem, 19vw, 6.5rem);
+}
+
+.invitation-cover-terracotta-main {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.8rem;
+  width: 100%;
+}
+
+.invitation-cover-terracotta .invitation-cover-title {
+  margin: 0;
+  text-align: left;
+}
+
+.invitation-cover-terracotta-rule {
+  color: var(--invitation-accent);
+  display: flex;
+  justify-content: flex-start;
+  margin-block: 1rem 1.05rem;
+  width: 100%;
+}
+
+.invitation-cover-terracotta-rule svg {
+  display: block;
+  height: auto;
+  width: clamp(6.5rem, 26vw, 8.75rem);
+}
+
+.invitation-cover-terracotta .invitation-cover-subtitle {
+  margin-inline: 0;
+  margin-top: 0;
+  max-width: 26rem;
+  text-align: left;
+}
+
+.invitation-cover-terracotta .invitation-cover-guest {
+  margin: 1.35rem 0 0;
+  text-align: left;
+}
+
+.invitation-cover-midnight-divider--lower {
+  margin-block: 0.85rem 0;
+}
+
+.invitation-cover-button--terracotta {
+  align-self: flex-start;
+  border-radius: 0;
+  letter-spacing: 0.12em;
+  margin-top: 1.5rem;
+  text-transform: uppercase;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"] .invitation-section {
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-section-heading {
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-section-ornament {
+  justify-content: flex-start;
+  margin-top: 0.8rem;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-section-ornament svg {
+  display: block;
+  height: auto;
+  width: clamp(6.5rem, 22vw, 8.75rem);
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero-copy,
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-title--couple {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero-sprig {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 0 0.75rem;
+  opacity: 0.94;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero-sprig svg {
+  display: block;
+  height: auto;
+  width: clamp(5rem, 16vw, 6.5rem);
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero-aside {
+  justify-items: start;
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero[data-has-media="true"] {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero[data-has-media="true"]
+  .invitation-hero-copy,
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero[data-has-media="true"]
+  .invitation-title--couple {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero[data-has-media="true"]
+  .invitation-hero-aside {
+  grid-column: 1;
+  justify-items: start;
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-hero[data-has-media="true"]
+  .invitation-hero-media {
+  border-radius: 0 3rem 0.75rem 0.75rem;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  max-width: 22rem;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"] .invitation-person-card,
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-event-card {
+  border-radius: 0 2.25rem 0.65rem 0.65rem;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-countdown-unit {
+  border-radius: 0 1.75rem 0.5rem 0.5rem;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-form-heading,
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-form-intro {
+  text-align: left;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-form-control,
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-select-trigger {
+  border-radius: 0;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-form-submit {
+  border-radius: 0;
+  justify-self: start;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.invitation-theme[data-theme-renderer="terracotta-sunset"]
+  .invitation-gallery-item {
+  border-radius: 0 1.75rem 0.5rem 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Midnight Romance — Celestial Dark Luxury
+   -------------------------------------------------------------------------- */
+
+.invitation-theme[data-theme-renderer="midnight-romance"] {
+  --invitation-reveal-duration: 780ms;
+  --invitation-reveal-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.invitation-cover-midnight {
+  align-items: center;
+  background: color-mix(in srgb, var(--invitation-surface) 92%, transparent);
+  border: 1px solid var(--invitation-border);
+  border-radius: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  max-width: 32rem;
+  outline: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 28%, transparent);
+  outline-offset: -0.5rem;
+  padding: clamp(2.75rem, 7vw, 4.25rem) clamp(1.75rem, 5vw, 3rem);
+  position: relative;
+  text-align: center;
+  width: 100%;
+}
+
+.invitation-cover-midnight-divider {
+  color: var(--invitation-accent);
+  margin-bottom: 0.85rem;
+}
+
+.invitation-cover-midnight-stars {
+  inset: 0;
+  opacity: 0.68;
+  pointer-events: none;
+  position: absolute;
+}
+
+.invitation-cover-button--midnight {
+  border-color: color-mix(
+    in srgb,
+    var(--invitation-accent) 45%,
+    var(--invitation-border)
+  );
+  border-radius: 0.25rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-section-heading {
+  color: var(--invitation-accent);
+  font-style: italic;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-countdown-grid {
+  border: 1px solid var(--invitation-border);
+  gap: 0;
+  outline: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 24%, transparent);
+  outline-offset: -0.35rem;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-countdown-unit {
+  background: color-mix(
+    in srgb,
+    var(--invitation-surface) 88%,
+    var(--invitation-background)
+  );
+  border: 0;
+}
+
+@media (min-width: 40rem) {
+  .invitation-theme[data-theme-renderer="midnight-romance"]
+    .invitation-countdown-unit
+    + .invitation-countdown-unit {
+    border-left: 1px solid var(--invitation-border);
+  }
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-hero-media {
+  border: 1px solid var(--invitation-border);
+  margin-inline: auto;
+  max-width: 20rem;
+  outline: 1px solid
+    color-mix(in srgb, var(--invitation-accent) 30%, transparent);
+  outline-offset: 0.35rem;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-person-card,
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-event-card {
+  text-align: center;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-person-card
+  .invitation-text-link,
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-event-datetime,
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-event-venue {
+  justify-content: center;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-form-heading,
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-form-intro,
+.invitation-theme[data-theme-renderer="midnight-romance"] .invitation-gift-note {
+  text-align: center;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-form-submit {
+  border-radius: 0.25rem;
+  justify-self: center;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-wish-message {
+  font-family: var(--invitation-heading-font), serif;
+  font-style: italic;
+}
+
+.invitation-theme[data-theme-renderer="midnight-romance"]
+  .invitation-wish-attribution {
+  justify-content: center;
+}
+
+@media (max-width: 39.999rem) {
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-hero[data-has-media="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-hero[data-has-media="true"]
+    .invitation-hero-media {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+    max-width: none;
+  }
+}
+
+
 @media (max-width: 39.999rem) {
   .invitation-theme[data-theme-renderer="modern-minimal"]
     .invitation-hero[data-has-media="true"] {
@@ -2990,6 +3452,8 @@ textarea.invitation-form-control::-webkit-scrollbar {
 .invitation-cover-editorial,
 .invitation-cover-stationery,
 .invitation-cover-botanical,
+.invitation-cover-terracotta,
+.invitation-cover-midnight,
 .invitation-cover-inner {
   position: relative;
   transition:
@@ -3006,6 +3470,8 @@ textarea.invitation-form-control::-webkit-scrollbar {
 .invitation-cover[data-closing="true"] .invitation-cover-editorial,
 .invitation-cover[data-closing="true"] .invitation-cover-stationery,
 .invitation-cover[data-closing="true"] .invitation-cover-botanical,
+.invitation-cover[data-closing="true"] .invitation-cover-terracotta,
+.invitation-cover[data-closing="true"] .invitation-cover-midnight,
 .invitation-cover[data-closing="true"] .invitation-cover-inner {
   opacity: 0;
   transform: translateY(-0.75rem) scale(0.985);
@@ -3094,6 +3560,55 @@ textarea.invitation-form-control::-webkit-scrollbar {
   opacity: 0;
   transform: translateX(30%) scale(1.04);
   transition-duration: 850ms;
+}
+
+/* Terracotta Sunset: Sun-wash panels */
+
+.invitation-cover[data-cover-theme="terracotta-sunset"]
+  .invitation-cover-curtain {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--invitation-accent) 18%, var(--invitation-surface)),
+    var(--invitation-background)
+  );
+}
+
+.invitation-cover[data-cover-theme="terracotta-sunset"]
+  .invitation-cover-curtain--left {
+  border-right: 2px solid
+    color-mix(in srgb, var(--invitation-accent) 40%, transparent);
+}
+
+.invitation-cover[data-cover-theme="terracotta-sunset"][data-closing="true"]
+  .invitation-cover-curtain--left {
+  transform: translateX(-100%) skewX(-2deg);
+  transition-duration: 800ms;
+}
+
+.invitation-cover[data-cover-theme="terracotta-sunset"][data-closing="true"]
+  .invitation-cover-curtain--right {
+  transform: translateX(100%) skewX(2deg);
+  transition-duration: 800ms;
+}
+
+/* Midnight Romance: Celestial fade */
+
+.invitation-cover[data-cover-theme="midnight-romance"]
+  .invitation-cover-curtain {
+  background: radial-gradient(
+    circle at 50% 20%,
+    color-mix(in srgb, var(--invitation-accent) 14%, var(--invitation-surface)),
+    var(--invitation-background) 68%
+  );
+}
+
+.invitation-cover[data-cover-theme="midnight-romance"][data-closing="true"]
+  .invitation-cover-curtain--left,
+.invitation-cover[data-cover-theme="midnight-romance"][data-closing="true"]
+  .invitation-cover-curtain--right {
+  opacity: 0;
+  transform: scale(1.08);
+  transition-duration: 900ms;
 }
 
 /* Adaptive Split-Screen Stage */
@@ -3188,7 +3703,7 @@ textarea.invitation-form-control::-webkit-scrollbar {
     .invitation-content-panel
     .invitation-title--couple {
     align-items: flex-start;
-    gap: 0.2rem;
+    gap: 0.14em;
     text-align: left;
   }
 
@@ -3246,6 +3761,71 @@ textarea.invitation-form-control::-webkit-scrollbar {
     padding: 1.5rem 0 0;
     text-align: center;
     width: 100%;
+  }
+
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-content-panel
+    [data-invitation-hero] {
+    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 2.25rem 2.5rem;
+    text-align: left;
+  }
+
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-content-panel
+    .invitation-hero-copy,
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-content-panel
+    .invitation-title--couple {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .invitation-theme[data-theme-renderer="terracotta-sunset"]
+    .invitation-content-panel
+    .invitation-hero-aside {
+    border-top: 1px solid var(--invitation-border);
+    justify-items: start;
+    max-width: none;
+    padding-top: 1.5rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .invitation-theme[data-theme-renderer="midnight-romance"]
+    .invitation-content-panel
+    [data-invitation-hero] {
+    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+  }
+
+  .invitation-theme[data-theme-renderer="midnight-romance"]
+    .invitation-content-panel
+    .invitation-hero-copy {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .invitation-theme[data-theme-renderer="midnight-romance"]
+    .invitation-content-panel
+    .invitation-hero-aside {
+    border-top: 1px solid var(--invitation-border);
+    justify-items: center;
+    margin-inline: auto;
+    max-width: 22rem;
+    padding-top: 1.5rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  .invitation-theme[data-theme-identity="midnight-celestial"]
+    .invitation-content-panel
+    .invitation-title {
+    font-size: clamp(2rem, 2.8vw, 2.7rem);
   }
 
   .invitation-content-panel .invitation-couple-grid,
@@ -3406,6 +3986,26 @@ textarea.invitation-form-control::-webkit-scrollbar {
   );
 }
 
+.invitation-ambient-panel[data-has-photos="false"][data-theme-ambient="terracotta-sunset"] {
+  background: linear-gradient(
+    160deg,
+    var(--invitation-surface),
+    color-mix(
+      in srgb,
+      var(--invitation-accent) 16%,
+      var(--invitation-background)
+    )
+  );
+}
+
+.invitation-ambient-panel[data-has-photos="false"][data-theme-ambient="midnight-romance"] {
+  background: radial-gradient(
+    ellipse at 50% 18%,
+    color-mix(in srgb, var(--invitation-accent) 12%, var(--invitation-surface)),
+    var(--invitation-background) 70%
+  );
+}
+
 .invitation-ambient-typographic {
   align-items: center;
   color: var(--invitation-accent);
@@ -3439,6 +4039,43 @@ textarea.invitation-form-control::-webkit-scrollbar {
 
 .invitation-ambient-ornament--botanical {
   transform: scale(1.25);
+}
+
+.invitation-ambient-ornament--terracotta {
+  transform: scale(1.15);
+}
+
+.invitation-ambient-ornament--midnight {
+  opacity: 0.85;
+  transform: scale(1.1);
+}
+
+.invitation-ambient-terracotta-accent {
+  bottom: 1.5rem;
+  color: var(--invitation-accent);
+  left: 1.5rem;
+  opacity: 0.55;
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+}
+
+.invitation-ambient-midnight-glow {
+  background: radial-gradient(
+    circle at 70% 25%,
+    color-mix(in srgb, var(--invitation-accent) 22%, transparent),
+    transparent 55%
+  );
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.invitation-ambient-panel[data-has-photos="true"]
+  .invitation-ambient-terracotta-accent {
+  color: #ffffff;
+  opacity: 0.75;
 }
 
 .invitation-ambient-classic-frame {
@@ -3550,6 +4187,21 @@ textarea.invitation-form-control::-webkit-scrollbar {
   border-radius: 0.25rem;
 }
 
+.invitation-ambient-panel[data-theme-ambient="terracotta-sunset"]
+  .invitation-ambient-controls {
+  border-radius: 0;
+}
+
+.invitation-ambient-panel[data-theme-ambient="midnight-romance"]
+  .invitation-ambient-controls {
+  border-color: color-mix(
+    in srgb,
+    var(--invitation-accent) 35%,
+    rgb(255 255 255 / 22%)
+  );
+  border-radius: 0.35rem;
+}
+
 .invitation-ambient-control-btn {
   align-items: center;
   background: transparent;
@@ -3609,6 +4261,8 @@ textarea.invitation-form-control::-webkit-scrollbar {
   .invitation-cover-editorial,
   .invitation-cover-stationery,
   .invitation-cover-botanical,
+  .invitation-cover-terracotta,
+  .invitation-cover-midnight,
   .invitation-cover-inner,
   .invitation-ambient-slide,
   .invitation-ambient-focal-slide,

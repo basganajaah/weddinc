@@ -7,12 +7,16 @@ import type {
 import { watercolorVoyageManifest } from "./custom/watercolor-voyage";
 import { botanicalRomanceManifest } from "./free/botanical-romance";
 import { classicEleganceManifest } from "./free/classic-elegance";
+import { midnightRomanceManifest } from "./free/midnight-romance";
 import { modernMinimalManifest } from "./free/modern-minimal";
+import { terracottaSunsetManifest } from "./free/terracotta-sunset";
 
 const registeredManifests: readonly ThemeManifest[] = [
   modernMinimalManifest,
   classicEleganceManifest,
   botanicalRomanceManifest,
+  terracottaSunsetManifest,
+  midnightRomanceManifest,
   watercolorVoyageManifest,
 ];
 

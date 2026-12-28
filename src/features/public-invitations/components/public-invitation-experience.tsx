@@ -26,6 +26,11 @@ import {
   BotanicalSprig,
   ClassicCrest,
   ClassicFiligreeDivider,
+  MidnightCelestialDivider,
+  MidnightStarField,
+  MinimalEditorialRule,
+  TerracottaPaperRule,
+  TerracottaSunsetEmblem,
 } from "./theme-ornaments";
 
 type PublicInvitationExperienceProps = {
@@ -180,6 +185,7 @@ export function PublicInvitationExperience({
                     coupleNames
                   )}
                 </h1>
+                <MinimalEditorialRule className="invitation-cover-minimal-rule" />
                 <p className="invitation-cover-subtitle">
                   {t.opening.subtitleModern}
                 </p>
@@ -253,6 +259,60 @@ export function PublicInvitationExperience({
               )}
               <button
                 className="invitation-cover-button invitation-cover-button--botanical"
+                onClick={handleOpenInvitation}
+                type="button"
+              >
+                {t.opening.cta}
+              </button>
+            </div>
+          )}
+
+          {themeKey === "terracotta-sunset" && (
+            <div className="invitation-cover-terracotta">
+              <div className="invitation-cover-terracotta-top">
+                <TerracottaSunsetEmblem className="invitation-cover-terracotta-sprig" />
+                <p className="invitation-eyebrow">{invitation.title}</p>
+              </div>
+              <div className="invitation-cover-terracotta-main">
+                <h1 className="invitation-cover-title">{coupleNames}</h1>
+                <TerracottaPaperRule className="invitation-cover-terracotta-rule" />
+                <p className="invitation-cover-subtitle">
+                  {t.opening.subtitleTerracotta}
+                </p>
+              </div>
+              {guest?.name && (
+                <p className="invitation-cover-guest">
+                  {t.opening.preparedFor} <strong>{guest.name}</strong>
+                </p>
+              )}
+              <button
+                className="invitation-cover-button invitation-cover-button--terracotta"
+                onClick={handleOpenInvitation}
+                type="button"
+              >
+                <span>{t.opening.cta}</span>
+                <ArrowRight aria-hidden="true" size={16} />
+              </button>
+            </div>
+          )}
+
+          {themeKey === "midnight-romance" && (
+            <div className="invitation-cover-midnight">
+              <MidnightStarField className="invitation-cover-midnight-stars" />
+              <MidnightCelestialDivider className="invitation-cover-midnight-divider" />
+              <p className="invitation-eyebrow">{invitation.title}</p>
+              <h1 className="invitation-cover-title">{coupleNames}</h1>
+              <MidnightCelestialDivider className="invitation-cover-midnight-divider invitation-cover-midnight-divider--lower" />
+              <p className="invitation-cover-subtitle">
+                {t.opening.subtitleMidnight}
+              </p>
+              {guest?.name && (
+                <p className="invitation-cover-guest">
+                  {t.opening.cordiallyInviting} <strong>{guest.name}</strong>
+                </p>
+              )}
+              <button
+                className="invitation-cover-button invitation-cover-button--midnight"
                 onClick={handleOpenInvitation}
                 type="button"
               >

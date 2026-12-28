@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { ContactConfig } from "../content/contact";
-import { buildWhatsAppUrl } from "../content/contact";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import type { ContactConfig, OrderExperienceOption } from "../content/contact";
+import {
+  buildOrderWhatsAppMessage,
+  buildWhatsAppUrl,
+} from "../content/contact";
+import { PRICING_TIERS } from "../content/pricing";
 import { marketingThemes } from "../content/themes";
 import type { MarketingTheme } from "../content/themes";
 import { marketingFeatures } from "../content/features";
@@ -36,14 +40,12 @@ const FEATURE_ICONS: Record<FeatureIconKey, LucideIcon> = {
   language: Languages,
 };
 
-const WATERCOLOR_THEME = marketingThemes.find(
-  (theme) => theme.slug === "watercolor-voyage",
-);
-
 const HERO_THEME_ORDER = [
   "modern-minimal",
   "classic-elegance",
   "botanical-romance",
+  "terracotta-sunset",
+  "midnight-romance",
   "watercolor-voyage",
 ] as const;
 
@@ -88,16 +90,16 @@ function RequestLink({
   className,
   label = "Request an Invitation",
   themeName,
+  experience,
 }: {
   contact: ContactConfig;
   className: string;
   label?: string;
   themeName?: string;
+  experience?: OrderExperienceOption;
 }) {
   if (contact.whatsappNumber) {
-    const message = themeName
-      ? `Hello Weddinc, I'm interested in the ${themeName} theme for my wedding invitation.`
-      : undefined;
+    const message = buildOrderWhatsAppMessage({ experience, themeName });
     const href = buildWhatsAppUrl(contact.whatsappNumber, message);
 
     return (
@@ -154,7 +156,7 @@ function HeroSection({ contact }: { contact: ContactConfig }) {
           </div>
           <dl className="mk-hero-stats">
             <div>
-              <dt className="mk-hero-stat-value">4</dt>
+              <dt className="mk-hero-stat-value">6</dt>
               <dd className="mk-hero-stat-label">Invitation themes</dd>
             </div>
             <div>
@@ -234,18 +236,29 @@ function ThemeCard({
   index: number;
 }) {
   const isScene = theme.engine === "scene";
+  const experienceOption: OrderExperienceOption = isScene
+    ? "Scene Experience"
+    : "Scroll Landing";
 
   return (
     <MarketingReveal
       as="div"
       className="mk-theme-card-reveal"
-      delay={index * 90}
+      delay={(index % 3) * 80}
       variant="up"
     >
       <article
         className={`mk-theme-card mk-theme-card--${theme.slug}`}
         data-engine={theme.engine}
       >
+        <div className="mk-demo-frame-bar" aria-hidden="true">
+          <span className="mk-demo-frame-dots">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="mk-demo-frame-url">{theme.displayName}</span>
+        </div>
         <div className="mk-theme-card-visual">
           <ThemePreview theme={theme.slug} />
         </div>
@@ -259,14 +272,22 @@ function ThemeCard({
           <h3 className="mk-display mk-h4">{theme.displayName}</h3>
           <p className="mk-body">{theme.description}</p>
           <div className="mk-theme-card-actions">
-            <a className="mk-text-link" href="#guest-experience">
-              Preview below
-              <ArrowRight aria-hidden="true" size={13} />
-            </a>
+            {theme.liveUrl && (
+              <Link
+                className="mk-button mk-button--primary mk-button--small"
+                href={theme.liveUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Open live demo
+                <ArrowUpRight aria-hidden="true" size={13} />
+              </Link>
+            )}
             <RequestLink
               className="mk-text-link"
               contact={contact}
-              label="Request this theme"
+              experience={experienceOption}
+              label="Order via WhatsApp"
               themeName={theme.displayName}
             />
           </div>
@@ -285,8 +306,8 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
     >
       <div className="mk-container">
         <SectionHead
-          description="Every invitation uses exactly one theme, chosen to match the feeling of the day. Compare the three scroll-based themes side by side with the scene-based Watercolor Voyage."
-          eyebrow="The Collection"
+          description="Explore all six invitation themes in one place. Open any live demo to experience the full invitation in your browser, then message us on WhatsApp to order."
+          eyebrow="The Collection & Live Demos"
           id="mk-themes-title"
           title="Themes with a distinct point of view"
         />
@@ -306,7 +327,7 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
   );
 }
 
-function DemoPreviewSection({ contact }: { contact: ContactConfig }) {
+function ComparePricingSection({ contact }: { contact: ContactConfig }) {
   return (
     <section
       aria-labelledby="mk-guest-experience-title"
@@ -315,71 +336,67 @@ function DemoPreviewSection({ contact }: { contact: ContactConfig }) {
     >
       <div className="mk-container">
         <SectionHead
-          description="Pick a theme to see an illustrated walkthrough of that invitation. The moments are the same across the collection — the styling, opening and navigation are where each theme makes its own impression."
-          eyebrow="Theme Preview"
+          description="Choose between a classic vertical scroll invitation, the eleven-scene Watercolor Voyage experience, or a bespoke custom theme tailored to your wedding."
+          eyebrow="Compare & Pricing"
           id="mk-guest-experience-title"
-          title="See what each theme looks like in practice"
+          title="Two experiences, simple transparent pricing"
         />
 
-        <ol className="mk-exp-grid">
-          {marketingThemes.map((theme, index) => (
+        <div className="mk-pricing-grid">
+          {PRICING_TIERS.map((tier, index) => (
             <MarketingReveal
-              as="li"
-              className="mk-exp-card"
-              delay={(index % 2) * 110}
-              key={theme.slug}
+              as="article"
+              className={`mk-pricing-card${tier.featured ? " mk-pricing-card--featured" : ""}`}
+              delay={index * 90}
+              key={tier.id}
               variant="up"
             >
-              <div className="mk-demo-frame-bar" aria-hidden="true">
-                <span className="mk-demo-frame-dots">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span className="mk-demo-frame-url">
-                  Preview — {theme.displayName}
-                </span>
+              <div className="mk-pricing-head">
+                <p className="mk-eyebrow">{tier.eyebrow}</p>
+                <h3 className="mk-display mk-pricing-title">{tier.name}</h3>
+                <p className="mk-display mk-pricing-price">{tier.price}</p>
+                <p className="mk-pricing-note">{tier.priceNote}</p>
               </div>
-              <div className="mk-exp-visual">
-                <ThemePreview theme={theme.slug} />
-              </div>
-              <div className="mk-exp-body">
-                <p className="mk-exp-step">
-                  <span aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="mk-exp-rule" aria-hidden="true" />
-                  <span className="mk-exp-engine">{theme.engineLabel}</span>
-                </p>
-                <h3 className="mk-display mk-exp-title">{theme.displayName}</h3>
-                <p className="mk-body">{theme.description}</p>
-                <div className="mk-exp-actions">
-                  {theme.liveUrl && (
-                    <Link
-                      className="mk-button mk-button--primary mk-button--small"
-                      href={theme.liveUrl}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      Open the live demo
-                      <ArrowUpRight aria-hidden="true" size={13} />
-                    </Link>
-                  )}
-                  <RequestLink
-                    className="mk-text-link"
-                    contact={contact}
-                    label="Request this theme"
-                    themeName={theme.displayName}
-                  />
-                </div>
+
+              <p className="mk-body mk-pricing-summary">{tier.summary}</p>
+
+              <ul className="mk-pricing-list">
+                {tier.highlights.map((item) => (
+                  <li key={item}>
+                    <Check
+                      aria-hidden="true"
+                      className="mk-pricing-check"
+                      size={15}
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mk-pricing-actions">
+                <RequestLink
+                  className={`mk-button ${
+                    tier.featured ? "mk-button--primary" : "mk-button--ghost"
+                  }`}
+                  contact={contact}
+                  experience={tier.experienceOption}
+                  label={tier.ctaLabel}
+                  themeName={
+                    tier.experienceOption === "Scene Experience"
+                      ? "Watercolor Voyage"
+                      : tier.experienceOption === "Custom Theme"
+                        ? "Custom Theme"
+                        : undefined
+                  }
+                />
               </div>
             </MarketingReveal>
           ))}
-        </ol>
+        </div>
 
         <MarketingReveal className="mk-demo-moments" variant="up">
           <div className="mk-demo-moments-head">
-            <p className="mk-eyebrow">What unfolds</p>
+            <p className="mk-eyebrow">Included in Every Experience</p>
             <h3 className="mk-display mk-h4">
               The same six moments, styled by your theme
             </h3>
@@ -395,39 +412,6 @@ function DemoPreviewSection({ contact }: { contact: ContactConfig }) {
               </li>
             ))}
           </ol>
-        </MarketingReveal>
-
-        <MarketingReveal className="mk-demo-banner" variant="up">
-          <div className="mk-demo-banner-copy">
-            <p className="mk-eyebrow">Watercolor Voyage — Live Theme Demo</p>
-            <h3 className="mk-display mk-h4">
-              {WATERCOLOR_THEME?.displayName ?? "Watercolor Voyage"}, in eleven
-              scenes
-            </h3>
-            <p className="mk-body">
-              The scene-based theme is presented one screen at a time — envelope
-              opening, verse, couple, events, venue, music, RSVP, gallery,
-              wishes, gift and closing — with swipe, keyboard and button
-              navigation throughout.
-            </p>
-          </div>
-          <div className="mk-demo-banner-actions">
-            {WATERCOLOR_THEME?.liveUrl && (
-              <Link
-                className="mk-button mk-button--primary"
-                href={WATERCOLOR_THEME.liveUrl}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Open the live demo
-                <ArrowUpRight aria-hidden="true" size={14} />
-              </Link>
-            )}
-            <a className="mk-button mk-button--ghost" href="#themes">
-              Compare every theme
-              <ArrowRight aria-hidden="true" size={14} />
-            </a>
-          </div>
         </MarketingReveal>
       </div>
     </section>
@@ -544,6 +528,7 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
     >
       <div className="mk-cta-glow" aria-hidden="true" />
       <MarketingReveal className="mk-container mk-cta-inner" variant="up">
+        <span aria-hidden="true" className="mk-cta-ornament" />
         <p className="mk-eyebrow mk-eyebrow--light">Let&rsquo;s Begin</p>
         <h2 className="mk-display mk-h2 mk-cta-title" id="mk-contact-title">
           Let&rsquo;s create your invitation
@@ -590,7 +575,7 @@ export function LandingPage({ contact }: { contact: ContactConfig }) {
     <>
       <HeroSection contact={contact} />
       <ThemeShowcaseSection contact={contact} />
-      <DemoPreviewSection contact={contact} />
+      <ComparePricingSection contact={contact} />
       <FeaturesSection />
       <HowItWorksSection />
       <FaqSection />

@@ -54,6 +54,30 @@ const CLOSING_STATEMENTS: Readonly<
       body: "Terima kasih telah menemani langkah kami dalam cinta, tawa, dan persahabatan. Kehadiran Anda menjadikan perayaan ini terasa begitu utuh dan bermakna.",
     },
   },
+  "terracotta-sunset": {
+    en: {
+      eyebrow: "Under Mediterranean Light",
+      heading: "Thank you for sharing our golden hour",
+      body: "Your warmth, laughter, and kind wishes are the best gift as we begin this new chapter together. We are so glad you could be part of our celebration.",
+    },
+    id: {
+      eyebrow: "Under Mediterranean Light",
+      heading: "Terima kasih atas kehangatan senja bersama kami",
+      body: "Kehadiran, tawa, dan doa Anda menjadi hadiah terindah saat kami memulai babak baru ini. Kami bersyukur dapat merayakannya bersama Anda.",
+    },
+  },
+  "midnight-romance": {
+    en: {
+      eyebrow: "Beneath the Stars",
+      heading: "Our evening would not be complete without you",
+      body: "Thank you for sharing this luminous night with us. Your presence and heartfelt wishes mean everything as we step into our life together.",
+    },
+    id: {
+      eyebrow: "Beneath the Stars",
+      heading: "Malam ini terasa sempurna bersama Anda",
+      body: "Terima kasih telah berbagi malam berkilau ini dengan kami. Kehadiran dan doa tulus Anda sangat berarti saat kami memulai hidup berdua.",
+    },
+  },
   "watercolor-voyage": {
     en: {
       eyebrow: "Until the Horizon Meets",
@@ -84,14 +108,17 @@ export type ClosingStatementThemeKey =
   | "modern-minimal"
   | "classic-elegance"
   | "botanical-romance"
+  | "terracotta-sunset"
+  | "midnight-romance"
   | "watercolor-voyage"
   | "generic";
 
 export function getThemeClosingStatement(
-  themeKey: ClosingStatementThemeKey,
+  themeKey: string,
   language: InvitationLanguage = "en",
 ): ThemeClosingStatement {
   const lang = resolveInvitationLanguage(language);
-  const entry = CLOSING_STATEMENTS[themeKey] ?? CLOSING_STATEMENTS.generic;
+  const entry =
+    CLOSING_STATEMENTS[themeKey] ?? CLOSING_STATEMENTS.generic;
   return entry[lang] ?? entry.en;
 }

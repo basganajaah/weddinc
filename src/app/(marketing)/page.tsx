@@ -11,7 +11,6 @@ import {
   LandingHeader,
 } from "@/features/marketing/components/landing-chrome";
 import { LandingPage } from "@/features/marketing/components/landing-sections";
-import "./marketing.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -12,6 +12,8 @@ export type InvitationTranslations = {
     subtitleModern: string;
     subtitleClassic: string;
     subtitleBotanical: string;
+    subtitleTerracotta: string;
+    subtitleMidnight: string;
     subtitleGeneric: string;
     envelopeAriaLabel: string;
   };
@@ -134,6 +136,10 @@ const TRANSLATIONS: Readonly<
         "Request the honor of your presence at the celebration of their marriage.",
       subtitleBotanical:
         "Join us in celebrating love, laughter, and the beginning of forever.",
+      subtitleTerracotta:
+        "With warm hearts and their families, they invite you to an evening of love beneath a Mediterranean sky.",
+      subtitleMidnight:
+        "Request the pleasure of your company for an evening celebration written in starlight and gold.",
       subtitleGeneric:
         "Together with their families, invite you to celebrate their special day.",
       envelopeAriaLabel: "Open wedding invitation envelope",
@@ -258,6 +264,10 @@ const TRANSLATIONS: Readonly<
         "Dengan memohon rahmat dan ridho-Nya, kami mengundang kehadiran Anda pada hari pernikahan kami.",
       subtitleBotanical:
         "Bergabunglah bersama kami merayakan cinta, kebahagiaan, dan awal babak baru.",
+      subtitleTerracotta:
+        "Bersama keluarga, mengundang Anda merayakan cinta di bawah hangatnya langit Mediterania.",
+      subtitleMidnight:
+        "Dengan hormat, kami mengundang Anda pada malam perayaan yang diterangi bintang dan keemasan.",
       subtitleGeneric:
         "Bersama keluarga, mengundang Anda untuk menghadiri hari istimewa kami.",
       envelopeAriaLabel: "Buka amplop undangan pernikahan",

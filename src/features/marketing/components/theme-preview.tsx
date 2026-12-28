@@ -3,7 +3,12 @@ import {
   BotanicalSprig,
   ClassicCrest,
   ClassicFiligreeDivider,
+  MidnightCelestialDivider,
+  MidnightStarField,
+  MinimalEditorialRule,
   MinimalGeometricFrame,
+  TerracottaPaperRule,
+  TerracottaSunsetEmblem,
 } from "@/features/public-invitations/components/theme-ornaments";
 import { WatercolorVoyagePreview } from "./watercolor-voyage-preview";
 import type { MarketingThemeSlug } from "../content/themes";
@@ -55,6 +60,24 @@ const PREVIEW_PALETTES: Record<
     border: "#d8e0d4",
     headingFont: "var(--font-cormorant)",
   },
+  "terracotta-sunset": {
+    background: "#f6f0e8",
+    surface: "#fffdf9",
+    foreground: "#3a2f28",
+    muted: "#7a6b5c",
+    accent: "#c4653a",
+    border: "#e5d6c8",
+    headingFont: "var(--font-cormorant)",
+  },
+  "midnight-romance": {
+    background: "#0f1a2e",
+    surface: "#16243d",
+    foreground: "#f6efe4",
+    muted: "#a8b4c8",
+    accent: "#d4b27f",
+    border: "#2a3a55",
+    headingFont: "var(--font-cormorant)",
+  },
 };
 
 function FreeThemeStillLife({
@@ -81,9 +104,10 @@ function FreeThemeStillLife({
           <MinimalGeometricFrame className="mk-pv-minimal-frame" />
           <div className="mk-pv-minimal-copy">
             <p className="mk-pv-eyebrow">The Wedding of</p>
-            <p className="mk-pv-minimal-name">Aksa</p>
+            <p className="mk-pv-minimal-name">Sagara</p>
             <p className="mk-pv-minimal-amp">&amp;</p>
-            <p className="mk-pv-minimal-name">Nadira</p>
+            <p className="mk-pv-minimal-name">Ayudya</p>
+            <MinimalEditorialRule className="mk-pv-minimal-rule" />
             <p className="mk-pv-minimal-date">Saturday, 15 May 2027</p>
           </div>
           <span className="mk-pv-button mk-pv-button--minimal">
@@ -96,15 +120,13 @@ function FreeThemeStillLife({
         <div className="mk-pv-classic-wrap">
           <div className="mk-pv-stationery">
             <ClassicCrest
-              brideInitial="N"
+              brideInitial="A"
               className="mk-pv-classic-crest"
-              groomInitial="A"
+              groomInitial="S"
             />
-            <p className="mk-pv-classic-script">
-              Together with their families
-            </p>
+            <p className="mk-pv-classic-script">Together with their families</p>
             <p className="mk-pv-classic-names">
-              Aksa <span>&amp;</span> Nadira
+              Sagara <span>&amp;</span> Ayudya
             </p>
             <ClassicFiligreeDivider className="mk-pv-classic-divider" />
             <p className="mk-pv-classic-date">Saturday, 15 May 2027</p>
@@ -120,7 +142,7 @@ function FreeThemeStillLife({
           <div className="mk-pv-arch">
             <BotanicalSprig className="mk-pv-botanical-sprig" />
             <p className="mk-pv-botanical-names">
-              Aksa <span>&amp;</span> Nadira
+              Sagara <span>&amp;</span> Ayudya
             </p>
             <p className="mk-pv-botanical-date">Saturday, 15 May 2027</p>
             <span className="mk-pv-button mk-pv-button--botanical">
@@ -129,12 +151,48 @@ function FreeThemeStillLife({
           </div>
         </div>
       )}
+
+      {theme === "terracotta-sunset" && (
+        <div className="mk-pv-terracotta-wrap">
+          <div className="mk-pv-terracotta-card">
+            <TerracottaSunsetEmblem className="mk-pv-terracotta-sprig" />
+            <p className="mk-pv-eyebrow">The Wedding of</p>
+            <p className="mk-pv-terracotta-names">
+              Sagara <span>&amp;</span> Ayudya
+            </p>
+            <TerracottaPaperRule className="mk-pv-terracotta-rule" />
+            <p className="mk-pv-terracotta-date">Saturday, 15 May 2027</p>
+            <span className="mk-pv-button mk-pv-button--terracotta">
+              Open Invitation
+            </span>
+          </div>
+        </div>
+      )}
+
+      {theme === "midnight-romance" && (
+        <>
+          <MidnightStarField className="mk-pv-midnight-stars" />
+          <div className="mk-pv-midnight-wrap">
+            <div className="mk-pv-midnight-card">
+              <MidnightCelestialDivider className="mk-pv-midnight-divider" />
+              <p className="mk-pv-eyebrow">The Wedding of</p>
+              <p className="mk-pv-midnight-names">
+                Sagara <span>&amp;</span> Ayudya
+              </p>
+              <p className="mk-pv-midnight-date">Saturday, 15 May 2027</p>
+              <span className="mk-pv-button mk-pv-button--midnight">
+                Open Invitation
+              </span>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
 /**
- * Non-interactive still life of any of Weddinc's four themes. Built with the
+ * Non-interactive still life of Weddinc landing themes. Built with the
  * real palettes, fonts and ornament components, or the Watercolor Voyage's
  * source-controlled artwork. Sample content only — a marketing preview, not
  * the live invitation renderer.
@@ -148,5 +206,9 @@ export function ThemePreview({ theme }: ThemePreviewProps) {
     );
   }
 
-  return <FreeThemeStillLife theme={theme} />;
+  return (
+    <div aria-hidden="true" className={`mk-tp mk-tp--${theme}`}>
+      <FreeThemeStillLife theme={theme} />
+    </div>
+  );
 }

@@ -1,21 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { NAV_LINKS } from "../content/site";
+import type { NavLink } from "../content/site";
 
 type MobileNavProps = {
+  links: readonly NavLink[];
   ctaHref: string;
   ctaIsExternal: boolean;
 };
 
 /**
- * Accessible mobile navigation. On desktop the links are always visible via
- * CSS; below the breakpoint this client island toggles a disclosure panel.
+ * Accessible mobile navigation. Receives `links` from the Server Component
+ * header so SSR and client hydration always render identical navigation items.
  */
-export function MobileNav({ ctaHref, ctaIsExternal }: MobileNavProps) {
+export function MobileNav({ links, ctaHref, ctaIsExternal }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) {
@@ -25,6 +28,7 @@ export function MobileNav({ ctaHref, ctaIsExternal }: MobileNavProps) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
       }
     }
 
@@ -57,6 +61,7 @@ export function MobileNav({ ctaHref, ctaIsExternal }: MobileNavProps) {
         className="mk-mobile-nav-trigger"
         data-mobile-nav-trigger
         onClick={() => setOpen((value) => !value)}
+        ref={triggerRef}
         type="button"
       >
         {open ? (
@@ -74,7 +79,7 @@ export function MobileNav({ ctaHref, ctaIsExternal }: MobileNavProps) {
       >
         <nav aria-label="Mobile">
           <ul className="mk-mobile-nav-list">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <a
                   className="mk-mobile-nav-link"
@@ -85,6 +90,16 @@ export function MobileNav({ ctaHref, ctaIsExternal }: MobileNavProps) {
                 </a>
               </li>
             ))}
+            <li aria-hidden="true" className="mk-mobile-nav-divider" />
+            <li>
+              <Link
+                className="mk-mobile-nav-link mk-mobile-nav-link--muted"
+                href="/admin/login"
+                onClick={() => setOpen(false)}
+              >
+                Admin Login
+              </Link>
+            </li>
             <li>
               <a
                 className="mk-mobile-nav-link mk-mobile-nav-link--cta"

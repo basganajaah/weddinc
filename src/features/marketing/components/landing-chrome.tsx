@@ -33,6 +33,12 @@ export function LandingHeader({ contact }: LandingHeaderProps) {
         </nav>
 
         <div className="mk-header-actions">
+          <Link
+            className="mk-button mk-button--ghost mk-button--small mk-header-login"
+            href="/admin/login"
+          >
+            Login
+          </Link>
           <a
             className="mk-button mk-button--primary mk-button--small mk-header-cta"
             href={ctaHref}
@@ -41,7 +47,11 @@ export function LandingHeader({ contact }: LandingHeaderProps) {
           >
             Request an Invitation
           </a>
-          <MobileNav ctaHref={ctaHref} ctaIsExternal={isWhatsApp} />
+          <MobileNav
+            ctaHref={ctaHref}
+            ctaIsExternal={isWhatsApp}
+            links={NAV_LINKS}
+          />
         </div>
       </div>
     </header>

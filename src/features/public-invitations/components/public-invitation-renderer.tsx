@@ -39,6 +39,10 @@ import {
   BotanicalSprig,
   ClassicCrest,
   ClassicFiligreeDivider,
+  MidnightCelestialDivider,
+  MinimalEditorialRule,
+  TerracottaPaperRule,
+  TerracottaSunsetEmblem,
 } from "./theme-ornaments";
 
 type PublicInvitationRendererProps = {
@@ -68,10 +72,16 @@ export function PublicInvitationRenderer({
     ? `${invitation.couple.groom_name} & ${invitation.couple.bride_name}`
     : invitation.title;
   const sectionOrnament =
-    themeKey === "classic-elegance" ? (
+    themeKey === "modern-minimal" ? (
+      <MinimalEditorialRule className="invitation-section-ornament" />
+    ) : themeKey === "classic-elegance" ? (
       <ClassicFiligreeDivider className="invitation-section-ornament" />
     ) : themeKey === "botanical-romance" ? (
       <BotanicalSprig className="invitation-section-ornament" />
+    ) : themeKey === "terracotta-sunset" ? (
+      <TerracottaPaperRule className="invitation-section-ornament" />
+    ) : themeKey === "midnight-romance" ? (
+      <MidnightCelestialDivider className="invitation-section-ornament" />
     ) : undefined;
   const language = resolveInvitationLanguage(settings?.language);
   const t = getInvitationTranslations(language);
@@ -116,6 +126,9 @@ export function PublicInvitationRenderer({
           id="invitation-cover"
         >
           <div className="invitation-hero-copy">
+            {themeKey === "modern-minimal" && (
+              <MinimalEditorialRule className="invitation-hero-minimal-rule" />
+            )}
             {themeKey === "classic-elegance" && (
               <ClassicCrest
                 brideInitial={brideInitial}
@@ -125,6 +138,12 @@ export function PublicInvitationRenderer({
             )}
             {themeKey === "botanical-romance" && (
               <BotanicalSprig className="invitation-hero-sprig" />
+            )}
+            {themeKey === "terracotta-sunset" && (
+              <TerracottaSunsetEmblem className="invitation-hero-sprig" />
+            )}
+            {themeKey === "midnight-romance" && (
+              <MidnightCelestialDivider className="invitation-hero-divider" />
             )}
             <p className="invitation-eyebrow">
               {invitation.couple ? invitation.title : "Wedding invitation"}

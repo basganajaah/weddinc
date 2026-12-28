@@ -29,9 +29,9 @@ export function WatercolorVoyagePreview() {
       />
       <div className="mk-wv-copy">
         <p className="mk-wv-eyebrow">Wedding Invitation</p>
-        <p className="mk-wv-name">Aksa</p>
+        <p className="mk-wv-name">Sagara</p>
         <p className="mk-wv-amp">&amp;</p>
-        <p className="mk-wv-name">Nadira</p>
+        <p className="mk-wv-name">Ayudya</p>
         <p className="mk-wv-date">Saturday, 15 May 2027</p>
         <span className="mk-wv-envelope">
           <Image

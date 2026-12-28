@@ -9,7 +9,13 @@ const hexColorSchema = z.string().regex(/^#[\da-f]{6}$/i);
 
 export const THEME_TIERS = ["free", "custom"] as const;
 export const THEME_ENGINES = ["landing", "scene"] as const;
-export const LANDING_ORNAMENT_SETS = ["none", "classic", "botanical"] as const;
+export const LANDING_ORNAMENT_SETS = [
+  "none",
+  "classic",
+  "botanical",
+  "terracotta",
+  "midnight",
+] as const;
 export const SCENE_MANIFEST_STATUSES = ["stub", "ready"] as const;
 export const SCENE_IDS = [
   "cover",

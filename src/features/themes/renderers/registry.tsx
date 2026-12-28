@@ -18,6 +18,8 @@ type InvitationThemeRendererKey =
   | "modern-minimal"
   | "classic-elegance"
   | "botanical-romance"
+  | "terracotta-sunset"
+  | "midnight-romance"
   | "generic";
 
 type InvitationThemeStyle = CSSProperties & {
@@ -114,6 +116,26 @@ function BotanicalRomanceRenderer(props: InvitationThemeRendererProps) {
   );
 }
 
+function TerracottaSunsetRenderer(props: InvitationThemeRendererProps) {
+  return (
+    <ThemeFrame
+      {...props}
+      alignment={props.theme.configuration.layout?.alignment ?? "left"}
+      renderer="terracotta-sunset"
+    />
+  );
+}
+
+function MidnightRomanceRenderer(props: InvitationThemeRendererProps) {
+  return (
+    <ThemeFrame
+      {...props}
+      alignment={props.theme.configuration.layout?.alignment ?? "center"}
+      renderer="midnight-romance"
+    />
+  );
+}
+
 function GenericThemeRenderer(props: InvitationThemeRendererProps) {
   const alignment = props.theme.configuration.layout?.alignment ?? "center";
 
@@ -132,6 +154,8 @@ const rendererRegistry: Readonly<
   "modern-minimal": "modern-minimal",
   "classic-elegance": "classic-elegance",
   "botanical-romance": "botanical-romance",
+  "terracotta-sunset": "terracotta-sunset",
+  "midnight-romance": "midnight-romance",
 };
 
 export function resolveInvitationThemeRenderer(
@@ -150,6 +174,10 @@ export function InvitationThemeRenderer(
       return <ClassicEleganceRenderer {...props} />;
     case "botanical-romance":
       return <BotanicalRomanceRenderer {...props} />;
+    case "terracotta-sunset":
+      return <TerracottaSunsetRenderer {...props} />;
+    case "midnight-romance":
+      return <MidnightRomanceRenderer {...props} />;
     case "generic":
       return <GenericThemeRenderer {...props} />;
   }

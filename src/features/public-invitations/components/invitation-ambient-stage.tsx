@@ -7,7 +7,9 @@ import {
   BotanicalSprig,
   ClassicCrest,
   ClassicFiligreeDivider,
+  MidnightStarField,
   MinimalGeometricFrame,
+  TerracottaSunsetEmblem,
 } from "./theme-ornaments";
 
 type InvitationAmbientStageProps = {
@@ -15,6 +17,8 @@ type InvitationAmbientStageProps = {
     | "modern-minimal"
     | "classic-elegance"
     | "botanical-romance"
+    | "terracotta-sunset"
+    | "midnight-romance"
     | "generic";
   media: PublicInvitationMedia[];
   invitationTitle: string;
@@ -130,6 +134,12 @@ export function InvitationAmbientStage({
           {themeKey === "botanical-romance" && (
             <BotanicalSprig className="invitation-ambient-ornament invitation-ambient-ornament--botanical" />
           )}
+          {themeKey === "terracotta-sunset" && (
+            <TerracottaSunsetEmblem className="invitation-ambient-ornament invitation-ambient-ornament--terracotta" />
+          )}
+          {themeKey === "midnight-romance" && (
+            <MidnightStarField className="invitation-ambient-ornament invitation-ambient-ornament--midnight" />
+          )}
         </div>
       )}
 
@@ -137,6 +147,16 @@ export function InvitationAmbientStage({
         <div aria-hidden="true" className="invitation-ambient-botanical-accent">
           <BotanicalSprig />
         </div>
+      )}
+
+      {themeKey === "terracotta-sunset" && (
+        <div aria-hidden="true" className="invitation-ambient-terracotta-accent">
+          <TerracottaSunsetEmblem />
+        </div>
+      )}
+
+      {themeKey === "midnight-romance" && (
+        <div aria-hidden="true" className="invitation-ambient-midnight-glow" />
       )}
 
       {themeKey === "classic-elegance" && (
