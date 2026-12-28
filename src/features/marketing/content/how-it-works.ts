@@ -9,7 +9,7 @@ export const howItWorksSteps: readonly HowItWorksStep[] = [
     number: "01",
     title: "Choose a theme",
     description:
-      "Browse the collection and choose the feeling that fits you — a scroll-based invitation or the immersive Watercolor Voyage.",
+      "Browse the collection and choose the feeling that fits you — one of the scroll-based themes or the immersive Watercolor Voyage.",
   },
   {
     number: "02",

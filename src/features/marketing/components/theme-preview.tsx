@@ -5,14 +5,11 @@ import {
   ClassicFiligreeDivider,
   MinimalGeometricFrame,
 } from "@/features/public-invitations/components/theme-ornaments";
+import { WatercolorVoyagePreview } from "./watercolor-voyage-preview";
+import type { MarketingThemeSlug } from "../content/themes";
 
-export type LandingThemeSlug =
-  | "modern-minimal"
-  | "classic-elegance"
-  | "botanical-romance";
-
-type LandingInvitationPreviewProps = {
-  theme: LandingThemeSlug;
+type ThemePreviewProps = {
+  theme: MarketingThemeSlug;
 };
 
 /**
@@ -20,7 +17,7 @@ type LandingInvitationPreviewProps = {
  * theme, so the marketing preview matches the invitation's real look.
  */
 const PREVIEW_PALETTES: Record<
-  LandingThemeSlug,
+  Exclude<MarketingThemeSlug, "watercolor-voyage">,
   {
     background: string;
     surface: string;
@@ -60,14 +57,11 @@ const PREVIEW_PALETTES: Record<
   },
 };
 
-/**
- * Compact, non-interactive still life of a free landing theme built with the
- * real palettes, fonts and ornament components. Sample content only — this is
- * a marketing preview, not the live invitation renderer.
- */
-export function LandingInvitationPreview({
+function FreeThemeStillLife({
   theme,
-}: LandingInvitationPreviewProps) {
+}: {
+  theme: Exclude<MarketingThemeSlug, "watercolor-voyage">;
+}) {
   const palette = PREVIEW_PALETTES[theme];
   const style = {
     "--mk-pv-bg": palette.background,
@@ -81,12 +75,7 @@ export function LandingInvitationPreview({
   } as CSSProperties;
 
   return (
-    <div
-      aria-hidden="true"
-      className={`mk-pv mk-pv--${theme}`}
-      data-theme-preview
-      style={style}
-    >
+    <div aria-hidden="true" className={`mk-pv mk-pv--${theme}`} style={style}>
       {theme === "modern-minimal" && (
         <div className="mk-pv-minimal">
           <MinimalGeometricFrame className="mk-pv-minimal-frame" />
@@ -142,4 +131,22 @@ export function LandingInvitationPreview({
       )}
     </div>
   );
+}
+
+/**
+ * Non-interactive still life of any of Weddinc's four themes. Built with the
+ * real palettes, fonts and ornament components, or the Watercolor Voyage's
+ * source-controlled artwork. Sample content only — a marketing preview, not
+ * the live invitation renderer.
+ */
+export function ThemePreview({ theme }: ThemePreviewProps) {
+  if (theme === "watercolor-voyage") {
+    return (
+      <div aria-hidden="true" className="mk-tp mk-tp--watercolor-voyage">
+        <WatercolorVoyagePreview />
+      </div>
+    );
+  }
+
+  return <FreeThemeStillLife theme={theme} />;
 }

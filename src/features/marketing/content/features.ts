@@ -26,7 +26,7 @@ export const marketingFeatures: readonly MarketingFeature[] = [
     iconKey: "events",
     title: "Events, venues & countdown",
     description:
-      "List your ceremony, reception and more with times, venue details and map links — alongside a live countdown. Watercolor Voyage also adds calendar buttons.",
+      "List your ceremony, reception and more with times, venue details and map links — alongside a live countdown when enabled.",
   },
   {
     iconKey: "guest-links",
