@@ -7,6 +7,7 @@ import { invitationIdSchema } from "@/features/invitations/schemas/invitation-sc
 import { EventList } from "@/features/events/components/event-list";
 import { listInvitationEvents } from "@/features/events/services/events";
 import { OneTimeNotice } from "@/components/admin/one-time-notice";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type InvitationEventsPageProps = {
   params: Promise<{ id: string }>;
@@ -17,11 +18,13 @@ export default async function InvitationEventsPage({
   params,
   searchParams,
 }: InvitationEventsPageProps) {
-  const [{ id }, { supabase }, query] = await Promise.all([
+  const [{ id }, { supabase }, query, locale] = await Promise.all([
     params,
     requireAdmin(),
     searchParams,
+    getServerLocale(),
   ]);
+  const isEn = locale === "en";
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -43,9 +46,13 @@ export default async function InvitationEventsPage({
   const notice = Array.isArray(query.notice) ? query.notice[0] : query.notice;
   const successMessage =
     notice === "created"
-      ? "Event created."
+      ? isEn
+        ? "Event created."
+        : "Acara berhasil dibuat."
       : notice === "updated"
-        ? "Event updated."
+        ? isEn
+          ? "Event updated."
+          : "Acara berhasil diperbarui."
         : null;
 
   return (
@@ -55,22 +62,24 @@ export default async function InvitationEventsPage({
         href="/admin"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitations
+        {isEn ? "Back to invitations" : "Kembali ke daftar undangan"}
       </Link>
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-            Invitation management
+            {isEn ? "Invitation management" : "Manajemen undangan"}
           </p>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             id="invitation-events-title"
           >
-            Events
+            {isEn ? "Events" : "Acara"}
           </h1>
           {invitationTitle && (
-            <p className="text-muted-foreground">For {invitationTitle}</p>
+            <p className="text-muted-foreground">
+              {isEn ? `For ${invitationTitle}` : `Untuk ${invitationTitle}`}
+            </p>
           )}
         </div>
 
@@ -80,7 +89,7 @@ export default async function InvitationEventsPage({
             href={`/admin/invitations/${parsedId.data}/events/new`}
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
-            New event
+            {isEn ? "New event" : "Acara baru"}
           </Link>
         )}
       </header>
@@ -92,7 +101,9 @@ export default async function InvitationEventsPage({
           className="rounded-card border border-destructive/30 bg-surface p-6 text-sm text-destructive"
           role="alert"
         >
-          Events could not be loaded. Please try again.
+          {isEn
+            ? "Events could not be loaded. Please try again."
+            : "Daftar acara gagal dimuat. Silakan coba lagi."}
         </div>
       ) : (
         <EventList events={events} invitationId={parsedId.data} />

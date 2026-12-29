@@ -7,6 +7,7 @@ import { getInvitationForEdit } from "@/features/invitations/services/invitation
 import { GuestList } from "@/features/guests/components/guest-list";
 import { listInvitationGuests } from "@/features/guests/services/guests";
 import { OneTimeNotice } from "@/components/admin/one-time-notice";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type InvitationGuestsPageProps = {
   params: Promise<{ id: string }>;
@@ -17,11 +18,13 @@ export default async function InvitationGuestsPage({
   params,
   searchParams,
 }: InvitationGuestsPageProps) {
-  const [{ id }, { supabase }, query] = await Promise.all([
+  const [{ id }, { supabase }, query, locale] = await Promise.all([
     params,
     requireAdmin(),
     searchParams,
+    getServerLocale(),
   ]);
+  const isEn = locale === "en";
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -41,9 +44,13 @@ export default async function InvitationGuestsPage({
   const notice = Array.isArray(query.notice) ? query.notice[0] : query.notice;
   const successMessage =
     notice === "created"
-      ? "Guest created."
+      ? isEn
+        ? "Guest created."
+        : "Tamu berhasil ditambahkan."
       : notice === "updated"
-        ? "Guest updated."
+        ? isEn
+          ? "Guest updated."
+          : "Data tamu berhasil diperbarui."
         : null;
 
   return (
@@ -53,23 +60,25 @@ export default async function InvitationGuestsPage({
         href="/admin"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitations
+        {isEn ? "Back to invitations" : "Kembali ke daftar undangan"}
       </Link>
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-            Invitation management
+            {isEn ? "Invitation management" : "Manajemen undangan"}
           </p>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             id="invitation-guests-title"
           >
-            Guests
+            {isEn ? "Guests" : "Daftar Tamu"}
           </h1>
           {invitation.status === "found" && (
             <p className="text-muted-foreground">
-              For {invitation.invitation.title}
+              {isEn
+                ? `For ${invitation.invitation.title}`
+                : `Untuk ${invitation.invitation.title}`}
             </p>
           )}
         </div>
@@ -80,7 +89,7 @@ export default async function InvitationGuestsPage({
             href={`/admin/invitations/${parsedId.data}/guests/new`}
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
-            Add guest
+            {isEn ? "Add guest" : "Tambah tamu"}
           </Link>
         )}
       </header>
@@ -92,7 +101,9 @@ export default async function InvitationGuestsPage({
           className="rounded-card border border-destructive/30 bg-surface p-6 text-sm text-destructive"
           role="alert"
         >
-          Guests could not be loaded. Please try again.
+          {isEn
+            ? "Guests could not be loaded. Please try again."
+            : "Daftar tamu gagal dimuat. Silakan coba lagi."}
         </div>
       ) : (
         <GuestList guests={guests} invitationId={parsedId.data} />

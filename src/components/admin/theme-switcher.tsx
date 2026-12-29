@@ -3,6 +3,8 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@teispace/next-themes";
 import { useSyncExternalStore } from "react";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { useAppLocale } from "@/lib/i18n/locale-provider";
 import { AdminSelect, type AdminSelectOption } from "./admin-select";
 
 const subscribe = (onStoreChange: () => void) => {
@@ -12,13 +14,9 @@ const subscribe = (onStoreChange: () => void) => {
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-const themeOptions: readonly AdminSelectOption[] = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
-];
-
 export function ThemeSwitcher() {
+  const { locale } = useAppLocale();
+  const t = getAdminTranslations(locale);
   const { setTheme, theme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
@@ -27,19 +25,25 @@ export function ThemeSwitcher() {
   );
   const selectedTheme = mounted && isTheme(theme) ? theme : "light";
 
+  const themeOptions: readonly AdminSelectOption[] = [
+    { value: "light", label: t.header.themeLight, Icon: Sun },
+    { value: "dark", label: t.header.themeDark, Icon: Moon },
+    { value: "system", label: t.header.themeSystem, Icon: Monitor },
+  ];
+
   return (
     <AdminSelect
       compact
       disabled={!mounted}
       id="admin-theme-menu"
-      label="Appearance"
+      label={t.header.appearance}
       onValueChange={(value) => {
         if (value === "light" || value === "dark" || value === "system") {
           setTheme(value);
         }
       }}
       options={themeOptions}
-      triggerLabel="Appearance"
+      triggerLabel={t.header.appearance}
       value={selectedTheme}
     />
   );

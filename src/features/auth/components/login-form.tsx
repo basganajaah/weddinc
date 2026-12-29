@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AdminFormField } from "@/components/admin/admin-form-field";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { useAppLocale } from "@/lib/i18n/locale-provider";
 import { loginAction } from "../actions";
 import type { AuthActionState } from "../types";
 
@@ -13,6 +15,8 @@ const initialState: AuthActionState = {
 };
 
 export function LoginForm() {
+  const { locale } = useAppLocale();
+  const t = getAdminTranslations(locale);
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -29,14 +33,14 @@ export function LoginForm() {
 
   const emailError = emailTouched
     ? !email.trim()
-      ? "Email is required."
+      ? t.login.emailRequired
       : !emailIsValid
-        ? "Please enter a valid email address."
+        ? t.login.emailInvalid
         : null
     : null;
 
   const passwordError =
-    passwordTouched && password.length === 0 ? "Password is required." : null;
+    passwordTouched && password.length === 0 ? t.login.passwordRequired : null;
 
   const showServerError =
     state.status === "error" &&
@@ -93,7 +97,7 @@ export function LoginForm() {
       <AdminFormField
         error={emailError ?? undefined}
         id="email"
-        label="Email address"
+        label={t.login.emailLabel}
         required
       >
         <input
@@ -119,7 +123,7 @@ export function LoginForm() {
       <AdminFormField
         error={passwordError ?? undefined}
         id="password"
-        label="Password"
+        label={t.login.passwordLabel}
         required
       >
         <div className="relative">
@@ -143,7 +147,9 @@ export function LoginForm() {
           />
 
           <button
-            aria-label={passwordVisible ? "Hide password" : "Show password"}
+            aria-label={
+              passwordVisible ? t.login.hidePassword : t.login.showPassword
+            }
             aria-pressed={passwordVisible}
             className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-interactive-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isPending || state.status === "success"}
@@ -169,7 +175,7 @@ export function LoginForm() {
         }
         type="submit"
       >
-        {isPending ? "Signing in..." : "Sign in"}
+        {isPending ? t.login.signingIn : t.login.signIn}
       </button>
     </form>
   );

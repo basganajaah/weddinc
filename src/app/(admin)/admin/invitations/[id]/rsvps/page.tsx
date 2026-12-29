@@ -6,6 +6,7 @@ import { invitationIdSchema } from "@/features/invitations/schemas/invitation-sc
 import { getInvitationForEdit } from "@/features/invitations/services/invitations";
 import { RsvpList } from "@/features/rsvps/components/rsvp-list";
 import { listInvitationRsvps } from "@/features/rsvps/services/rsvps";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type InvitationRsvpsPageProps = {
   params: Promise<{ id: string }>;
@@ -14,7 +15,12 @@ type InvitationRsvpsPageProps = {
 export default async function InvitationRsvpsPage({
   params,
 }: InvitationRsvpsPageProps) {
-  const [{ id }, { supabase }] = await Promise.all([params, requireAdmin()]);
+  const [{ id }, { supabase }, locale] = await Promise.all([
+    params,
+    requireAdmin(),
+    getServerLocale(),
+  ]);
+  const isEn = locale === "en";
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -39,23 +45,25 @@ export default async function InvitationRsvpsPage({
         href="/admin"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitations
+        {isEn ? "Back to invitations" : "Kembali ke daftar undangan"}
       </Link>
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-            Invitation management
+            {isEn ? "Invitation management" : "Manajemen undangan"}
           </p>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             id="invitation-rsvps-title"
           >
-            RSVP responses
+            {isEn ? "RSVP responses" : "Respons RSVP"}
           </h1>
           {invitation.status === "found" && (
             <p className="text-muted-foreground">
-              For {invitation.invitation.title}
+              {isEn
+                ? `For ${invitation.invitation.title}`
+                : `Untuk ${invitation.invitation.title}`}
             </p>
           )}
         </div>
@@ -66,7 +74,7 @@ export default async function InvitationRsvpsPage({
             href={`/admin/invitations/${parsedId.data}/guests`}
           >
             <Users aria-hidden="true" className="h-4 w-4" />
-            Manage guests
+            {isEn ? "Manage guests" : "Kelola tamu"}
           </Link>
         )}
       </header>

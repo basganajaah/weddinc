@@ -1,28 +1,34 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { NAV_LINKS } from "../content/site";
+import { ArrowUp, ArrowUpRight, MessageCircle } from "lucide-react";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import type { AppLocale } from "@/lib/i18n/locale";
+import { getNavLinks, getSiteCopy } from "../content/site";
+import { getMarketingThemes } from "../content/themes";
 import type { ContactConfig } from "../content/contact";
 import { MarketingLogo } from "./marketing-logo";
 import { MobileNav } from "./mobile-nav";
 
 type LandingHeaderProps = {
   contact: ContactConfig;
+  locale: AppLocale;
 };
 
-export function LandingHeader({ contact }: LandingHeaderProps) {
+export function LandingHeader({ contact, locale }: LandingHeaderProps) {
   const isWhatsApp = Boolean(contact.whatsappUrl);
   const ctaHref = contact.whatsappUrl ?? "#contact";
+  const navLinks = getNavLinks(locale);
+  const site = getSiteCopy(locale);
 
   return (
     <header className="mk-header">
       <div className="mk-container mk-header-inner">
-        <a aria-label="Weddinc — back to top" className="mk-brand" href="#top">
+        <a aria-label={site.backToTopAria} className="mk-brand" href="#top">
           <MarketingLogo />
         </a>
 
-        <nav aria-label="Primary" className="mk-nav">
+        <nav aria-label={locale === "en" ? "Primary" : "Navigasi utama"} className="mk-nav">
           <ul className="mk-nav-list">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <li key={link.href}>
                 <a className="mk-nav-link" href={link.href}>
                   {link.label}
@@ -33,11 +39,12 @@ export function LandingHeader({ contact }: LandingHeaderProps) {
         </nav>
 
         <div className="mk-header-actions">
+          <LanguageSwitcher className="mk-header-lang" variant="marketing" />
           <Link
             className="mk-button mk-button--ghost mk-button--small mk-header-login"
             href="/admin/login"
           >
-            Login
+            {site.login}
           </Link>
           <a
             className="mk-button mk-button--primary mk-button--small mk-header-cta"
@@ -45,12 +52,17 @@ export function LandingHeader({ contact }: LandingHeaderProps) {
             rel={isWhatsApp ? "noopener noreferrer" : undefined}
             target={isWhatsApp ? "_blank" : undefined}
           >
-            Request an Invitation
+            {site.requestInvitation}
           </a>
           <MobileNav
+            adminLoginLabel={site.adminLogin}
+            closeMenuLabel={site.closeNavAria}
             ctaHref={ctaHref}
             ctaIsExternal={isWhatsApp}
-            links={NAV_LINKS}
+            ctaLabel={site.requestInvitation}
+            languageLabel={site.languageLabel}
+            links={navLinks}
+            openMenuLabel={site.openNavAria}
           />
         </div>
       </div>
@@ -60,54 +72,158 @@ export function LandingHeader({ contact }: LandingHeaderProps) {
 
 type LandingFooterProps = {
   contact: ContactConfig;
+  locale: AppLocale;
 };
 
-export function LandingFooter({ contact }: LandingFooterProps) {
+export function LandingFooter({ contact, locale }: LandingFooterProps) {
   const year = new Date().getFullYear();
   const isWhatsApp = Boolean(contact.whatsappUrl);
+  const navLinks = getNavLinks(locale);
+  const themes = getMarketingThemes(locale);
+  const isEn = locale === "en";
 
   return (
     <footer className="mk-footer">
-      <div className="mk-container mk-footer-inner">
-        <div className="mk-footer-brand">
-          <MarketingLogo variant="light" />
-          <p className="mk-footer-tagline">
-            Elegant digital wedding invitations for every guest, on every
-            screen.
-          </p>
-        </div>
+      <div aria-hidden="true" className="mk-footer-glow" />
 
-        <nav aria-label="Footer" className="mk-footer-nav">
-          <p className="mk-footer-heading">Explore</p>
-          <ul className="mk-footer-list">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a className="mk-footer-link" href={link.href}>
-                  {link.label}
+      <div className="mk-container mk-footer-shell">
+        <div className="mk-footer-grid">
+          <div className="mk-footer-brand">
+            <MarketingLogo variant="light" />
+            <p className="mk-footer-tagline">
+              {isEn
+                ? "Curated digital wedding stationery — from quiet scroll-based editions to an immersive scene-by-scene journey, tailored personally for every couple."
+                : "Undangan pernikahan digital terkurasi — dari edisi berbasis scroll yang tenang hingga perjalanan antar-scene yang imersif, disiapkan secara personal untuk setiap pasangan."}
+            </p>
+            {contact.whatsappUrl && (
+              <a
+                className="mk-footer-concierge"
+                href={contact.whatsappUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <MessageCircle aria-hidden="true" size={14} />
+                <span>
+                  {isEn ? "WhatsApp Concierge" : "Konsultasi WhatsApp"}
+                </span>
+                <ArrowUpRight aria-hidden="true" size={13} />
+              </a>
+            )}
+          </div>
+
+          <nav
+            aria-label={isEn ? "Theme demos" : "Demo tema"}
+            className="mk-footer-col"
+          >
+            <p className="mk-footer-heading">
+              {isEn ? "Collection" : "Koleksi Tema"}
+            </p>
+            <ul className="mk-footer-list">
+              {themes.map((theme) => (
+                <li key={theme.slug}>
+                  {theme.liveUrl ? (
+                    <Link className="mk-footer-link" href={theme.liveUrl}>
+                      <span>{theme.displayName}</span>
+                      {theme.engine === "scene" && (
+                        <span className="mk-footer-tag">Scene</span>
+                      )}
+                    </Link>
+                  ) : (
+                    <a className="mk-footer-link" href="#themes">
+                      <span>{theme.displayName}</span>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav
+            aria-label={isEn ? "Footer navigation" : "Navigasi footer"}
+            className="mk-footer-col"
+          >
+            <p className="mk-footer-heading">
+              {isEn ? "Navigation" : "Navigasi"}
+            </p>
+            <ul className="mk-footer-list">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a className="mk-footer-link" href={link.href}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a className="mk-footer-link" href="#how-it-works">
+                  {isEn ? "How it works" : "Cara kerja"}
                 </a>
               </li>
-            ))}
-            <li>
-              <a
-                className="mk-footer-link"
-                href={contact.whatsappUrl ?? "#contact"}
-                rel={isWhatsApp ? "noopener noreferrer" : undefined}
-                target={isWhatsApp ? "_blank" : undefined}
-              >
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
+              <li>
+                <a
+                  className="mk-footer-link"
+                  href={contact.whatsappUrl ?? "#contact"}
+                  rel={isWhatsApp ? "noopener noreferrer" : undefined}
+                  target={isWhatsApp ? "_blank" : undefined}
+                >
+                  {isEn ? "Order via WhatsApp" : "Pesan via WhatsApp"}
+                  {isWhatsApp && <ArrowUpRight aria-hidden="true" size={12} />}
+                </a>
+              </li>
+            </ul>
+          </nav>
 
-        <div className="mk-footer-meta">
-          <Link className="mk-footer-link mk-footer-admin" href="/admin/login">
-            Admin sign in
-            <ArrowUpRight aria-hidden="true" size={12} />
-          </Link>
+          <div className="mk-footer-col">
+            <p className="mk-footer-heading">
+              {isEn ? "Studio Notes" : "Catatan Studio"}
+            </p>
+            <dl className="mk-footer-notes">
+              <div>
+                <dt>{isEn ? "Languages" : "Bahasa"}</dt>
+                <dd>
+                  {isEn
+                    ? "English & Bahasa Indonesia"
+                    : "Bahasa Indonesia & Inggris"}
+                </dd>
+              </div>
+              <div>
+                <dt>{isEn ? "Formats" : "Format"}</dt>
+                <dd>Scroll Landing &amp; Scene Experience</dd>
+              </div>
+              <div>
+                <dt>{isEn ? "Delivery" : "Pengiriman"}</dt>
+                <dd>
+                  {isEn
+                    ? "Personal guest links, mobile & desktop"
+                    : "Tautan tamu personal, ponsel & desktop"}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div aria-hidden="true" className="mk-footer-wordmark-wrap">
+          <span className="mk-footer-wordmark">Weddinc</span>
+        </div>
+
+        <div className="mk-footer-bottom">
           <p className="mk-footer-copy">
-            &copy; {year} Weddinc. All rights reserved.
+            &copy; {year} Weddinc.{" "}
+            {isEn
+              ? "Crafted for modern celebrations."
+              : "Dirancang untuk perayaan modern."}
           </p>
+
+          <div className="mk-footer-bottom-links">
+            <Link className="mk-footer-subtle-link" href="/admin/login">
+              {isEn ? "Admin sign in" : "Masuk admin"}
+              <ArrowUpRight aria-hidden="true" size={12} />
+            </Link>
+            <span aria-hidden="true" className="mk-footer-sep" />
+            <a className="mk-footer-subtle-link" href="#top">
+              {isEn ? "Back to top" : "Kembali ke atas"}
+              <ArrowUp aria-hidden="true" size={12} />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

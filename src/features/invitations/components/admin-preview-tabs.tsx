@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Monitor, Smartphone } from "lucide-react";
+import { useAppLocale } from "@/lib/i18n/locale-provider";
 
 type PreviewTab = "desktop" | "mobile";
 
@@ -16,6 +17,8 @@ export function AdminPreviewTabs({
   invitationTitle,
   desktopPreview,
 }: AdminPreviewTabsProps) {
+  const { locale } = useAppLocale();
+  const isEn = locale === "en";
   const [activeTab, setActiveTab] = useState<PreviewTab>("desktop");
   const [hasLoadedMobile, setHasLoadedMobile] = useState(false);
 
@@ -57,7 +60,7 @@ export function AdminPreviewTabs({
             type="button"
           >
             <Monitor aria-hidden="true" className="h-4 w-4" />
-            <span>Desktop Preview</span>
+            <span>{isEn ? "Desktop Preview" : "Pratinjau Desktop"}</span>
           </button>
 
           <button
@@ -76,14 +79,18 @@ export function AdminPreviewTabs({
             type="button"
           >
             <Smartphone aria-hidden="true" className="h-4 w-4" />
-            <span>Mobile Preview</span>
+            <span>{isEn ? "Mobile Preview" : "Pratinjau Ponsel"}</span>
           </button>
         </div>
 
         <p className="text-xs text-muted-foreground">
           {activeTab === "desktop"
-            ? "Desktop split-screen layout with sticky visual stage and scrollable details."
-            : "390 × 844 mobile viewport rendering native responsive styles."}
+            ? isEn
+              ? "Desktop split-screen layout with sticky visual stage and scrollable details."
+              : "Tampilan layar terpisah desktop dengan panel visual tetap dan detail yang dapat digulir."
+            : isEn
+              ? "390 × 844 mobile viewport rendering native responsive styles."
+              : "Viewport ponsel 390 × 844 dengan tata letak responsif asli."}
         </p>
       </div>
 

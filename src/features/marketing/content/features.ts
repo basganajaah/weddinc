@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/lib/i18n/locale";
+
 export type MarketingFeature = {
   iconKey: FeatureIconKey;
   title: string;
@@ -15,7 +17,7 @@ export type FeatureIconKey =
   | "gift"
   | "language";
 
-export const marketingFeatures: readonly MarketingFeature[] = [
+const FEATURES_EN: readonly MarketingFeature[] = [
   {
     iconKey: "couple",
     title: "Couple & family details",
@@ -71,3 +73,68 @@ export const marketingFeatures: readonly MarketingFeature[] = [
       "Present your invitation in English or Bahasa Indonesia for every guest.",
   },
 ];
+
+const FEATURES_ID: readonly MarketingFeature[] = [
+  {
+    iconKey: "couple",
+    title: "Profil mempelai & keluarga",
+    description:
+      "Nama mempelai, nama orang tua, perkenalan singkat, serta tautan media sosial opsional untuk masing-masing.",
+  },
+  {
+    iconKey: "events",
+    title: "Rangkaian acara, lokasi & hitung mundur",
+    description:
+      "Tampilkan akad, resepsi, dan acara lain lengkap dengan waktu, lokasi, tautan peta, serta hitung mundur otomatis.",
+  },
+  {
+    iconKey: "guest-links",
+    title: "Tautan tamu personal",
+    description:
+      "Setiap tamu dapat menerima tautan khusus yang menyapa mereka langsung dengan namanya.",
+  },
+  {
+    iconKey: "rsvp",
+    title: "Konfirmasi kehadiran (RSVP)",
+    description:
+      "Tamu mengonfirmasi kehadiran, mengisi jumlah tamu, dan dapat memperbarui jawabannya melalui tautan personal.",
+  },
+  {
+    iconKey: "wishes",
+    title: "Ucapan & doa dengan moderasi",
+    description:
+      "Tamu dapat mengirim doa restu, dan Anda menentukan ucapan mana saja yang tampil di undangan.",
+  },
+  {
+    iconKey: "gallery",
+    title: "Galeri foto",
+    description:
+      "Tampilkan momen terbaik Anda dalam galeri foto yang tertata rapi untuk tampilan ponsel maupun desktop.",
+  },
+  {
+    iconKey: "music",
+    title: "Musik latar",
+    description:
+      "Hidupkan suasana undangan dengan lagu pilihan, lengkap dengan judul lagu, penyanyi, dan potongan lirik.",
+  },
+  {
+    iconKey: "gift",
+    title: "Informasi hadiah pernikahan",
+    description:
+      "Bagikan detail rekening dalam kartu hadiah elegan dengan tombol salin nomor rekening sekali ketuk.",
+  },
+  {
+    iconKey: "language",
+    title: "Bahasa Indonesia & Inggris",
+    description:
+      "Sajikan undangan Anda dalam Bahasa Indonesia maupun Bahasa Inggris sesuai kebutuhan tamu.",
+  },
+];
+
+export function getMarketingFeatures(
+  locale: AppLocale,
+): readonly MarketingFeature[] {
+  return locale === "en" ? FEATURES_EN : FEATURES_ID;
+}
+
+export const marketingFeatures: readonly MarketingFeature[] = FEATURES_ID;

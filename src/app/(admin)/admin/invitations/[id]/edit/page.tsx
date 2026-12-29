@@ -30,6 +30,8 @@ import { getInvitationContentForEdit } from "@/features/invitations/services/inv
 import { getInvitationForEdit } from "@/features/invitations/services/invitations";
 import { evaluateInvitationPublishReadiness } from "@/features/invitations/services/publication-readiness";
 import { listInvitationThemeOptions } from "@/features/themes/services/themes";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type EditInvitationPageProps = {
   params: Promise<{ id: string }>;
@@ -40,11 +42,14 @@ export default async function EditInvitationPage({
   params,
   searchParams,
 }: EditInvitationPageProps) {
-  const [{ id }, { supabase }, query] = await Promise.all([
+  const [{ id }, { supabase }, query, locale] = await Promise.all([
     params,
     requireAdmin(),
     searchParams,
+    getServerLocale(),
   ]);
+  const isEn = locale === "en";
+  const t = getAdminTranslations(locale);
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -107,18 +112,35 @@ export default async function EditInvitationPage({
   const publishAction = publishInvitationAction.bind(null, invitation.id);
   const unpublishAction = unpublishInvitationAction.bind(null, invitation.id);
   const notice = Array.isArray(query.notice) ? query.notice[0] : query.notice;
-  const noticeMessages: Record<string, string> = {
-    "couple-saved": "Couple details saved.",
-    "settings-saved": "Invitation settings saved.",
-    published: "Invitation published.",
-    unpublished: "Invitation unpublished.",
-    "not-ready": "Complete the required invitation details before publishing.",
-    archived: "Archived invitations cannot be published or unpublished.",
-    "status-changed": "The invitation status changed. Review it and try again.",
-    "publication-error":
-      "Unable to update publication status. Please try again.",
-    updated: "Invitation updated.",
-  };
+  const noticeMessages: Record<string, string> = isEn
+    ? {
+        "couple-saved": "Couple details saved.",
+        "settings-saved": "Invitation settings saved.",
+        published: "Invitation published.",
+        unpublished: "Invitation unpublished.",
+        "not-ready":
+          "Complete the required invitation details before publishing.",
+        archived: "Archived invitations cannot be published or unpublished.",
+        "status-changed":
+          "The invitation status changed. Review it and try again.",
+        "publication-error":
+          "Unable to update publication status. Please try again.",
+        updated: "Invitation updated.",
+      }
+    : {
+        "couple-saved": "Data mempelai berhasil disimpan.",
+        "settings-saved": "Pengaturan undangan berhasil disimpan.",
+        published: "Undangan berhasil diterbitkan.",
+        unpublished: "Publikasi undangan berhasil dibatalkan.",
+        "not-ready":
+          "Lengkapi data undangan yang wajib diisi sebelum menerbitkan.",
+        archived: "Undangan yang diarsipkan tidak dapat diterbitkan atau dibatalkan.",
+        "status-changed":
+          "Status undangan berubah. Periksa kembali lalu coba lagi.",
+        "publication-error":
+          "Gagal memperbarui status publikasi. Silakan coba lagi.",
+        updated: "Undangan berhasil diperbarui.",
+      };
   const successMessage = notice ? (noticeMessages[notice] ?? null) : null;
   const themes = themeResult.status === "success" ? themeResult.themes : [];
   const selectedTheme = invitation.theme_id
@@ -149,10 +171,16 @@ export default async function EditInvitationPage({
     giftInformation: content.settings.giftInformation,
   };
   const readinessItems = [
-    { label: "Invitation title and URL", ready: invitationReady },
-    { label: "Complete couple details", ready: readiness.coupleComplete },
     {
-      label: "Active invitation theme",
+      label: isEn ? "Invitation title and URL" : "Judul dan tautan undangan",
+      ready: invitationReady,
+    },
+    {
+      label: isEn ? "Complete couple details" : "Data mempelai lengkap",
+      ready: readiness.coupleComplete,
+    },
+    {
+      label: isEn ? "Active invitation theme" : "Tema undangan aktif",
       ready: themeResult.status === "success" && readiness.activeTheme,
       failedToLoad: themeResult.status === "error",
     },
@@ -166,28 +194,29 @@ export default async function EditInvitationPage({
           href="/admin"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          Back to invitations
+          {isEn ? "Back to invitations" : "Kembali ke daftar undangan"}
         </Link>
 
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              Invitation management
+              {isEn ? "Invitation management" : "Manajemen undangan"}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <h1
                 className="text-3xl font-semibold tracking-tight"
                 id="edit-invitation-title"
               >
-                Edit invitation
+                {t.subpages.editInvitationTitle}
               </h1>
-              <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium capitalize text-muted-foreground">
-                {invitation.status}
+              <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                {t.common.status[invitation.status]}
               </span>
             </div>
             <p className="max-w-2xl text-muted-foreground">
-              Manage the saved wedding details, preview the invitation, and
-              control public access.
+              {isEn
+                ? "Manage the saved wedding details, preview the invitation, and control public access."
+                : "Kelola detail pernikahan tersimpan, pratinjau undangan, dan atur akses publik."}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -196,14 +225,14 @@ export default async function EditInvitationPage({
               href={`/admin/invitations/${invitation.id}/preview`}
             >
               <Eye aria-hidden="true" className="h-4 w-4" />
-              Preview invitation
+              {isEn ? "Preview invitation" : "Pratinjau undangan"}
             </Link>
             <Link
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
               href={`/admin/invitations/${invitation.id}/media`}
             >
               <ImageIcon aria-hidden="true" className="h-4 w-4" />
-              Manage photos
+              {isEn ? "Manage photos" : "Kelola foto"}
             </Link>
           </div>
         </header>
@@ -227,11 +256,12 @@ export default async function EditInvitationPage({
       <section aria-labelledby="couple-details-heading" className="space-y-4">
         <header className="space-y-2">
           <h2 className="text-2xl font-semibold" id="couple-details-heading">
-            Couple details
+            {isEn ? "Couple details" : "Data mempelai"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Add the couple information shown on the invitation. Both names are
-            required to publish.
+            {isEn
+              ? "Add the couple information shown on the invitation. Both names are required to publish."
+              : "Lengkapi informasi mempelai yang ditampilkan pada undangan. Kedua nama wajib diisi untuk publikasi."}
           </p>
         </header>
         <CoupleForm
@@ -251,10 +281,12 @@ export default async function EditInvitationPage({
             className="text-2xl font-semibold"
             id="invitation-settings-heading"
           >
-            Invitation settings
+            {isEn ? "Invitation settings" : "Pengaturan undangan"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Choose which existing invitation sections are enabled.
+            {isEn
+              ? "Choose which existing invitation sections are enabled."
+              : "Pilih bagian undangan mana saja yang ingin diaktifkan."}
           </p>
         </header>
         <InvitationSettingsForm
@@ -268,12 +300,16 @@ export default async function EditInvitationPage({
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold" id="wedding-events-heading">
-              Wedding events
+              {isEn ? "Wedding events" : "Rangkaian acara"}
             </h2>
             <p className="text-sm text-muted-foreground">
               {content.events.length === 0
-                ? "No events have been added. Events are optional for publication in the current schema."
-                : `${content.events.length} ${content.events.length === 1 ? "event is" : "events are"} saved for this invitation.`}
+                ? isEn
+                  ? "No events have been added. Events are optional for publication in the current schema."
+                  : "Belum ada acara ditambahkan. Acara bersifat opsional untuk publikasi."
+                : isEn
+                  ? `${content.events.length} ${content.events.length === 1 ? "event is" : "events are"} saved for this invitation.`
+                  : `${content.events.length} acara tersimpan untuk undangan ini.`}
             </p>
           </div>
           <Link
@@ -281,7 +317,7 @@ export default async function EditInvitationPage({
             href={`/admin/invitations/${invitation.id}/events`}
           >
             <CalendarDays aria-hidden="true" className="h-4 w-4" />
-            Manage events
+            {isEn ? "Manage events" : "Kelola acara"}
           </Link>
         </header>
 
@@ -300,7 +336,9 @@ export default async function EditInvitationPage({
             ))}
             {content.events.length > 3 && (
               <li className="px-5 py-4 text-sm text-muted-foreground">
-                {content.events.length - 3} more events
+                {isEn
+                  ? `${content.events.length - 3} more events`
+                  : `${content.events.length - 3} acara lainnya`}
               </li>
             )}
           </ul>
@@ -313,11 +351,12 @@ export default async function EditInvitationPage({
       >
         <header className="space-y-2">
           <h2 className="text-2xl font-semibold" id="publish-readiness-heading">
-            Publish readiness
+            {isEn ? "Publish readiness" : "Kesiapan publikasi"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Confirm the required invitation details before making this page
-            public.
+            {isEn
+              ? "Confirm the required invitation details before making this page public."
+              : "Pastikan seluruh data wajib lengkap sebelum undangan dibuka untuk publik."}
           </p>
         </header>
 
@@ -326,8 +365,9 @@ export default async function EditInvitationPage({
             className="rounded-control border border-destructive/30 bg-surface-muted px-4 py-3 text-sm text-destructive"
             role="alert"
           >
-            Theme availability could not be verified. Try again before
-            publishing.
+            {isEn
+              ? "Theme availability could not be verified. Try again before publishing."
+              : "Ketersediaan tema gagal diverifikasi. Coba lagi sebelum menerbitkan."}
           </p>
         )}
 
@@ -353,10 +393,16 @@ export default async function EditInvitationPage({
               <span>{item.label}</span>
               <span className="ml-auto text-muted-foreground">
                 {item.failedToLoad
-                  ? "Could not verify"
+                  ? isEn
+                    ? "Could not verify"
+                    : "Gagal diverifikasi"
                   : item.ready
-                    ? "Ready"
-                    : "Required"}
+                    ? isEn
+                      ? "Ready"
+                      : "Siap"
+                    : isEn
+                      ? "Required"
+                      : "Wajib"}
               </span>
             </li>
           ))}
@@ -365,20 +411,34 @@ export default async function EditInvitationPage({
               aria-hidden="true"
               className="h-4 w-4 shrink-0 text-muted-foreground"
             />
-            <span>At least one wedding event</span>
-            <span className="ml-auto text-muted-foreground">Optional</span>
+            <span>
+              {isEn
+                ? "At least one wedding event"
+                : "Minimal satu acara pernikahan"}
+            </span>
+            <span className="ml-auto text-muted-foreground">
+              {isEn ? "Optional" : "Opsional"}
+            </span>
           </li>
         </ul>
 
         <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
             {invitation.status === "published"
-              ? "This invitation is currently public."
+              ? isEn
+                ? "This invitation is currently public."
+                : "Undangan ini sedang aktif untuk publik."
               : invitation.status === "archived"
-                ? "This invitation is archived."
+                ? isEn
+                  ? "This invitation is archived."
+                  : "Undangan ini diarsipkan."
                 : canPublish
-                  ? "All required checks are complete."
-                  : "Complete the required checks to publish."}
+                  ? isEn
+                    ? "All required checks are complete."
+                    : "Semua syarat wajib sudah terpenuhi."
+                  : isEn
+                    ? "Complete the required checks to publish."
+                    : "Lengkapi syarat wajib untuk menerbitkan."}
           </p>
           <PublicationControls
             canPublish={canPublish}

@@ -7,6 +7,8 @@ import { AdminPreviewTabs } from "@/features/invitations/components/admin-previe
 import { invitationIdSchema } from "@/features/invitations/schemas/invitation-schema";
 import { getAdminInvitationPreview } from "@/features/invitations/services/invitation-preview";
 import { InvitationExperience } from "@/features/themes/engines/invitation-experience";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type InvitationPreviewPageProps = {
   params: Promise<{ id: string }>;
@@ -15,7 +17,13 @@ type InvitationPreviewPageProps = {
 export default async function InvitationPreviewPage({
   params,
 }: InvitationPreviewPageProps) {
-  const [{ id }, { supabase }] = await Promise.all([params, requireAdmin()]);
+  const [{ id }, { supabase }, locale] = await Promise.all([
+    params,
+    requireAdmin(),
+    getServerLocale(),
+  ]);
+  const isEn = locale === "en";
+  const t = getAdminTranslations(locale);
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -59,9 +67,7 @@ export default async function InvitationPreviewPage({
     );
   }
 
-  const statusLabel =
-    result.invitationStatus[0].toUpperCase() +
-    result.invitationStatus.slice(1);
+  const statusLabel = t.common.status[result.invitationStatus];
   const { rsvpContent, wishesContent } = buildAdminPreviewSlots(
     result.invitation,
   );
@@ -73,22 +79,23 @@ export default async function InvitationPreviewPage({
         href={`/admin/invitations/${parsedId.data}/edit`}
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitation
+        {isEn ? "Back to invitation" : "Kembali ke undangan"}
       </Link>
 
       <div className="rounded-card border border-primary/30 bg-surface p-5 shadow-panel">
         <div className="flex flex-wrap items-center gap-2">
           <Eye aria-hidden="true" className="h-4 w-4 text-primary" />
           <h1 className="font-semibold" id="invitation-preview-title">
-            Admin preview
+            {isEn ? "Admin preview" : "Pratinjau admin"}
           </h1>
-          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground">
+          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             {statusLabel}
           </span>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          This preview uses saved invitation data and is visible only to
-          administrators. Public access follows the invitation status above.
+          {isEn
+            ? "This preview uses saved invitation data and is visible only to administrators. Public access follows the invitation status above."
+            : "Pratinjau ini menggunakan data undangan tersimpan dan hanya terlihat oleh admin. Akses publik mengikuti status undangan di atas."}
         </p>
       </div>
 

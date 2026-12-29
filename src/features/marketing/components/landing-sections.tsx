@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import type { AppLocale } from "@/lib/i18n/locale";
 import type { ContactConfig, OrderExperienceOption } from "../content/contact";
 import {
   buildOrderWhatsAppMessage,
   buildWhatsAppUrl,
 } from "../content/contact";
-import { PRICING_TIERS } from "../content/pricing";
-import { marketingThemes } from "../content/themes";
+import { getPricingTiers } from "../content/pricing";
+import { getMarketingThemes } from "../content/themes";
 import type { MarketingTheme } from "../content/themes";
-import { marketingFeatures } from "../content/features";
+import { getMarketingFeatures } from "../content/features";
 import type { FeatureIconKey } from "../content/features";
-import { howItWorksSteps } from "../content/how-it-works";
-import { faqItems } from "../content/faq";
+import { getHowItWorksSteps } from "../content/how-it-works";
+import { getFaqItems } from "../content/faq";
 import {
   CalendarDays,
   ClipboardCheck,
@@ -49,57 +50,103 @@ const HERO_THEME_ORDER = [
   "watercolor-voyage",
 ] as const;
 
-const DEMO_MOMENTS: readonly {
+function getDemoMoments(locale: AppLocale): readonly {
   title: string;
   description: string;
-}[] = [
-  {
-    title: "Opening moment",
-    description:
-      "A considered cover invites guests in — a gentle scroll reveal for the scroll-based themes, or a wax-sealed envelope in Watercolor Voyage.",
-  },
-  {
-    title: "Couple & family",
-    description:
-      "Names, parents and a short personal note set the tone before the details begin.",
-  },
-  {
-    title: "Events & venue",
-    description:
-      "Ceremony and reception times, venue details and map links, with a live countdown when enabled.",
-  },
-  {
-    title: "Personal RSVP",
-    description:
-      "Each guest replies through their own link with an attendee count, and can update it later.",
-  },
-  {
-    title: "Gallery & wishes",
-    description:
-      "Favourite photos beside approved messages from guests — both switchable per invitation.",
-  },
-  {
-    title: "Closing note",
-    description:
-      "A warm sign-off, with gift details and background music where the theme includes them.",
-  },
-];
+}[] {
+  if (locale === "en") {
+    return [
+      {
+        title: "Opening moment",
+        description:
+          "A considered cover invites guests in — a gentle scroll reveal for the scroll-based themes, or a wax-sealed envelope in Watercolor Voyage.",
+      },
+      {
+        title: "Couple & family",
+        description:
+          "Names, parents and a short personal note set the tone before the details begin.",
+      },
+      {
+        title: "Events & venue",
+        description:
+          "Ceremony and reception times, venue details and map links, with a live countdown when enabled.",
+      },
+      {
+        title: "Personal RSVP",
+        description:
+          "Each guest replies through their own link with an attendee count, and can update it later.",
+      },
+      {
+        title: "Gallery & wishes",
+        description:
+          "Favourite photos beside approved messages from guests — both switchable per invitation.",
+      },
+      {
+        title: "Closing note",
+        description:
+          "A warm sign-off, with gift details and background music where the theme includes them.",
+      },
+    ];
+  }
+
+  return [
+    {
+      title: "Momen pembuka",
+      description:
+        "Sampul pembuka menyambut tamu — tirai lembut pada tema scroll, atau amplop bersegel lilin interaktif di Watercolor Voyage.",
+    },
+    {
+      title: "Mempelai & keluarga",
+      description:
+        "Nama mempelai, nama orang tua, dan catatan singkat yang hangat sebelum rangkaian detail acara dimulai.",
+    },
+    {
+      title: "Acara & lokasi",
+      description:
+        "Waktu akad dan resepsi, detail lokasi, tautan peta, lengkap dengan hitung mundur otomatis bila diaktifkan.",
+    },
+    {
+      title: "RSVP personal",
+      description:
+        "Setiap tamu mengonfirmasi kehadiran melalui tautan pribadinya beserta jumlah tamu, dan bisa memperbaruinya kapan saja.",
+    },
+    {
+      title: "Galeri & ucapan",
+      description:
+        "Foto pilihan berdampingan dengan doa restu tamu yang telah disetujui — keduanya bisa diatur per undangan.",
+    },
+    {
+      title: "Penutup hangat",
+      description:
+        "Ucapan terima kasih penutup, dilengkapi detail hadiah pernikahan dan musik latar sesuai pengaturan tema.",
+    },
+  ];
+}
 
 function RequestLink({
   contact,
   className,
-  label = "Request an Invitation",
+  label,
   themeName,
   experience,
+  locale,
 }: {
   contact: ContactConfig;
   className: string;
   label?: string;
   themeName?: string;
   experience?: OrderExperienceOption;
+  locale: AppLocale;
 }) {
+  const resolvedLabel =
+    label ?? (locale === "en" ? "Request an Invitation" : "Pesan Undangan");
+
   if (contact.whatsappNumber) {
-    const message = buildOrderWhatsAppMessage({ experience, themeName });
+    const message = buildOrderWhatsAppMessage({
+      experience,
+      themeName,
+      locale,
+    });
     const href = buildWhatsAppUrl(contact.whatsappNumber, message);
 
     return (
@@ -109,7 +156,7 @@ function RequestLink({
         rel="noopener noreferrer"
         target="_blank"
       >
-        {label}
+        {resolvedLabel}
         <ArrowUpRight aria-hidden="true" size={14} />
       </a>
     );
@@ -117,15 +164,23 @@ function RequestLink({
 
   return (
     <a className={className} href="#contact">
-      {label}
+      {resolvedLabel}
       <ArrowRight aria-hidden="true" size={14} />
     </a>
   );
 }
 
-function HeroSection({ contact }: { contact: ContactConfig }) {
+function HeroSection({
+  contact,
+  locale,
+}: {
+  contact: ContactConfig;
+  locale: AppLocale;
+}) {
+  const isEn = locale === "en";
+  const allThemes = getMarketingThemes(locale);
   const heroThemes = HERO_THEME_ORDER.map(
-    (slug) => marketingThemes.find((theme) => theme.slug === slug)!,
+    (slug) => allThemes.find((theme) => theme.slug === slug)!,
   );
 
   return (
@@ -133,50 +188,68 @@ function HeroSection({ contact }: { contact: ContactConfig }) {
       <div className="mk-hero-glow" aria-hidden="true" />
       <div className="mk-container mk-hero-layout">
         <MarketingReveal className="mk-hero-copy" variant="up">
-          <p className="mk-eyebrow">Digital Wedding Invitations</p>
+          <p className="mk-eyebrow">
+            {isEn
+              ? "Digital Wedding Invitations"
+              : "Undangan Pernikahan Digital"}
+          </p>
           <h1 className="mk-display mk-h1" id="mk-hero-title">
-            Many themes. One <em>graceful</em> way to share the day.
+            {isEn ? (
+              <>
+                Many themes. One <em>graceful</em> way to share the day.
+              </>
+            ) : (
+              <>
+                Banyak tema. Satu cara <em>anggun</em> berbagi hari bahagia.
+              </>
+            )}
           </h1>
           <p className="mk-lede mk-hero-lede">
-            Weddinc gives couples a curated collection of digital wedding
-            invitations — from quiet editorial stationery to an immersive,
-            scene-by-scene journey — each one personal, elegant and ready to
-            share in any browser.
+            {isEn
+              ? "Weddinc gives couples a curated collection of digital wedding invitations — from quiet editorial stationery to an immersive, scene-by-scene journey — each one personal, elegant and ready to share in any browser."
+              : "Weddinc menghadirkan koleksi undangan pernikahan digital terkurasi — dari gaya editorial yang tenang hingga perjalanan antar-scene yang imersif — personal, elegan, dan siap dibagikan di browser mana saja."}
           </p>
           <div className="mk-hero-actions">
             <a className="mk-button mk-button--primary" href="#themes">
-              Explore the themes
+              {isEn ? "Explore the themes" : "Jelajahi tema"}
               <ArrowRight aria-hidden="true" size={14} />
             </a>
             <RequestLink
               className="mk-button mk-button--ghost"
               contact={contact}
-              label="Request an Invitation"
+              label={isEn ? "Request an Invitation" : "Pesan Undangan"}
+              locale={locale}
             />
           </div>
           <dl className="mk-hero-stats">
             <div>
               <dt className="mk-hero-stat-value">6</dt>
-              <dd className="mk-hero-stat-label">Invitation themes</dd>
+              <dd className="mk-hero-stat-label">
+                {isEn ? "Invitation themes" : "Pilihan tema"}
+              </dd>
             </div>
             <div>
               <dt className="mk-hero-stat-value">2</dt>
-              <dd className="mk-hero-stat-label">Experience styles</dd>
+              <dd className="mk-hero-stat-label">
+                {isEn ? "Experience styles" : "Gaya pengalaman"}
+              </dd>
             </div>
             <div>
               <dt className="mk-hero-stat-value">11</dt>
-              <dd className="mk-hero-stat-label">Scenes in Watercolor Voyage</dd>
+              <dd className="mk-hero-stat-label">
+                {isEn
+                  ? "Scenes in Watercolor Voyage"
+                  : "Scene di Watercolor Voyage"}
+              </dd>
             </div>
           </dl>
         </MarketingReveal>
 
-        <MarketingReveal
-          className="mk-hero-stage"
-          delay={140}
-          variant="scale"
-        >
+        <MarketingReveal className="mk-hero-stage" delay={140} variant="scale">
           <div
-            aria-label="A sample of available themes"
+            aria-label={
+              isEn ? "A sample of available themes" : "Contoh tema yang tersedia"
+            }
             className="mk-hero-themes"
             role="group"
           >
@@ -190,7 +263,9 @@ function HeroSection({ contact }: { contact: ContactConfig }) {
                   <ThemePreview theme={theme.slug} />
                 </div>
                 <div className="mk-hero-theme-meta">
-                  <span className="mk-hero-theme-name">{theme.displayName}</span>
+                  <span className="mk-hero-theme-name">
+                    {theme.displayName}
+                  </span>
                   <span className="mk-hero-theme-engine">
                     {theme.engineLabel}
                   </span>
@@ -230,11 +305,14 @@ function ThemeCard({
   theme,
   contact,
   index,
+  locale,
 }: {
   theme: MarketingTheme;
   contact: ContactConfig;
   index: number;
+  locale: AppLocale;
 }) {
+  const isEn = locale === "en";
   const isScene = theme.engine === "scene";
   const experienceOption: OrderExperienceOption = isScene
     ? "Scene Experience"
@@ -279,7 +357,7 @@ function ThemeCard({
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Open live demo
+                {isEn ? "Open live demo" : "Lihat demo langsung"}
                 <ArrowUpRight aria-hidden="true" size={13} />
               </Link>
             )}
@@ -287,7 +365,8 @@ function ThemeCard({
               className="mk-text-link"
               contact={contact}
               experience={experienceOption}
-              label="Order via WhatsApp"
+              label={isEn ? "Order via WhatsApp" : "Pesan via WhatsApp"}
+              locale={locale}
               themeName={theme.displayName}
             />
           </div>
@@ -297,7 +376,16 @@ function ThemeCard({
   );
 }
 
-function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
+function ThemeShowcaseSection({
+  contact,
+  locale,
+}: {
+  contact: ContactConfig;
+  locale: AppLocale;
+}) {
+  const isEn = locale === "en";
+  const themes = getMarketingThemes(locale);
+
   return (
     <section
       aria-labelledby="mk-themes-title"
@@ -306,18 +394,31 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
     >
       <div className="mk-container">
         <SectionHead
-          description="Explore all six invitation themes in one place. Open any live demo to experience the full invitation in your browser, then message us on WhatsApp to order."
-          eyebrow="The Collection & Live Demos"
+          description={
+            isEn
+              ? "Explore all six invitation themes in one place. Open any live demo to experience the full invitation in your browser, then message us on WhatsApp to order."
+              : "Jelajahi keenam tema undangan dalam satu tempat. Buka demo langsung untuk merasakan pengalaman undangan penuh di browser Anda, lalu hubungi kami via WhatsApp untuk memesan."
+          }
+          eyebrow={
+            isEn
+              ? "The Collection & Live Demos"
+              : "Koleksi Tema & Demo Langsung"
+          }
           id="mk-themes-title"
-          title="Themes with a distinct point of view"
+          title={
+            isEn
+              ? "Themes with a distinct point of view"
+              : "Tema dengan karakter yang berbeda"
+          }
         />
 
         <div className="mk-themes-grid">
-          {marketingThemes.map((theme, index) => (
+          {themes.map((theme, index) => (
             <ThemeCard
               contact={contact}
               index={index}
               key={theme.slug}
+              locale={locale}
               theme={theme}
             />
           ))}
@@ -327,7 +428,17 @@ function ThemeShowcaseSection({ contact }: { contact: ContactConfig }) {
   );
 }
 
-function ComparePricingSection({ contact }: { contact: ContactConfig }) {
+function ComparePricingSection({
+  contact,
+  locale,
+}: {
+  contact: ContactConfig;
+  locale: AppLocale;
+}) {
+  const isEn = locale === "en";
+  const tiers = getPricingTiers(locale);
+  const demoMoments = getDemoMoments(locale);
+
   return (
     <section
       aria-labelledby="mk-guest-experience-title"
@@ -336,14 +447,22 @@ function ComparePricingSection({ contact }: { contact: ContactConfig }) {
     >
       <div className="mk-container">
         <SectionHead
-          description="Choose between a classic vertical scroll invitation, the eleven-scene Watercolor Voyage experience, or a bespoke custom theme tailored to your wedding."
-          eyebrow="Compare & Pricing"
+          description={
+            isEn
+              ? "Choose between a classic vertical scroll invitation, the eleven-scene Watercolor Voyage experience, or a bespoke custom theme tailored to your wedding."
+              : "Pilih antara undangan scroll vertikal klasik, pengalaman 11 scene Watercolor Voyage, atau tema custom khusus yang dirancang sesuai konsep pernikahan Anda."
+          }
+          eyebrow={isEn ? "Compare & Pricing" : "Perbandingan & Harga"}
           id="mk-guest-experience-title"
-          title="Two experiences, simple transparent pricing"
+          title={
+            isEn
+              ? "Two experiences, simple transparent pricing"
+              : "Dua gaya pengalaman, harga transparan"
+          }
         />
 
         <div className="mk-pricing-grid">
-          {PRICING_TIERS.map((tier, index) => (
+          {tiers.map((tier, index) => (
             <MarketingReveal
               as="article"
               className={`mk-pricing-card${tier.featured ? " mk-pricing-card--featured" : ""}`}
@@ -381,6 +500,7 @@ function ComparePricingSection({ contact }: { contact: ContactConfig }) {
                   contact={contact}
                   experience={tier.experienceOption}
                   label={tier.ctaLabel}
+                  locale={locale}
                   themeName={
                     tier.experienceOption === "Scene Experience"
                       ? "Watercolor Voyage"
@@ -396,13 +516,19 @@ function ComparePricingSection({ contact }: { contact: ContactConfig }) {
 
         <MarketingReveal className="mk-demo-moments" variant="up">
           <div className="mk-demo-moments-head">
-            <p className="mk-eyebrow">Included in Every Experience</p>
+            <p className="mk-eyebrow">
+              {isEn
+                ? "Included in Every Experience"
+                : "Tersedia di Setiap Paket"}
+            </p>
             <h3 className="mk-display mk-h4">
-              The same six moments, styled by your theme
+              {isEn
+                ? "The same six moments, styled by your theme"
+                : "Enam momen penting, dibalut gaya tema pilihan Anda"}
             </h3>
           </div>
           <ol className="mk-demo-moments-list">
-            {DEMO_MOMENTS.map((moment, index) => (
+            {demoMoments.map((moment, index) => (
               <li key={moment.title}>
                 <span aria-hidden="true" className="mk-demo-moment-number">
                   {String(index + 1).padStart(2, "0")}
@@ -418,7 +544,10 @@ function ComparePricingSection({ contact }: { contact: ContactConfig }) {
   );
 }
 
-function FeaturesSection() {
+function FeaturesSection({ locale }: { locale: AppLocale }) {
+  const isEn = locale === "en";
+  const features = getMarketingFeatures(locale);
+
   return (
     <section
       aria-labelledby="mk-features-title"
@@ -427,13 +556,21 @@ function FeaturesSection() {
     >
       <div className="mk-container">
         <SectionHead
-          description="Every theme carries the same foundation: thoughtful sections that help guests find the details, respond and leave a message."
-          eyebrow="What You Can Include"
+          description={
+            isEn
+              ? "Every theme carries the same foundation: thoughtful sections that help guests find the details, respond and leave a message."
+              : "Setiap tema berdiri di atas fondasi yang sama: bagian-bagian lengkap yang memudahkan tamu menemukan informasi acara, mengonfirmasi kehadiran, dan mengirim doa."
+          }
+          eyebrow={isEn ? "What You Can Include" : "Fitur Lengkap"}
           id="mk-features-title"
-          title="Thoughtful details, gracefully arranged"
+          title={
+            isEn
+              ? "Thoughtful details, gracefully arranged"
+              : "Detail penting, tertata dengan anggun"
+          }
         />
         <ul className="mk-features-grid">
-          {marketingFeatures.map((feature, index) => {
+          {features.map((feature, index) => {
             const Icon = FEATURE_ICONS[feature.iconKey];
             return (
               <MarketingReveal
@@ -459,7 +596,10 @@ function FeaturesSection() {
   );
 }
 
-function HowItWorksSection() {
+function HowItWorksSection({ locale }: { locale: AppLocale }) {
+  const isEn = locale === "en";
+  const steps = getHowItWorksSteps(locale);
+
   return (
     <section
       aria-labelledby="mk-how-title"
@@ -468,13 +608,21 @@ function HowItWorksSection() {
     >
       <div className="mk-container">
         <SectionHead
-          description="Weddinc is arranged personally — there are no customer accounts or checkout. Each invitation is prepared with care and shared through its own links."
-          eyebrow="How It Works"
+          description={
+            isEn
+              ? "Weddinc is arranged personally — there are no customer accounts or checkout. Each invitation is prepared with care and shared through its own links."
+              : "Pemesanan Weddinc dilakukan secara personal — tanpa perlu membuat akun atau checkout rumit. Setiap undangan disiapkan dengan teliti dan dibagikan lewat tautannya sendiri."
+          }
+          eyebrow={isEn ? "How It Works" : "Cara Kerja"}
           id="mk-how-title"
-          title="From an idea to a published invitation"
+          title={
+            isEn
+              ? "From an idea to a published invitation"
+              : "Dari pilihan tema hingga undangan siap dibagikan"
+          }
         />
         <ol className="mk-steps">
-          {howItWorksSteps.map((step, index) => (
+          {steps.map((step, index) => (
             <MarketingReveal
               as="li"
               className="mk-step"
@@ -495,7 +643,10 @@ function HowItWorksSection() {
   );
 }
 
-function FaqSection() {
+function FaqSection({ locale }: { locale: AppLocale }) {
+  const isEn = locale === "en";
+  const items = getFaqItems(locale);
+
   return (
     <section
       aria-labelledby="mk-faq-title"
@@ -504,20 +655,35 @@ function FaqSection() {
     >
       <div className="mk-container mk-faq-container">
         <SectionHead
-          description="Answers grounded in what Weddinc already does today."
-          eyebrow="Questions"
+          description={
+            isEn
+              ? "Answers grounded in what Weddinc already does today."
+              : "Jawaban singkat mengenai layanan dan fitur yang tersedia di Weddinc."
+          }
+          eyebrow={isEn ? "Questions" : "Pertanyaan Umum"}
           id="mk-faq-title"
-          title="Frequently asked questions"
+          title={
+            isEn
+              ? "Frequently asked questions"
+              : "Hal yang sering ditanyakan"
+          }
         />
         <MarketingReveal variant="up">
-          <FaqAccordion items={faqItems} />
+          <FaqAccordion items={items} />
         </MarketingReveal>
       </div>
     </section>
   );
 }
 
-function ContactSection({ contact }: { contact: ContactConfig }) {
+function ContactSection({
+  contact,
+  locale,
+}: {
+  contact: ContactConfig;
+  locale: AppLocale;
+}) {
+  const isEn = locale === "en";
   const whatsappUrl = contact.whatsappUrl;
 
   return (
@@ -529,14 +695,18 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
       <div className="mk-cta-glow" aria-hidden="true" />
       <MarketingReveal className="mk-container mk-cta-inner" variant="up">
         <span aria-hidden="true" className="mk-cta-ornament" />
-        <p className="mk-eyebrow mk-eyebrow--light">Let&rsquo;s Begin</p>
+        <p className="mk-eyebrow mk-eyebrow--light">
+          {isEn ? "Let's Begin" : "Mulai Sekarang"}
+        </p>
         <h2 className="mk-display mk-h2 mk-cta-title" id="mk-contact-title">
-          Let&rsquo;s create your invitation
+          {isEn
+            ? "Let's create your invitation"
+            : "Mari wujudkan undangan pernikahan Anda"}
         </h2>
         <p className="mk-cta-lede">
-          Invitations are arranged personally. Share the theme you like and
-          your wedding details, and we will take care of the rest — from
-          preview to published links.
+          {isEn
+            ? "Invitations are arranged personally. Share the theme you like and your wedding details, and we will take care of the rest — from preview to published links."
+            : "Setiap undangan ditangani secara personal. Bagikan tema yang Anda sukai beserta detail acara, dan kami urus semuanya — dari pratinjau hingga tautan siap dibagikan."}
         </p>
         <div className="mk-cta-actions">
           {whatsappUrl ? (
@@ -546,23 +716,24 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
               rel="noopener noreferrer"
               target="_blank"
             >
-              Message us on WhatsApp
+              {isEn ? "Message us on WhatsApp" : "Hubungi kami via WhatsApp"}
               <ArrowUpRight aria-hidden="true" size={14} />
             </a>
           ) : (
             <a className="mk-button mk-button--light" href="#themes">
-              Explore the themes
+              {isEn ? "Explore the themes" : "Jelajahi tema"}
               <ArrowRight aria-hidden="true" size={14} />
             </a>
           )}
           <a className="mk-button mk-button--ghost-light" href="#how-it-works">
-            How it works
+            {isEn ? "How it works" : "Cara kerja"}
           </a>
         </div>
         {!whatsappUrl && (
           <p className="mk-cta-note" role="note">
-            Direct WhatsApp ordering is being prepared. The contact link will
-            appear here as soon as the WhatsApp number is published.
+            {isEn
+              ? "Direct WhatsApp ordering is being prepared. The contact link will appear here as soon as the WhatsApp number is published."
+              : "Pemesanan langsung via WhatsApp sedang disiapkan. Tautan kontak akan tampil di sini segera setelah nomor aktif."}
           </p>
         )}
       </MarketingReveal>
@@ -570,16 +741,22 @@ function ContactSection({ contact }: { contact: ContactConfig }) {
   );
 }
 
-export function LandingPage({ contact }: { contact: ContactConfig }) {
+export function LandingPage({
+  contact,
+  locale,
+}: {
+  contact: ContactConfig;
+  locale: AppLocale;
+}) {
   return (
     <>
-      <HeroSection contact={contact} />
-      <ThemeShowcaseSection contact={contact} />
-      <ComparePricingSection contact={contact} />
-      <FeaturesSection />
-      <HowItWorksSection />
-      <FaqSection />
-      <ContactSection contact={contact} />
+      <HeroSection contact={contact} locale={locale} />
+      <ThemeShowcaseSection contact={contact} locale={locale} />
+      <ComparePricingSection contact={contact} locale={locale} />
+      <FeaturesSection locale={locale} />
+      <HowItWorksSection locale={locale} />
+      <FaqSection locale={locale} />
+      <ContactSection contact={contact} locale={locale} />
     </>
   );
 }

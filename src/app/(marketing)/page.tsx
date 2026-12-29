@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  getSiteCopy,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TITLE,
@@ -11,6 +12,7 @@ import {
   LandingHeader,
 } from "@/features/marketing/components/landing-chrome";
 import { LandingPage } from "@/features/marketing/components/landing-sections";
+import { getServerLocale } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    locale: "en_US",
+    locale: "id_ID",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -41,8 +43,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LandingRoutePage() {
-  const contact = getContactConfig();
+export default async function LandingRoutePage() {
+  const locale = await getServerLocale();
+  const site = getSiteCopy(locale);
+  const contact = getContactConfig(locale);
 
   return (
     <div className="mk-root">
@@ -50,14 +54,14 @@ export default function LandingRoutePage() {
         <style>{`.mk-reveal{opacity:1!important;transform:none!important}`}</style>
       </noscript>
       <a className="mk-skip-link" href="#main">
-        Skip to content
+        {site.skipToContent}
       </a>
       <div id="top" />
-      <LandingHeader contact={contact} />
+      <LandingHeader contact={contact} locale={locale} />
       <main id="main">
-        <LandingPage contact={contact} />
+        <LandingPage contact={contact} locale={locale} />
       </main>
-      <LandingFooter contact={contact} />
+      <LandingFooter contact={contact} locale={locale} />
     </div>
   );
 }

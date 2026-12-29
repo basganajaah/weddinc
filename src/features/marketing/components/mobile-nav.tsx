@@ -3,19 +3,34 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import type { NavLink } from "../content/site";
 
 type MobileNavProps = {
   links: readonly NavLink[];
   ctaHref: string;
   ctaIsExternal: boolean;
+  ctaLabel: string;
+  adminLoginLabel: string;
+  openMenuLabel: string;
+  closeMenuLabel: string;
+  languageLabel: string;
 };
 
 /**
- * Accessible mobile navigation. Receives `links` from the Server Component
- * header so SSR and client hydration always render identical navigation items.
+ * Accessible mobile navigation. Receives `links` and labels from the Server
+ * Component header so SSR and client hydration always render identical markup.
  */
-export function MobileNav({ links, ctaHref, ctaIsExternal }: MobileNavProps) {
+export function MobileNav({
+  links,
+  ctaHref,
+  ctaIsExternal,
+  ctaLabel,
+  adminLoginLabel,
+  openMenuLabel,
+  closeMenuLabel,
+  languageLabel,
+}: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +72,7 @@ export function MobileNav({ links, ctaHref, ctaIsExternal }: MobileNavProps) {
       <button
         aria-controls="mk-mobile-nav-panel"
         aria-expanded={open}
-        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={open ? closeMenuLabel : openMenuLabel}
         className="mk-mobile-nav-trigger"
         data-mobile-nav-trigger
         onClick={() => setOpen((value) => !value)}
@@ -91,13 +106,17 @@ export function MobileNav({ links, ctaHref, ctaIsExternal }: MobileNavProps) {
               </li>
             ))}
             <li aria-hidden="true" className="mk-mobile-nav-divider" />
+            <li className="mk-mobile-nav-lang-row">
+              <span className="mk-mobile-nav-lang-label">{languageLabel}</span>
+              <LanguageSwitcher variant="marketing" />
+            </li>
             <li>
               <Link
                 className="mk-mobile-nav-link mk-mobile-nav-link--muted"
                 href="/admin/login"
                 onClick={() => setOpen(false)}
               >
-                Admin Login
+                {adminLoginLabel}
               </Link>
             </li>
             <li>
@@ -108,7 +127,7 @@ export function MobileNav({ links, ctaHref, ctaIsExternal }: MobileNavProps) {
                 rel={ctaIsExternal ? "noopener noreferrer" : undefined}
                 target={ctaIsExternal ? "_blank" : undefined}
               >
-                Request an Invitation
+                {ctaLabel}
                 {ctaIsExternal && (
                   <ArrowUpRight aria-hidden="true" size={14} />
                 )}

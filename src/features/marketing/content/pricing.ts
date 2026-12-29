@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/lib/i18n/locale";
 import type { OrderExperienceOption } from "./contact";
 
 export type PricingTier = {
@@ -13,11 +14,7 @@ export type PricingTier = {
   highlights: readonly string[];
 };
 
-/**
- * Simple editorial pricing & experience comparison tiers.
- * Update prices here whenever packages change.
- */
-export const PRICING_TIERS: readonly PricingTier[] = [
+const PRICING_TIERS_EN: readonly PricingTier[] = [
   {
     id: "scroll-landing",
     eyebrow: "Scroll-Based",
@@ -71,3 +68,64 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     ],
   },
 ];
+
+const PRICING_TIERS_ID: readonly PricingTier[] = [
+  {
+    id: "scroll-landing",
+    eyebrow: "Berbasis Scroll",
+    name: "Scroll Landing",
+    price: "Rp 30.000",
+    priceNote: "Per undangan · sekali bayar",
+    summary:
+      "Pengalaman gulir vertikal klasik dengan lima pilihan tema editorial terkurasi — nyaman dibaca di ponsel maupun desktop.",
+    experienceOption: "Scroll Landing",
+    ctaLabel: "Pesan Scroll Landing",
+    highlights: [
+      "Pilih dari 5 tema (Minimal, Classic, Botanical, Terracotta, Midnight)",
+      "Tautan tamu personal & formulir RSVP privat",
+      "Galeri foto, musik latar & kartu hadiah pernikahan",
+      "Moderasi ucapan & pilihan bahasa Indonesia / Inggris",
+    ],
+  },
+  {
+    id: "scene-experience",
+    eyebrow: "Imersif · Signature",
+    name: "Scene Experience",
+    price: "Rp 85.000",
+    priceNote: "Per undangan · sekali bayar",
+    summary:
+      "Cerita layar penuh antar-adegan dengan Watercolor Voyage — amplop bersegel lilin interaktif, transisi awan, dan navigasi terarah.",
+    experienceOption: "Scene Experience",
+    featured: true,
+    ctaLabel: "Pesan Scene Experience",
+    highlights: [
+      "11 scene imersif dengan ilustrasi Watercolor Voyage",
+      "Animasi buka amplop segel lilin & transisi tirai awan",
+      "Simpan ke Google Calendar & unduh file kalender .ics",
+      "Lengkap dengan RSVP, carousel ucapan, galeri, musik & hadiah",
+    ],
+  },
+  {
+    id: "custom-theme",
+    eyebrow: "Eksklusif",
+    name: "Custom Theme",
+    price: "Hubungi Kami",
+    priceNote: "Penawaran khusus · konsultasi personal",
+    summary:
+      "Arahan visual khusus yang dirancang mengikuti palet warna, ornamen, dan alur cerita pernikahan Anda sendiri.",
+    experienceOption: "Custom Theme",
+    ctaLabel: "Diskusikan Tema Custom",
+    highlights: [
+      "Palet warna, pasangan tipografi & motif ornamen khusus",
+      "Tersedia dalam format Scroll Landing maupun Scene Experience",
+      "Konsultasi langsung dari pratinjau konsep hingga tautan terbit",
+      "Termasuk tautan tamu personal, RSVP, galeri, musik & ucapan",
+    ],
+  },
+];
+
+export function getPricingTiers(locale: AppLocale): readonly PricingTier[] {
+  return locale === "en" ? PRICING_TIERS_EN : PRICING_TIERS_ID;
+}
+
+export const PRICING_TIERS: readonly PricingTier[] = PRICING_TIERS_ID;

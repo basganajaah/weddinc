@@ -1,9 +1,11 @@
+import type { AppLocale } from "@/lib/i18n/locale";
+
 export type FaqItem = {
   question: string;
   answer: string;
 };
 
-export const faqItems: readonly FaqItem[] = [
+const FAQ_EN: readonly FaqItem[] = [
   {
     question: "What is Weddinc?",
     answer:
@@ -37,7 +39,7 @@ export const faqItems: readonly FaqItem[] = [
   {
     question: "Which themes can we choose from?",
     answer:
-      "Three free scroll-based themes — Modern Minimal, Classic Elegance and Botanical Romance — and Watercolor Voyage, a custom scene-based theme. Each invitation uses one theme.",
+      "Five scroll-based themes — Modern Minimal, Classic Elegance, Botanical Romance, Terracotta Sunset and Midnight Romance — plus Watercolor Voyage, a signature scene-based theme. Each invitation uses one theme.",
   },
   {
     question: "Can guests add the wedding to their calendar?",
@@ -50,3 +52,57 @@ export const faqItems: readonly FaqItem[] = [
       "Invitations can be published in English or Bahasa Indonesia.",
   },
 ];
+
+const FAQ_ID: readonly FaqItem[] = [
+  {
+    question: "Apa itu Weddinc?",
+    answer:
+      "Weddinc adalah layanan undangan pernikahan digital. Setiap pasangan mendapatkan undangan elegan dengan tautan khusus yang siap dibuka di browser apa saja.",
+  },
+  {
+    question: "Bagaimana cara memesan undangan?",
+    answer:
+      "Pemesanan dilakukan secara personal melalui WhatsApp. Pilih tema yang Anda suka, kirim detail acara, lalu kami bantu menyiapkan, mempratinjau, dan menerbitkan undangan Anda.",
+  },
+  {
+    question: "Apakah tamu perlu membuat akun atau mengunduh aplikasi?",
+    answer:
+      "Tidak perlu. Tamu cukup membuka tautan di browser. Setiap tamu juga bisa mendapatkan tautan personal yang langsung menyapa nama mereka.",
+  },
+  {
+    question: "Apakah tamu bisa mengisi RSVP?",
+    answer:
+      "Ya. Melalui tautan personalnya, tamu dapat mengonfirmasi hadir, berhalangan hadir, atau masih ragu, mengisi jumlah tamu, dan memperbarui jawabannya kapan saja.",
+  },
+  {
+    question: "Apakah kami bisa memilih bagian mana saja yang ditampilkan?",
+    answer:
+      "Ya. Hitung mundur, galeri foto, RSVP, ucapan, dan informasi hadiah masing-masing dapat diaktifkan atau dinonaktifkan sesuai kebutuhan.",
+  },
+  {
+    question: "Apakah ucapan tamu langsung tampil di undangan?",
+    answer:
+      "Tidak. Setiap ucapan baru masuk ke daftar moderasi terlebih dahulu, sehingga hanya ucapan yang disetujui yang tampil di halaman undangan.",
+  },
+  {
+    question: "Tema apa saja yang tersedia?",
+    answer:
+      "Tersedia lima tema Scroll Landing — Modern Minimal, Classic Elegance, Botanical Romance, Terracotta Sunset, dan Midnight Romance — serta satu tema Scene Experience yaitu Watercolor Voyage.",
+  },
+  {
+    question: "Apakah tamu bisa menyimpan jadwal acara ke kalender?",
+    answer:
+      "Pada tema Watercolor Voyage, setiap acara sudah dilengkapi tombol Simpan ke Google Calendar dan unduh file kalender (.ics).",
+  },
+  {
+    question: "Bahasa apa saja yang didukung?",
+    answer:
+      "Undangan dapat diterbitkan dalam Bahasa Indonesia maupun Bahasa Inggris.",
+  },
+];
+
+export function getFaqItems(locale: AppLocale): readonly FaqItem[] {
+  return locale === "en" ? FAQ_EN : FAQ_ID;
+}
+
+export const faqItems: readonly FaqItem[] = FAQ_ID;

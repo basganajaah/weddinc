@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { useAppLocale } from "@/lib/i18n/locale-provider";
 import { logoutAction } from "../actions";
 import type { AuthActionState } from "../types";
 
@@ -11,6 +13,8 @@ const initialState: AuthActionState = {
 };
 
 export function LogoutButton() {
+  const { locale } = useAppLocale();
+  const t = getAdminTranslations(locale);
   const [state, formAction, isPending] = useActionState(
     logoutAction,
     initialState,
@@ -31,7 +35,7 @@ export function LogoutButton() {
           disabled={isPending || state.status === "success"}
           type="submit"
         >
-          {isPending ? "Signing out..." : "Sign out"}
+          {isPending ? t.header.signingOut : t.header.signOut}
         </button>
       </form>
       {state.message && state.status !== "idle" && (

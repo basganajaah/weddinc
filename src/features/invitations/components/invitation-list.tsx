@@ -14,6 +14,9 @@ import {
   AdminSelect,
   type AdminSelectOption,
 } from "@/components/admin/admin-select";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { useAppLocale } from "@/lib/i18n/locale-provider";
+import type { AppLocale } from "@/lib/i18n/locale";
 import type { InvitationStatus, InvitationSummary } from "../types";
 
 type InvitationListProps = {
@@ -21,13 +24,6 @@ type InvitationListProps = {
 };
 
 type StatusFilter = InvitationStatus | "all";
-
-const statusFilterOptions: readonly AdminSelectOption[] = [
-  { value: "all", label: "All statuses" },
-  { value: "draft", label: "Draft" },
-  { value: "published", label: "Published" },
-  { value: "archived", label: "Archived" },
-];
 
 function isStatusFilter(value: string): value is StatusFilter {
   return (
@@ -39,8 +35,18 @@ function isStatusFilter(value: string): value is StatusFilter {
 }
 
 export function InvitationList({ invitations }: InvitationListProps) {
+  const { locale } = useAppLocale();
+  const t = getAdminTranslations(locale);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  const statusFilterOptions: readonly AdminSelectOption[] = [
+    { value: "all", label: t.common.status.all },
+    { value: "draft", label: t.common.status.draft },
+    { value: "published", label: t.common.status.published },
+    { value: "archived", label: t.common.status.archived },
+  ];
+
   const normalizedQuery = query.trim().toLowerCase();
   const filteredInvitations = invitations.filter((invitation) => {
     const matchesQuery =
@@ -57,16 +63,16 @@ export function InvitationList({ invitations }: InvitationListProps) {
     return (
       <div className="rounded-card border border-border bg-surface p-8 text-center shadow-panel">
         <h2 className="text-lg font-semibold text-foreground">
-          No invitations yet
+          {t.invitationList.emptyTitle}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Create a draft to get started. Couple details can be added later.
+          {t.invitationList.emptyBody}
         </p>
         <Link
           className="mt-5 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           href="/admin/invitations/new"
         >
-          Create your first invitation
+          {t.invitationList.emptyCta}
         </Link>
       </div>
     );
@@ -81,13 +87,13 @@ export function InvitationList({ invitations }: InvitationListProps) {
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           />
           <label className="sr-only" htmlFor="invitation-search">
-            Search invitations
+            {t.invitationList.searchLabel}
           </label>
           <input
             className="admin-control admin-search-control pl-10!"
             id="invitation-search"
             onChange={(event) => setQuery(event.currentTarget.value)}
-            placeholder="Search by title or slug"
+            placeholder={t.invitationList.searchPlaceholder}
             type="search"
             value={query}
           />
@@ -96,7 +102,7 @@ export function InvitationList({ invitations }: InvitationListProps) {
         <div className="sm:w-52">
           <AdminSelect
             id="invitation-status-filter"
-            label="Filter by status"
+            label={t.invitationList.filterStatusLabel}
             onValueChange={(value) => {
               if (isStatusFilter(value)) {
                 setStatusFilter(value);
@@ -111,10 +117,10 @@ export function InvitationList({ invitations }: InvitationListProps) {
       {filteredInvitations.length === 0 ? (
         <div className="rounded-card border border-border bg-surface p-8 text-center">
           <h2 className="font-semibold text-foreground">
-            No matching invitations
+            {t.invitationList.noMatchTitle}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Try a different search or status filter.
+            {t.invitationList.noMatchBody}
           </p>
           <button
             className="mt-4 min-h-10 rounded-control px-3 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
@@ -124,14 +130,13 @@ export function InvitationList({ invitations }: InvitationListProps) {
             }}
             type="button"
           >
-            Clear filters
+            {t.invitationList.clearFilters}
           </button>
         </div>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {filteredInvitations.length}{" "}
-            {filteredInvitations.length === 1 ? "invitation" : "invitations"}
+            {t.invitationList.count(filteredInvitations.length)}
           </p>
           <ul className="space-y-3">
             {filteredInvitations.map((invitation) => (
@@ -145,15 +150,18 @@ export function InvitationList({ invitations }: InvitationListProps) {
                       <h2 className="truncate text-lg font-semibold text-foreground">
                         {invitation.title}
                       </h2>
-                      <InvitationStatusBadge status={invitation.status} />
+                      <InvitationStatusBadge
+                        locale={locale}
+                        status={invitation.status}
+                      />
                     </div>
                     <p className="break-all text-sm text-muted-foreground">
                       /invitation/{invitation.slug}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Created{" "}
+                      {t.invitationList.created}{" "}
                       <time dateTime={invitation.created_at}>
-                        {formatDate(invitation.created_at)}
+                        {formatDate(invitation.created_at, locale)}
                       </time>
                     </p>
                   </div>
@@ -164,35 +172,35 @@ export function InvitationList({ invitations }: InvitationListProps) {
                       href={`/admin/invitations/${invitation.id}/guests`}
                     >
                       <Users aria-hidden="true" className="h-4 w-4" />
-                      Guests
+                      {t.common.guests}
                     </Link>
                     <Link
                       className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
                       href={`/admin/invitations/${invitation.id}/events`}
                     >
                       <CalendarDays aria-hidden="true" className="h-4 w-4" />
-                      Events
+                      {t.common.events}
                     </Link>
                     <Link
                       className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
                       href={`/admin/invitations/${invitation.id}/rsvps`}
                     >
                       <ClipboardCheck aria-hidden="true" className="h-4 w-4" />
-                      RSVPs
+                      {t.common.rsvps}
                     </Link>
                     <Link
                       className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
                       href={`/admin/invitations/${invitation.id}/wishes`}
                     >
                       <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                      Wishes
+                      {t.common.wishes}
                     </Link>
                     <Link
                       className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-interactive-hover"
                       href={`/admin/invitations/${invitation.id}/edit`}
                     >
                       <Pencil aria-hidden="true" className="h-4 w-4" />
-                      Edit
+                      {t.common.edit}
                     </Link>
                   </div>
                 </article>
@@ -205,8 +213,15 @@ export function InvitationList({ invitations }: InvitationListProps) {
   );
 }
 
-function InvitationStatusBadge({ status }: { status: InvitationStatus }) {
-  const label = status[0].toUpperCase() + status.slice(1);
+function InvitationStatusBadge({
+  status,
+  locale,
+}: {
+  status: InvitationStatus;
+  locale: AppLocale;
+}) {
+  const t = getAdminTranslations(locale);
+  const label = t.common.status[status];
   const classes =
     status === "published"
       ? "bg-accent text-accent-foreground"
@@ -221,8 +236,8 @@ function InvitationStatusBadge({ status }: { status: InvitationStatus }) {
   );
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-US", {
+function formatDate(value: string, locale: AppLocale) {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(new Date(value));

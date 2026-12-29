@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/lib/i18n/locale";
+
 /**
  * Contact-first ordering configuration.
  *
@@ -16,9 +18,26 @@ export type OrderExperienceOption =
 export function buildOrderWhatsAppMessage(options?: {
   experience?: OrderExperienceOption;
   themeName?: string;
+  locale?: AppLocale;
 }): string {
+  const locale = options?.locale ?? "id";
   const experience =
     options?.experience ?? "Scroll Landing / Scene Experience";
+
+  if (locale === "en") {
+    const themeLine = options?.themeName
+      ? `- Preferred theme: ${options.themeName}`
+      : "- Preferred theme: [Theme Name / Custom]";
+
+    return [
+      "Hello Weddinc, I would like to order a digital wedding invitation.",
+      `- Experience type: ${experience}`,
+      themeLine,
+      "- Couple names: [Groom Name & Bride Name]",
+      "- Estimated wedding date: [Wedding Date]",
+    ].join("\n");
+  }
+
   const themeLine = options?.themeName
     ? `- Tema yang diminati: ${options.themeName}`
     : "- Tema yang diminati: [Nama Tema / Custom]";
@@ -65,13 +84,16 @@ export function buildWhatsAppUrl(
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-export function getContactConfig(): ContactConfig {
+export function getContactConfig(locale: AppLocale = "id"): ContactConfig {
   const whatsappNumber =
     normalizeWhatsAppNumber(process.env[WHATSAPP_NUMBER_ENV]) ??
     DEFAULT_WHATSAPP_NUMBER;
 
   return {
     whatsappNumber,
-    whatsappUrl: buildWhatsAppUrl(whatsappNumber),
+    whatsappUrl: buildWhatsAppUrl(
+      whatsappNumber,
+      buildOrderWhatsAppMessage({ locale }),
+    ),
   };
 }

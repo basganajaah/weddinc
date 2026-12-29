@@ -6,6 +6,7 @@ import { getInvitationForEdit } from "@/features/invitations/services/invitation
 import { invitationIdSchema } from "@/features/invitations/schemas/invitation-schema";
 import { InvitationMediaManager } from "@/features/media/components/invitation-media-manager";
 import { listInvitationMedia } from "@/features/media/services/media";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type InvitationMediaPageProps = {
   params: Promise<{ id: string }>;
@@ -14,7 +15,12 @@ type InvitationMediaPageProps = {
 export default async function InvitationMediaPage({
   params,
 }: InvitationMediaPageProps) {
-  const [{ id }, { supabase }] = await Promise.all([params, requireAdmin()]);
+  const [{ id }, { supabase }, locale] = await Promise.all([
+    params,
+    requireAdmin(),
+    getServerLocale(),
+  ]);
+  const isEn = locale === "en";
   const parsedId = invitationIdSchema.safeParse(id);
 
   if (!parsedId.success) {
@@ -53,21 +59,23 @@ export default async function InvitationMediaPage({
         href={`/admin/invitations/${parsedId.data}/edit`}
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitation
+        {isEn ? "Back to invitation" : "Kembali ke undangan"}
       </Link>
 
       <header className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-          Invitation management
+          {isEn ? "Invitation management" : "Manajemen undangan"}
         </p>
         <h1
           className="text-3xl font-semibold tracking-tight sm:text-4xl"
           id="invitation-media-title"
         >
-          Photos
+          {isEn ? "Photos" : "Foto & Galeri"}
         </h1>
         <p className="text-muted-foreground">
-          Manage gallery images for {invitation.invitation.title}.
+          {isEn
+            ? `Manage gallery images for ${invitation.invitation.title}.`
+            : `Kelola foto galeri untuk ${invitation.invitation.title}.`}
         </p>
       </header>
 

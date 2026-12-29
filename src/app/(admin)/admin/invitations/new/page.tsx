@@ -4,9 +4,14 @@ import { requireAdmin } from "@/features/auth/authorization";
 import { InvitationForm } from "@/features/invitations/components/invitation-form";
 import { createInvitationAction } from "@/features/invitations/actions";
 import { listInvitationThemeOptions } from "@/features/themes/services/themes";
+import { getServerLocale } from "@/lib/i18n/server";
 
 export default async function NewInvitationPage() {
-  const { supabase } = await requireAdmin();
+  const [{ supabase }, locale] = await Promise.all([
+    requireAdmin(),
+    getServerLocale(),
+  ]);
+  const isEn = locale === "en";
   const themeResult = await listInvitationThemeOptions(supabase, null);
 
   return (
@@ -16,21 +21,23 @@ export default async function NewInvitationPage() {
         href="/admin"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-        Back to invitations
+        {isEn ? "Back to invitations" : "Kembali ke daftar undangan"}
       </Link>
 
       <header className="space-y-2">
         <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-          Invitation management
+          {isEn ? "Invitation management" : "Manajemen undangan"}
         </p>
         <h1
           className="text-3xl font-semibold tracking-tight"
           id="new-invitation-title"
         >
-          Create invitation
+          {isEn ? "Create invitation" : "Buat undangan"}
         </h1>
         <p className="max-w-2xl text-muted-foreground">
-          New invitations start as drafts. Couple details can be added later.
+          {isEn
+            ? "New invitations start as drafts. Couple details can be added later."
+            : "Undangan baru dimulai sebagai draf. Data mempelai dapat ditambahkan setelahnya."}
         </p>
       </header>
 

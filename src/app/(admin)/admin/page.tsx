@@ -6,16 +6,21 @@ import { requireAdmin } from "@/features/auth/authorization";
 import { getDashboardStatistics } from "@/features/dashboard/services/dashboard-statistics";
 import type { RsvpStatus } from "@/features/rsvps/types";
 import { OneTimeNotice } from "@/components/admin/one-time-notice";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type AdminPageProps = {
   searchParams: Promise<{ notice?: string | string[] }>;
 };
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
-  const [{ supabase }, query] = await Promise.all([
+  const [{ supabase }, query, locale] = await Promise.all([
     requireAdmin(),
     searchParams,
+    getServerLocale(),
   ]);
+  const t = getAdminTranslations(locale);
+  const numberLocale = locale === "en" ? "en-US" : "id-ID";
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -32,14 +37,14 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const notice = Array.isArray(query.notice) ? query.notice[0] : query.notice;
   const successMessage =
     notice === "created"
-      ? "Invitation created."
+      ? t.dashboard.noticeCreated
       : notice === "updated"
-        ? "Invitation updated."
+        ? t.dashboard.noticeUpdated
         : null;
   const rsvpStatusLabels: Record<RsvpStatus, string> = {
-    attending: "Attending",
-    not_attending: "Not attending",
-    uncertain: "Uncertain",
+    attending: t.common.rsvpStatus.attending,
+    not_attending: t.common.rsvpStatus.not_attending,
+    uncertain: t.common.rsvpStatus.uncertain,
   };
   const summaryStatistics: Array<{
     label: string;
@@ -50,21 +55,21 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       ? []
       : [
           {
-            label: "Total Invitations",
+            label: t.dashboard.totalInvitations,
             value: statistics.totalInvitations,
           },
           {
-            label: "Published Invitations",
+            label: t.dashboard.publishedInvitations,
             value: statistics.publishedInvitations,
           },
-          { label: "Total Guests", value: statistics.totalGuests },
+          { label: t.dashboard.totalGuests, value: statistics.totalGuests },
           {
-            label: "Invitations Sent",
+            label: t.dashboard.invitationsSent,
             value: statistics.invitationsSent,
-            description: "Guests manually marked as sent",
+            description: t.dashboard.invitationsSentDesc,
           },
           {
-            label: "RSVP Responses",
+            label: t.dashboard.rsvpResponses,
             value: statistics.totalRsvpResponses,
           },
         ];
@@ -74,16 +79,16 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-            Welcome back, {adminName}
+            {t.dashboard.welcomeBack(adminName)}
           </p>
           <h1
             className="text-3xl font-semibold tracking-tight sm:text-4xl"
             id="invitations-title"
           >
-            Invitations
+            {t.dashboard.title}
           </h1>
           <p className="max-w-2xl text-muted-foreground">
-            Create and manage wedding invitations for your couples.
+            {t.dashboard.subtitle}
           </p>
         </div>
 
@@ -92,7 +97,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           href="/admin/invitations/new"
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
-          New invitation
+          {t.dashboard.newInvitation}
         </Link>
       </header>
 
@@ -103,7 +108,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           className="rounded-card border border-destructive/30 bg-surface p-6 text-sm text-destructive"
           role="alert"
         >
-          Dashboard statistics could not be loaded. Please try again.
+          {t.dashboard.statsError}
         </div>
       ) : (
         <section
@@ -114,7 +119,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             className="text-xl font-semibold tracking-tight text-foreground"
             id="dashboard-statistics-title"
           >
-            Dashboard overview
+            {t.dashboard.overviewTitle}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {summaryStatistics.map(({ label, value, description }) => (
@@ -126,7 +131,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   {label}
                 </h3>
                 <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
-                  {value.toLocaleString("en-US")}
+                  {value.toLocaleString(numberLocale)}
                 </p>
                 {description && (
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -145,7 +150,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               className="text-base font-semibold text-foreground"
               id="rsvp-breakdown-title"
             >
-              RSVP Breakdown
+              {t.dashboard.rsvpBreakdownTitle}
             </h3>
             <dl className="mt-4 grid gap-4 sm:grid-cols-3">
               {statistics.rsvpBreakdown.map(({ status, count }) => (
@@ -157,7 +162,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     {rsvpStatusLabels[status]}
                   </dt>
                   <dd className="text-lg font-semibold text-foreground">
-                    {count.toLocaleString("en-US")}
+                    {count.toLocaleString(numberLocale)}
                   </dd>
                 </div>
               ))}
@@ -171,7 +176,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           className="rounded-card border border-destructive/30 bg-surface p-6 text-sm text-destructive"
           role="alert"
         >
-          Invitations could not be loaded. Please try again.
+          {t.dashboard.invitationsError}
         </div>
       ) : (
         <InvitationList invitations={invitations} />

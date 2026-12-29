@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getAdminAccess } from "@/features/auth/authorization";
 import { ThemeSwitcher } from "@/components/admin/theme-switcher";
+import { getAdminTranslations } from "@/features/admin/i18n/admin-translations";
+import { getServerLocale } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
-  title: "Admin sign in",
+  title: "Admin",
 };
 
 export default async function AdminLoginPage() {
-  const access = await getAdminAccess();
+  const [access, locale] = await Promise.all([
+    getAdminAccess(),
+    getServerLocale(),
+  ]);
 
   if (access.status === "admin") {
     redirect("/admin");
@@ -20,9 +26,12 @@ export default async function AdminLoginPage() {
     throw new Error("Unable to verify administrator access.");
   }
 
+  const t = getAdminTranslations(locale);
+
   return (
     <main className="relative flex min-h-dvh items-center justify-center bg-background px-page py-section">
-      <div className="absolute right-page top-page">
+      <div className="absolute right-page top-page flex items-center gap-2">
+        <LanguageSwitcher variant="admin" />
         <ThemeSwitcher />
       </div>
       <section
@@ -42,11 +51,9 @@ export default async function AdminLoginPage() {
             className="text-2xl font-semibold tracking-tight text-foreground"
             id="login-title"
           >
-            Admin sign in
+            {t.login.title}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Sign in to your Weddinc workspace to continue.
-          </p>
+          <p className="text-sm text-muted-foreground">{t.login.subtitle}</p>
         </div>
         <LoginForm />
       </section>
